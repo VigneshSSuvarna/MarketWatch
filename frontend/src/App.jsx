@@ -3,6 +3,8 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import AppLayout from './layouts/AppLayout';
+import DashboardPage from './pages/DashboardPage';
 
 function HomePlaceholder() {
   const { user, logout } = useAuth();
@@ -36,3 +38,13 @@ export default function App() {
     </AuthProvider>
   );
 }
+<Route
+  path="/"
+  element={
+    <ProtectedRoute>
+      <AppLayout>
+        <DashboardPage />
+      </AppLayout>
+    </ProtectedRoute>
+  }
+/>
