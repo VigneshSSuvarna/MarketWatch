@@ -5,6 +5,7 @@ const connectDB = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
 const commodityRoutes = require('./routes/commodityRoutes');
 const forecastRoutes = require('./routes/forecastRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 dotenv.config();
 connectDB();
@@ -24,5 +25,6 @@ app.use('/api/commodities', commodityRoutes);
 
 app.use('/api/forecasts', forecastRoutes);
 
+app.use('/api/admin', adminRoutes);
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Backend running on port ${PORT}`));

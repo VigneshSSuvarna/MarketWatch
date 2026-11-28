@@ -1,0 +1,34 @@
+const express = require('express');
+const multer = require('multer');
+const { importPriceCsv } = require('../controllers/adminController');
+const authMiddleware = require('../middleware/authMiddleware');
+const adminMiddleware = require('../middleware/adminMiddleware');
+
+const router = express.Router();
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 15 * 1024 * 1024 }, // 15 MB
+  fileFilter: (_req, file, cb) => {
+    const isCsv =
+      file.originalname.toLowerCase().endsWith('.csv') ||
+      ['text/csv', 'application/csv', 'application/vnd.ms-excel'].includes(file.mimetype);
+    if (!isCsv) {
+      return cb(new Error('Only .csv files are allowed'));
+    }
+    cb(null, true);
+  },
+});
+
+const handleCsvUpload = (req, res, next) => {
+  upload.single('file')(req, res, (err) => {
+    if (err) {
+      return res.status(400).json({ message: err.message || 'Invalid file upload' });
+    }
+    next();
+  });
+};
+
+router.post('/import-csv', authMiddleware, adminMiddleware, handleCsvUpload, importPriceCsv);
+
+module.exports = router;

@@ -6,7 +6,7 @@ import RegisterPage from './pages/RegisterPage';
 import AppLayout from './layouts/AppLayout';
 import DashboardPage from './pages/DashboardPage';
 import CommodityDetailPage from './pages/CommodityDetailPage';
-
+import AdminPage from './pages/AdminPage';
 export default function App() {
   return (
     <AuthProvider>
@@ -40,3 +40,13 @@ export default function App() {
     </AuthProvider>
   );
 }
+<Route
+  path="/admin"
+  element={
+    <ProtectedRoute requireAdmin>
+      <AppLayout>
+        <AdminPage />
+      </AppLayout>
+    </ProtectedRoute>
+  }
+/>

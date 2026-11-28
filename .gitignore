@@ -9,3 +9,4 @@ ml-service/artifacts/model_store/*.pkl
 ml-service/data/raw/*.csv
 dist/
 '@ | Out-File -FilePath .gitignore -Encoding utf8
+ml-service/data/**/*.csv
