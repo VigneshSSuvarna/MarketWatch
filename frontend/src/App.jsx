@@ -6,7 +6,9 @@ import RegisterPage from './pages/RegisterPage';
 import AppLayout from './layouts/AppLayout';
 import DashboardPage from './pages/DashboardPage';
 import CommodityDetailPage from './pages/CommodityDetailPage';
+import ProfilePage from './pages/ProfilePage';
 import AdminPage from './pages/AdminPage';
+
 export default function App() {
   return (
     <AuthProvider>
@@ -34,19 +36,29 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <ProfilePage />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute requireAdmin>
+                <AppLayout>
+                  <AdminPage />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
   );
 }
-<Route
-  path="/admin"
-  element={
-    <ProtectedRoute requireAdmin>
-      <AppLayout>
-        <AdminPage />
-      </AppLayout>
-    </ProtectedRoute>
-  }
-/>

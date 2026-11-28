@@ -1,4 +1,4 @@
-﻿const { parse } = require('csv-parse/sync');
+const { parse } = require('csv-parse/sync');
 
 const DATE_ALIASES = ['date', 'arrival_date', 'price_date', 'reported_date', 'timestamp'];
 const COMMODITY_ALIASES = ['commodity', 'commodity_name', 'crop', 'item'];
