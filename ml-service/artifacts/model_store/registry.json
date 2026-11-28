@@ -1,0 +1,264 @@
+{
+  "models": {
+    "onion__bengaluru": {
+      "commodity": "Onion",
+      "market": "Bengaluru",
+      "artifact": "onion__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 54.02,
+        "rf_rmse": 74.07,
+        "baseline_mae": 132.34,
+        "baseline_rmse": 160.28,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "onion__chennai": {
+      "commodity": "Onion",
+      "market": "Chennai",
+      "artifact": "onion__chennai.pkl",
+      "metrics": {
+        "rf_mae": 45.5,
+        "rf_rmse": 64.17,
+        "baseline_mae": 142.67,
+        "baseline_rmse": 164.04,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "onion__hyderabad": {
+      "commodity": "Onion",
+      "market": "Hyderabad",
+      "artifact": "onion__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 60.63,
+        "rf_rmse": 85.04,
+        "baseline_mae": 145.69,
+        "baseline_rmse": 160.82,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "onion__mysuru": {
+      "commodity": "Onion",
+      "market": "Mysuru",
+      "artifact": "onion__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 35.08,
+        "rf_rmse": 75.58,
+        "baseline_mae": 122.64,
+        "baseline_rmse": 144.93,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "potato__bengaluru": {
+      "commodity": "Potato",
+      "market": "Bengaluru",
+      "artifact": "potato__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 38.28,
+        "rf_rmse": 46.86,
+        "baseline_mae": 102.78,
+        "baseline_rmse": 113.89,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "potato__chennai": {
+      "commodity": "Potato",
+      "market": "Chennai",
+      "artifact": "potato__chennai.pkl",
+      "metrics": {
+        "rf_mae": 37.8,
+        "rf_rmse": 59.62,
+        "baseline_mae": 107.11,
+        "baseline_rmse": 121.33,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "potato__hyderabad": {
+      "commodity": "Potato",
+      "market": "Hyderabad",
+      "artifact": "potato__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 46.39,
+        "rf_rmse": 58.75,
+        "baseline_mae": 111.18,
+        "baseline_rmse": 125.96,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "potato__mysuru": {
+      "commodity": "Potato",
+      "market": "Mysuru",
+      "artifact": "potato__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 30.36,
+        "rf_rmse": 52.23,
+        "baseline_mae": 76.75,
+        "baseline_rmse": 93.44,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "rice__bengaluru": {
+      "commodity": "Rice",
+      "market": "Bengaluru",
+      "artifact": "rice__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 54.16,
+        "rf_rmse": 74.32,
+        "baseline_mae": 140.14,
+        "baseline_rmse": 156.34,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "rice__chennai": {
+      "commodity": "Rice",
+      "market": "Chennai",
+      "artifact": "rice__chennai.pkl",
+      "metrics": {
+        "rf_mae": 39.38,
+        "rf_rmse": 68.62,
+        "baseline_mae": 125.87,
+        "baseline_rmse": 143.36,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "rice__hyderabad": {
+      "commodity": "Rice",
+      "market": "Hyderabad",
+      "artifact": "rice__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 35.39,
+        "rf_rmse": 66.73,
+        "baseline_mae": 117.36,
+        "baseline_rmse": 141.05,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "rice__mysuru": {
+      "commodity": "Rice",
+      "market": "Mysuru",
+      "artifact": "rice__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 43.16,
+        "rf_rmse": 56.11,
+        "baseline_mae": 114.59,
+        "baseline_rmse": 133.34,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "tomato__bengaluru": {
+      "commodity": "Tomato",
+      "market": "Bengaluru",
+      "artifact": "tomato__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 63.54,
+        "rf_rmse": 89.59,
+        "baseline_mae": 181.51,
+        "baseline_rmse": 201.74,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "tomato__chennai": {
+      "commodity": "Tomato",
+      "market": "Chennai",
+      "artifact": "tomato__chennai.pkl",
+      "metrics": {
+        "rf_mae": 87.61,
+        "rf_rmse": 113.14,
+        "baseline_mae": 179.39,
+        "baseline_rmse": 213.8,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "tomato__hyderabad": {
+      "commodity": "Tomato",
+      "market": "Hyderabad",
+      "artifact": "tomato__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 62.22,
+        "rf_rmse": 90.81,
+        "baseline_mae": 170.94,
+        "baseline_rmse": 195.05,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "tomato__mysuru": {
+      "commodity": "Tomato",
+      "market": "Mysuru",
+      "artifact": "tomato__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 60.56,
+        "rf_rmse": 88.98,
+        "baseline_mae": 160.37,
+        "baseline_rmse": 194.14,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "wheat__bengaluru": {
+      "commodity": "Wheat",
+      "market": "Bengaluru",
+      "artifact": "wheat__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 20.94,
+        "rf_rmse": 37.57,
+        "baseline_mae": 75.38,
+        "baseline_rmse": 85.25,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "wheat__chennai": {
+      "commodity": "Wheat",
+      "market": "Chennai",
+      "artifact": "wheat__chennai.pkl",
+      "metrics": {
+        "rf_mae": 24.78,
+        "rf_rmse": 48.51,
+        "baseline_mae": 81.76,
+        "baseline_rmse": 99.4,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "wheat__hyderabad": {
+      "commodity": "Wheat",
+      "market": "Hyderabad",
+      "artifact": "wheat__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 32.34,
+        "rf_rmse": 55.62,
+        "baseline_mae": 97.08,
+        "baseline_rmse": 110.29,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "wheat__mysuru": {
+      "commodity": "Wheat",
+      "market": "Mysuru",
+      "artifact": "wheat__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 30.19,
+        "rf_rmse": 39.79,
+        "baseline_mae": 76.82,
+        "baseline_rmse": 88.8,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    }
+  }
+}
