@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { commodityService } from '../services/commodityService';
 import { forecastService } from '../services/forecastService';
+import MarketCompareChart from '../components/MarketCompareChart';
 import PriceChart from '../components/PriceChart';
 import StatCard from '../components/StatCard';
 import WatchlistButton from '../components/WatchlistButton';
@@ -540,6 +541,9 @@ export default function CommodityDetailPage() {
           </div>
         </Card>
       </div>
+
+      {/* Cross-Market Comparison Chart */}
+      <MarketCompareChart markets={commodity.markets} unit={commodity.unit} />
     </div>
   );
 }

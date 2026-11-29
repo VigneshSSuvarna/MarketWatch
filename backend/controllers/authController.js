@@ -1,6 +1,8 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
 const User = require('../models/User');
+const Commodity = require('../models/Commodity');
 
 const signToken = (userId) =>
   jwt.sign({ id: userId }, process.env.JWT_SECRET, { expiresIn: '7d' });
@@ -12,6 +14,11 @@ const sanitizeUser = (user) => ({
   role: user.role,
   watchlist: user.watchlist || [],
 });
+
+const calcDeltaPercent = (current, previous) => {
+  if (!previous || Number(previous) === 0) return 0;
+  return Number((((Number(current) - Number(previous)) / Number(previous)) * 100).toFixed(2));
+};
 
 const register = async (req, res) => {
   try {
@@ -72,4 +79,80 @@ const getMe = async (req, res) => {
   return res.json({ user: sanitizeUser(req.user) });
 };
 
-module.exports = { register, login, getMe };
+// GET /api/auth/watchlist
+const getWatchlist = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).populate('watchlist.commodity');
+    const items = (user?.watchlist || [])
+      .filter((entry) => entry.commodity)
+      .map((entry) => {
+        const doc = entry.commodity;
+        const markets = Array.isArray(doc.markets) ? doc.markets : [];
+        const savedMarket = (entry.market || '').trim();
+        const activeMarket =
+          (savedMarket &&
+            markets.find((m) => (m.marketName || '').toLowerCase() === savedMarket.toLowerCase())) ||
+          markets[0] ||
+          null;
+
+        const currentPrice = activeMarket ? Number(activeMarket.currentPrice) : 0;
+        const previousPrice =
+          activeMarket && activeMarket.previousPrice > 0
+            ? Number(activeMarket.previousPrice)
+            : currentPrice;
+
+        return {
+          commodityId: doc._id,
+          name: doc.name,
+          category: doc.category,
+          unit: doc.unit,
+          market: activeMarket ? activeMarket.marketName : savedMarket,
+          currentPrice,
+          deltaPercent: calcDeltaPercent(currentPrice, previousPrice),
+        };
+      });
+
+    return res.json({ watchlist: items });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to load watchlist', error: err.message });
+  }
+};
+
+// POST /api/auth/watchlist
+const toggleWatchlist = async (req, res) => {
+  try {
+    const { commodityId, market = '' } = req.body;
+    if (!commodityId || !mongoose.isValidObjectId(commodityId)) {
+      return res.status(400).json({ message: 'Valid commodityId is required' });
+    }
+
+    const commodity = await Commodity.findById(commodityId);
+    if (!commodity) {
+      return res.status(404).json({ message: 'Commodity not found' });
+    }
+
+    const normalizedMarket = String(market || '').trim();
+    const user = await User.findById(req.user._id);
+    const existingIdx = (user.watchlist || []).findIndex(
+      (w) =>
+        String(w.commodity) === String(commodityId) &&
+        String(w.market || '').toLowerCase() === normalizedMarket.toLowerCase()
+    );
+
+    let saved;
+    if (existingIdx >= 0) {
+      user.watchlist.splice(existingIdx, 1);
+      saved = false;
+    } else {
+      user.watchlist.push({ commodity: commodity._id, market: normalizedMarket });
+      saved = true;
+    }
+
+    await user.save();
+    return res.json({ saved, watchlist: user.watchlist });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to update watchlist', error: err.message });
+  }
+};
+
+module.exports = { register, login, getMe, getWatchlist, toggleWatchlist };
