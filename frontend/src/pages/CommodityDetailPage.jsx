@@ -1,21 +1,58 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import {
+  ArrowDownUp,
+  ChevronRight,
+  LineChart,
+  MapPin,
+  ShieldAlert,
+  Sparkles,
+  TrendingDown,
+  TrendingUp,
+  X,
+} from 'lucide-react';
 import { commodityService } from '../services/commodityService';
 import { forecastService } from '../services/forecastService';
 import PriceChart from '../components/PriceChart';
 import StatCard from '../components/StatCard';
+import WatchlistButton from '../components/WatchlistButton';
+import {
+  Badge,
+  Card,
+  EmptyState,
+  ErrorState,
+  SegmentedControl,
+  Select,
+  Skeleton,
+  StatCardSkeleton,
+  Tooltip,
+} from '../components/ui';
 import { formatDate, formatDeltaPercent, formatINR } from '../utils/formatters';
+
+const RANGE_DAYS = {
+  '1M': 30,
+  '3M': 90,
+  '6M': 180,
+  ALL: null,
+};
 
 export default function CommodityDetailPage() {
   const { id } = useParams();
   const [commodity, setCommodity] = useState(null);
   const [selectedMarket, setSelectedMarket] = useState('');
   const [horizon, setHorizon] = useState(7);
+  const [dateRange, setDateRange] = useState('3M');
   const [forecastData, setForecastData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [forecastLoading, setForecastLoading] = useState(false);
   const [forecastError, setForecastError] = useState('');
   const [error, setError] = useState('');
+  const [dismissedKey, setDismissedKey] = useState('');
+  const [reloadTick, setReloadTick] = useState(0);
+
+  const [marketSort, setMarketSort] = useState({ key: 'currentPrice', dir: 'asc' });
+  const anomalyKey = `${selectedMarket}-${horizon}`;
+  const anomalyDismissed = dismissedKey === anomalyKey;
 
   useEffect(() => {
     let active = true;
@@ -41,7 +78,7 @@ export default function CommodityDetailPage() {
     return () => {
       active = false;
     };
-  }, [id, selectedMarket]);
+  }, [id, selectedMarket, reloadTick]);
 
   useEffect(() => {
     if (!commodity || !selectedMarket) return;
@@ -72,116 +109,221 @@ export default function CommodityDetailPage() {
 
   const filteredHistory = useMemo(() => {
     if (!commodity?.history) return [];
-    if (!selectedMarket) return commodity.history;
-    return commodity.history.filter(
-      (h) => (h.marketName || '').toLowerCase() === selectedMarket.toLowerCase()
+    const byMarket = selectedMarket
+      ? commodity.history.filter(
+          (h) => (h.marketName || '').toLowerCase() === selectedMarket.toLowerCase()
+        )
+      : commodity.history;
+
+    const days = RANGE_DAYS[dateRange];
+    if (!days || byMarket.length === 0) return byMarket;
+
+    const latestTime = Math.max(...byMarket.map((h) => new Date(h.date).getTime()));
+    const cutoff = latestTime - days * 24 * 60 * 60 * 1000;
+    return byMarket.filter((h) => new Date(h.date).getTime() >= cutoff);
+  }, [commodity, selectedMarket, dateRange]);
+
+  const sortedMarkets = useMemo(() => {
+    const list = [...(commodity?.markets || [])];
+    list.sort((a, b) => {
+      const dir = marketSort.dir === 'asc' ? 1 : -1;
+      if (marketSort.key === 'marketName') {
+        return dir * String(a.marketName).localeCompare(String(b.marketName));
+      }
+      if (marketSort.key === 'updatedAt') {
+        return dir * (new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime());
+      }
+      return dir * (Number(a.currentPrice || 0) - Number(b.currentPrice || 0));
+    });
+    return list;
+  }, [commodity?.markets, marketSort]);
+
+  const marketExtremes = useMemo(() => {
+    const list = commodity?.markets || [];
+    if (list.length < 2) return { min: null, max: null, globalMin: 0, globalMax: 0 };
+    const prices = list.map((m) => Number(m.currentPrice)).filter(Number.isFinite);
+    const min = Math.min(...prices);
+    const max = Math.max(...prices);
+    const allLows = list.map((m) => Number(m.minPrice)).filter(Number.isFinite);
+    const allHighs = list.map((m) => Number(m.maxPrice)).filter(Number.isFinite);
+    return {
+      min,
+      max,
+      globalMin: allLows.length ? Math.min(...allLows) : min,
+      globalMax: allHighs.length ? Math.max(...allHighs) : max,
+    };
+  }, [commodity?.markets]);
+
+  const toggleSort = (key) => {
+    setMarketSort((prev) =>
+      prev.key === key
+        ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' }
+        : { key, dir: key === 'marketName' ? 'asc' : 'desc' }
     );
-  }, [commodity, selectedMarket]);
+  };
 
   if (loading && !commodity) {
-    return <div className="p-8 text-center text-sm text-zinc-400">Loading commodity intelligence...</div>;
+    return (
+      <div className="space-y-6">
+        <Skeleton className="h-4 w-40" />
+        <Skeleton className="h-10 w-72" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatCardSkeleton />
+          <StatCardSkeleton />
+          <StatCardSkeleton />
+          <StatCardSkeleton />
+        </div>
+        <Skeleton className="h-[380px] w-full rounded-card" />
+      </div>
+    );
   }
 
   if (error || !commodity) {
     return (
-      <div className="p-6 rounded-lg border border-rose-900/60 bg-rose-950/30 text-sm text-rose-300 text-left">
-        <p>{error || 'Commodity not found'}</p>
-        <Link to="/" className="inline-block mt-3 underline text-zinc-200">
-          Back to Dashboard
+      <div className="space-y-4">
+        <ErrorState
+          title="Unable to load commodity"
+          message={error || 'Commodity not found'}
+          onRetry={() => setReloadTick((t) => t + 1)}
+        />
+        <Link to="/" className="inline-flex items-center text-sm text-accent hover:underline">
+          ← Back to Dashboard
         </Link>
       </div>
     );
   }
 
+  const delta = Number(commodity.deltaPercent || 0);
+  const deltaTone = delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat';
   const endForecast = forecastData?.forecast?.[forecastData.forecast.length - 1];
+  const projDelta = Number(forecastData?.projectedDeltaPercent || 0);
+  const projTone = projDelta > 0 ? 'up' : projDelta < 0 ? 'down' : 'flat';
 
   return (
     <div className="space-y-6 text-left">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <Link to="/" className="text-xs text-zinc-400 hover:text-zinc-200">
-            ← Back to Dashboard
+      {/* Breadcrumb + Hero Header */}
+      <div className="space-y-4">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-ink-muted">
+          <Link to="/" className="hover:text-ink transition">
+            Dashboard
           </Link>
-          <h1 className="text-2xl font-semibold text-white mt-1">
-            {commodity.name}{' '}
-            <span className="text-sm font-normal text-zinc-400">
-              ({commodity.category} · per {commodity.unit})
-            </span>
-          </h1>
-        </div>
+          <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+          <span className="text-ink font-medium truncate">{commodity.name}</span>
+        </nav>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {commodity.markets?.length > 0 && (
-            <select
-              value={selectedMarket}
-              onChange={(e) => setSelectedMarket(e.target.value)}
-              className="bg-zinc-900 border border-zinc-800 rounded px-3 py-1.5 text-sm text-zinc-100"
-            >
-              {commodity.markets.map((m) => (
-                <option key={m.marketName} value={m.marketName}>
-                  {m.marketName}
-                </option>
-              ))}
-            </select>
-          )}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-2xl sm:text-[32px] font-semibold tracking-tight text-ink leading-tight">
+                {commodity.name}
+              </h1>
+              <Badge tone="neutral">{commodity.category}</Badge>
+              <Badge tone="neutral">per {commodity.unit}</Badge>
+            </div>
 
-          <div className="inline-flex rounded border border-zinc-800 bg-zinc-900 p-0.5 text-xs">
-            {[7, 14].map((days) => (
-              <button
-                key={days}
-                type="button"
-                onClick={() => setHorizon(days)}
-                className={`px-3 py-1 rounded cursor-pointer transition ${
-                  horizon === days
-                    ? 'bg-zinc-100 text-zinc-950 font-medium'
-                    : 'text-zinc-400 hover:text-zinc-100'
-                }`}
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-2xl sm:text-3xl font-semibold font-mono text-ink tabular-nums">
+                {formatINR(commodity.currentPrice)}
+              </span>
+              <Badge tone={deltaTone} showIcon>
+                {formatDeltaPercent(delta)}
+              </Badge>
+              {selectedMarket && (
+                <span className="inline-flex items-center gap-1 text-xs text-ink-muted">
+                  <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
+                  {selectedMarket}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <WatchlistButton commodityId={commodity._id} market={selectedMarket} />
+
+            {commodity.markets?.length > 0 && (
+              <Select
+                aria-label="Select mandi market"
+                value={selectedMarket}
+                onChange={(e) => setSelectedMarket(e.target.value)}
+                className="min-w-[160px]"
               >
-                {days}D Forecast
-              </button>
-            ))}
+                {commodity.markets.map((m) => (
+                  <option key={m.marketName} value={m.marketName}>
+                    {m.marketName}
+                  </option>
+                ))}
+              </Select>
+            )}
+
+            <SegmentedControl
+              ariaLabel="Forecast horizon"
+              value={horizon}
+              onChange={setHorizon}
+              options={[
+                { value: 7, label: '7D Forecast' },
+                { value: 14, label: '14D Forecast' },
+              ]}
+            />
           </div>
         </div>
       </div>
 
       {/* Anomaly Banner */}
-      {forecastData?.anomaly?.is_anomaly && (
-        <div className="rounded-lg border border-amber-700/60 bg-amber-950/30 px-4 py-3 text-xs text-amber-200 flex items-center justify-between">
-          <span>
-            <strong>Price Anomaly Flagged:</strong> {forecastData.anomaly.reason}
-          </span>
-          <span className="font-mono">Z = {forecastData.anomaly.z_score}</span>
+      {forecastData?.anomaly?.is_anomaly && !anomalyDismissed && (
+        <div
+          role="status"
+          className="rounded-card border border-warn/35 bg-warn-soft px-4 py-3 flex items-start sm:items-center justify-between gap-3"
+        >
+          <div className="flex items-start sm:items-center gap-3 text-xs sm:text-sm text-ink">
+            <ShieldAlert className="w-4 h-4 text-warn shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
+            <span>
+              <strong className="font-semibold">Price Anomaly Flagged:</strong>{' '}
+              {forecastData.anomaly.reason}
+            </span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <Badge tone="warning">Z = {forecastData.anomaly.z_score}</Badge>
+            <button
+              type="button"
+              onClick={() => setDismissedKey(anomalyKey)}
+              aria-label="Dismiss anomaly alert"
+              className="p-1 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-elevated/60 cursor-pointer"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       )}
 
       {/* Key Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
+          icon={LineChart}
           label="Current Modal Price"
           value={formatINR(commodity.currentPrice)}
-          subtext={`${formatDeltaPercent(commodity.deltaPercent)} vs previous`}
-          trend={commodity.deltaPercent > 0 ? 'up' : commodity.deltaPercent < 0 ? 'down' : 'flat'}
+          deltaLabel={formatDeltaPercent(delta)}
+          subtext="vs previous"
+          trend={deltaTone}
         />
         <StatCard
-          label={`${horizon}-Day Projected Price`}
+          icon={projTone === 'down' ? TrendingDown : TrendingUp}
+          label={`${horizon}-Day Projected`}
           value={endForecast ? formatINR(endForecast.predictedPrice) : '—'}
+          deltaLabel={
+            forecastData ? formatDeltaPercent(forecastData.projectedDeltaPercent) : undefined
+          }
           subtext={
             forecastData
-              ? `${formatDeltaPercent(forecastData.projectedDeltaPercent)} projected move`
+              ? 'projected move'
               : forecastLoading
                 ? 'Running ML model...'
                 : 'Unavailable'
           }
-          trend={
-            forecastData?.projectedDeltaPercent > 0
-              ? 'up'
-              : forecastData?.projectedDeltaPercent < 0
-                ? 'down'
-                : 'flat'
-          }
+          trend={projTone}
         />
         <StatCard
-          label="Confidence Band (Day End)"
+          icon={Sparkles}
+          label="Confidence Band (End)"
           value={
             endForecast
               ? `${formatINR(endForecast.lowerBound)} – ${formatINR(endForecast.upperBound)}`
@@ -191,8 +333,16 @@ export default function CommodityDetailPage() {
         />
         <StatCard
           label="Model Holdout MAE"
+          labelSuffix={
+            <Tooltip
+              label="What is Model Holdout MAE?"
+              content="Mean Absolute Error: the typical error in ₹ per quintal when the RandomForest model is tested on held-out historical days."
+            />
+          }
           value={
-            forecastData?.metrics?.rf_mae != null ? formatINR(forecastData.metrics.rf_mae) : 'Fallback'
+            forecastData?.metrics?.rf_mae != null
+              ? formatINR(forecastData.metrics.rf_mae)
+              : 'Fallback'
           }
           subtext={
             forecastData?.metrics?.rf_rmse != null
@@ -202,74 +352,193 @@ export default function CommodityDetailPage() {
         />
       </div>
 
-      {/* Historical + Forecast Overlay Chart */}
-      <div className="rounded-lg border border-zinc-800 bg-zinc-900/40 p-4 space-y-3">
-        <div className="flex items-center justify-between">
+      {/* Hero Chart Card */}
+      <Card className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold text-white">
-              Historical & {horizon}-Day Forecast Trajectory ({selectedMarket || 'All Markets'})
+            <h2 className="text-base sm:text-lg font-semibold text-ink">
+              Price Trajectory &amp; {horizon}-Day Forecast
             </h2>
-            <p className="text-xs text-zinc-400">
-              Solid white: historical modal price · Dashed green: RandomForest forecast · Shaded band: confidence interval
-            </p>
+            {endForecast ? (
+              <p className="text-xs sm:text-sm text-ink-secondary mt-0.5">
+                Model expects{' '}
+                <span className="font-mono font-semibold text-ink">
+                  {formatINR(endForecast.predictedPrice)}
+                </span>{' '}
+                ({formatDeltaPercent(forecastData.projectedDeltaPercent)}) in {horizon} days, within{' '}
+                <span className="font-mono">
+                  {formatINR(endForecast.lowerBound)} – {formatINR(endForecast.upperBound)}
+                </span>
+                .
+              </p>
+            ) : (
+              <p className="text-xs text-ink-muted mt-0.5">
+                {forecastLoading
+                  ? 'Computing RandomForest forecast...'
+                  : `Showing historical modal prices for ${selectedMarket || 'all markets'}.`}
+              </p>
+            )}
           </div>
-          {forecastLoading && <span className="text-xs text-zinc-400">Updating forecast...</span>}
+
+          <SegmentedControl
+            ariaLabel="Historical date range"
+            size="sm"
+            value={dateRange}
+            onChange={setDateRange}
+            options={[
+              { value: '1M', label: '1M' },
+              { value: '3M', label: '3M' },
+              { value: '6M', label: '6M' },
+              { value: 'ALL', label: 'All' },
+            ]}
+          />
         </div>
 
         {forecastError && (
-          <p className="text-xs text-amber-400 bg-amber-950/30 border border-amber-900/50 rounded px-3 py-2">
+          <div className="text-xs text-warn bg-warn-soft border border-warn/30 rounded-xl px-3.5 py-2.5">
             {forecastError}
-          </p>
+          </div>
         )}
 
         <PriceChart history={filteredHistory} forecast={forecastData?.forecast || []} />
-      </div>
+      </Card>
 
-      {/* Key Drivers & Market Breakdown */}
+      {/* Forecast Drivers & Mandi Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="rounded-lg border border-zinc-800 bg-zinc-900/40 p-4">
-          <h3 className="text-sm font-semibold text-white mb-3">Top Forecast Drivers</h3>
+        <Card className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-base font-semibold text-ink">Top Forecast Drivers</h3>
+            <span className="text-[11px] uppercase tracking-wider text-ink-muted">
+              Feature Weight
+            </span>
+          </div>
+
           {forecastData?.keyDrivers?.length ? (
-            <ul className="space-y-2.5 text-xs">
-              {forecastData.keyDrivers.map((d) => (
-                <li key={d.feature} className="flex items-center justify-between border-b border-zinc-800/70 pb-2">
-                  <span className="text-zinc-200">{d.label}</span>
-                  <span className="font-mono text-emerald-400">{d.importance}% weight</span>
-                </li>
-              ))}
+            <ul className="space-y-3.5">
+              {forecastData.keyDrivers.map((d) => {
+                const pct = Math.max(0, Math.min(100, Number(d.importance) || 0));
+                return (
+                  <li key={d.feature} className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-ink-secondary font-medium">{d.label}</span>
+                      <span className="font-mono font-semibold text-accent tabular-nums">
+                        {d.importance}%
+                      </span>
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-surface-elevated overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-accent transition-all duration-300"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           ) : (
-            <p className="text-xs text-zinc-500">Run ML forecast to inspect feature drivers.</p>
+            <EmptyState
+              icon={Sparkles}
+              title="No driver weights yet"
+              description="Select a mandi with sufficient history to inspect ML feature importance."
+              className="!py-8 !border-0 !shadow-none !bg-surface-subtle/50"
+            />
           )}
-        </div>
+        </Card>
 
-        <div className="rounded-lg border border-zinc-800 bg-zinc-900/40 p-4">
-          <h3 className="text-sm font-semibold text-white mb-3">Mandi Price Breakdown</h3>
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left">
-              <thead className="text-zinc-400 border-b border-zinc-800">
+        <Card className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-base font-semibold text-ink">Mandi Price Breakdown</h3>
+            <span className="text-xs text-ink-muted">
+              {sortedMarkets.length} {sortedMarkets.length === 1 ? 'market' : 'markets'}
+            </span>
+          </div>
+
+          <div className="overflow-x-auto -mx-4 sm:-mx-5 px-4 sm:px-5">
+            <table className="w-full text-xs text-left min-w-[460px]">
+              <thead className="text-[11px] uppercase tracking-wider text-ink-muted border-b border-line">
                 <tr>
-                  <th className="py-2">Market</th>
-                  <th className="py-2">Current</th>
-                  <th className="py-2">Min / Max</th>
-                  <th className="py-2">Updated</th>
+                  <th className="py-2.5 pr-3 font-medium">
+                    <button
+                      type="button"
+                      onClick={() => toggleSort('marketName')}
+                      className="inline-flex items-center gap-1 hover:text-ink cursor-pointer"
+                    >
+                      Market <ArrowDownUp className="w-3 h-3" aria-hidden="true" />
+                    </button>
+                  </th>
+                  <th className="py-2.5 px-3 font-medium">
+                    <button
+                      type="button"
+                      onClick={() => toggleSort('currentPrice')}
+                      className="inline-flex items-center gap-1 hover:text-ink cursor-pointer"
+                    >
+                      Current <ArrowDownUp className="w-3 h-3" aria-hidden="true" />
+                    </button>
+                  </th>
+                  <th className="py-2.5 px-3 font-medium">Min / Max Range</th>
+                  <th className="py-2.5 pl-3 font-medium text-right">
+                    <button
+                      type="button"
+                      onClick={() => toggleSort('updatedAt')}
+                      className="inline-flex items-center gap-1 hover:text-ink cursor-pointer"
+                    >
+                      Updated <ArrowDownUp className="w-3 h-3" aria-hidden="true" />
+                    </button>
+                  </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800/70">
-                {(commodity.markets || []).map((m) => (
-                  <tr key={m.marketName}>
-                    <td className="py-2 font-medium text-zinc-200">{m.marketName}</td>
-                    <td className="py-2 text-white">{formatINR(m.currentPrice)}</td>
-                    <td className="py-2 text-zinc-400">
-                      {formatINR(m.minPrice)} – {formatINR(m.maxPrice)}
-                    </td>
-                    <td className="py-2 text-zinc-500">{formatDate(m.updatedAt)}</td>
-                  </tr>
-                ))}
+              <tbody className="divide-y divide-line">
+                {sortedMarkets.map((m) => {
+                  const price = Number(m.currentPrice);
+                  const isCheapest = marketExtremes.min != null && price === marketExtremes.min;
+                  const isPriciest = marketExtremes.max != null && price === marketExtremes.max;
+
+                  const span = marketExtremes.globalMax - marketExtremes.globalMin || 1;
+                  const leftPct =
+                    ((Number(m.minPrice) - marketExtremes.globalMin) / span) * 100;
+                  const widthPct = Math.max(
+                    8,
+                    ((Number(m.maxPrice) - Number(m.minPrice)) / span) * 100
+                  );
+
+                  return (
+                    <tr key={m.marketName} className="hover:bg-surface-elevated/50 transition">
+                      <td className="py-3 pr-3">
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium text-ink">{m.marketName}</span>
+                          {isCheapest && <Badge tone="up">Lowest</Badge>}
+                          {isPriciest && <Badge tone="down">Highest</Badge>}
+                        </div>
+                      </td>
+                      <td className="py-3 px-3 font-mono font-semibold text-ink tabular-nums">
+                        {formatINR(m.currentPrice)}
+                      </td>
+                      <td className="py-3 px-3">
+                        <div className="space-y-1 min-w-[110px]">
+                          <div className="font-mono text-[11px] text-ink-muted tabular-nums">
+                            {formatINR(m.minPrice)} – {formatINR(m.maxPrice)}
+                          </div>
+                          <div className="relative h-1.5 w-full rounded-full bg-surface-elevated overflow-hidden">
+                            <div
+                              className="absolute inset-y-0 rounded-full bg-accent/60"
+                              style={{
+                                left: `${Math.max(0, Math.min(92, leftPct))}%`,
+                                width: `${Math.min(100, widthPct)}%`,
+                              }}
+                            />
+                          </div>
+                        </div>
+                      </td>
+                      <td className="py-3 pl-3 text-right text-ink-muted whitespace-nowrap">
+                        {formatDate(m.updatedAt, { day: '2-digit', month: 'short' })}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
-        </div>
+        </Card>
       </div>
     </div>
   );

@@ -1,17 +1,58 @@
+import { useId } from 'react';
 import {
   Area,
   CartesianGrid,
   ComposedChart,
-  Legend,
   Line,
+  ReferenceLine,
   ResponsiveContainer,
-  Tooltip,
+  Tooltip as RechartsTooltip,
   XAxis,
   YAxis,
 } from 'recharts';
 import { formatDate, formatINR } from '../utils/formatters';
 
+function CustomTooltip({ active, payload }) {
+  if (!active || !payload || !payload.length) return null;
+  const row = payload[0]?.payload;
+  if (!row) return null;
+
+  return (
+    <div className="rounded-xl border border-line-strong bg-surface-elevated px-3.5 py-2.5 shadow-elevated text-xs space-y-1.5 min-w-[170px]">
+      <p className="font-medium text-ink">{formatDate(row.date, { day: '2-digit', month: 'short', year: 'numeric' })}</p>
+      {row.historicalPrice != null && (
+        <div className="flex items-center justify-between gap-4">
+          <span className="text-ink-muted">Modal Price</span>
+          <span className="font-mono font-semibold text-ink tabular-nums">
+            {formatINR(row.historicalPrice)}
+          </span>
+        </div>
+      )}
+      {row.predictedPrice != null && (
+        <div className="flex items-center justify-between gap-4">
+          <span className="text-accent">ML Forecast</span>
+          <span className="font-mono font-semibold text-accent tabular-nums">
+            {formatINR(row.predictedPrice)}
+          </span>
+        </div>
+      )}
+      {Array.isArray(row.confidenceBand) && row.confidenceBand[0] !== row.confidenceBand[1] && (
+        <div className="flex items-center justify-between gap-4 pt-1 border-t border-line">
+          <span className="text-ink-muted">90% Band</span>
+          <span className="font-mono text-ink-secondary tabular-nums">
+            {formatINR(row.confidenceBand[0])} – {formatINR(row.confidenceBand[1])}
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function PriceChart({ history = [], forecast = [] }) {
+  const uid = useId().replace(/:/g, '');
+  const histGradientId = `mw-hist-${uid}`;
+  const bandGradientId = `mw-band-${uid}`;
+
   const historyPoints = history.map((item) => {
     const isoDate = new Date(item.date).toISOString().slice(0, 10);
     return {
@@ -19,20 +60,19 @@ export default function PriceChart({ history = [], forecast = [] }) {
       label: formatDate(isoDate, { day: '2-digit', month: 'short' }),
       historicalPrice: Number(item.modalPrice),
       predictedPrice: null,
-      baselinePrice: null,
       confidenceBand: null,
     };
   });
 
-  // Anchor the forecast line to the last historical price for visual continuity
   const lastHist = historyPoints[historyPoints.length - 1];
+  const todayLabel = lastHist?.label;
+
   const bridgePoint =
     lastHist && forecast.length > 0
       ? [
           {
             ...lastHist,
             predictedPrice: lastHist.historicalPrice,
-            baselinePrice: lastHist.historicalPrice,
             confidenceBand: [lastHist.historicalPrice, lastHist.historicalPrice],
           },
         ]
@@ -43,7 +83,6 @@ export default function PriceChart({ history = [], forecast = [] }) {
     label: formatDate(item.date, { day: '2-digit', month: 'short' }),
     historicalPrice: null,
     predictedPrice: Number(item.predictedPrice),
-    baselinePrice: Number(item.baselinePrice),
     confidenceBand: [Number(item.lowerBound), Number(item.upperBound)],
   }));
 
@@ -55,81 +94,116 @@ export default function PriceChart({ history = [], forecast = [] }) {
 
   if (chartData.length === 0) {
     return (
-      <div className="h-72 flex items-center justify-center text-sm text-zinc-500 border border-zinc-800 rounded-lg">
+      <div className="h-[260px] sm:h-[380px] flex items-center justify-center text-sm text-ink-muted border border-line rounded-xl bg-surface-subtle/50">
         No historical or forecast price points available for this market.
       </div>
     );
   }
 
   return (
-    <div className="h-80 w-full">
-      <ResponsiveContainer width="100%" height="100%">
-        <ComposedChart data={chartData} margin={{ top: 10, right: 16, left: 4, bottom: 0 }}>
-          <CartesianGrid stroke="#27272a" strokeDasharray="3 3" />
-          <XAxis dataKey="label" stroke="#a1a1aa" fontSize={12} tickLine={false} />
-          <YAxis
-            stroke="#a1a1aa"
-            fontSize={12}
-            tickLine={false}
-            domain={['auto', 'auto']}
-            tickFormatter={(val) => `₹${val}`}
+    <div className="space-y-3">
+      <div className="h-[260px] sm:h-[380px] w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart data={chartData} margin={{ top: 12, right: 12, left: 0, bottom: 0 }}>
+            <defs>
+              <linearGradient id={histGradientId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="var(--mw-chart-history)" stopOpacity={0.2} />
+                <stop offset="100%" stopColor="var(--mw-chart-history)" stopOpacity={0.0} />
+              </linearGradient>
+              <linearGradient id={bandGradientId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="var(--mw-accent)" stopOpacity={0.24} />
+                <stop offset="100%" stopColor="var(--mw-accent)" stopOpacity={0.04} />
+              </linearGradient>
+            </defs>
+
+            <CartesianGrid
+              stroke="var(--mw-chart-grid)"
+              strokeDasharray="3 3"
+              vertical={false}
+            />
+            <XAxis
+              dataKey="label"
+              stroke="var(--mw-chart-axis)"
+              fontSize={11}
+              tickLine={false}
+              axisLine={false}
+              minTickGap={24}
+            />
+            <YAxis
+              stroke="var(--mw-chart-axis)"
+              fontSize={11}
+              tickLine={false}
+              axisLine={false}
+              width={56}
+              domain={['auto', 'auto']}
+              tickFormatter={(val) => `₹${val}`}
+            />
+            <RechartsTooltip content={<CustomTooltip />} />
+
+            {todayLabel && forecastPoints.length > 0 && (
+              <ReferenceLine
+                x={todayLabel}
+                stroke="var(--mw-border-strong)"
+                strokeDasharray="4 4"
+                label={{
+                  value: 'Today',
+                  position: 'insideTopRight',
+                  fill: 'var(--mw-ink-muted)',
+                  fontSize: 11,
+                }}
+              />
+            )}
+
+            <Area
+              type="monotone"
+              dataKey="confidenceBand"
+              fill={`url(#${bandGradientId})`}
+              stroke="none"
+              connectNulls
+              isAnimationActive={false}
+            />
+            <Area
+              type="monotone"
+              dataKey="historicalPrice"
+              stroke="var(--mw-chart-history)"
+              strokeWidth={2}
+              fill={`url(#${histGradientId})`}
+              dot={false}
+              activeDot={{ r: 4, strokeWidth: 0, fill: 'var(--mw-chart-history)' }}
+              connectNulls
+            />
+            <Line
+              type="monotone"
+              dataKey="predictedPrice"
+              stroke="var(--mw-accent)"
+              strokeWidth={2.5}
+              strokeDasharray="6 4"
+              dot={{ r: 2.5, fill: 'var(--mw-accent)', strokeWidth: 0 }}
+              activeDot={{ r: 5, fill: 'var(--mw-accent)' }}
+              connectNulls
+            />
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+
+      {/* Legend Chips */}
+      <div className="flex flex-wrap items-center gap-2 text-xs text-ink-secondary pt-1">
+        <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-surface-subtle border border-line">
+          <span className="w-3.5 h-0.5 rounded-full bg-ink inline-block" aria-hidden="true" />
+          Historical Modal Price
+        </span>
+        <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-surface-subtle border border-line">
+          <span
+            className="w-3.5 h-0.5 border-t-2 border-dashed border-accent inline-block"
+            aria-hidden="true"
           />
-          <Tooltip
-            contentStyle={{
-              backgroundColor: '#09090b',
-              borderColor: '#27272a',
-              borderRadius: '8px',
-              fontSize: '12px',
-              color: '#f4f4f5',
-            }}
-            formatter={(value, name) => {
-              if (Array.isArray(value)) {
-                return [`${formatINR(value[0])} – ${formatINR(value[1])}`, 'Confidence Band'];
-              }
-              return [formatINR(value), name];
-            }}
-          />
-          <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
-          <Area
-            type="monotone"
-            dataKey="confidenceBand"
-            name="90% Confidence Range"
-            fill="#10b981"
-            fillOpacity={0.14}
-            stroke="none"
-            connectNulls
-          />
-          <Line
-            type="monotone"
-            dataKey="historicalPrice"
-            name="Historical Modal Price"
-            stroke="#f4f4f5"
-            strokeWidth={2}
-            dot={{ r: 2.5 }}
-            connectNulls
-          />
-          <Line
-            type="monotone"
-            dataKey="predictedPrice"
-            name="ML Forecast (RF)"
-            stroke="#10b981"
-            strokeWidth={2.5}
-            strokeDasharray="5 4"
-            dot={{ r: 3 }}
-            connectNulls
-          />
-          <Line
-            type="monotone"
-            dataKey="baselinePrice"
-            name="Baseline Trend"
-            stroke="#71717a"
-            strokeWidth={1.5}
-            strokeDasharray="2 3"
-            dot={false}
-            connectNulls
-          />
-        </ComposedChart>
-      </ResponsiveContainer>
+          ML Forecast
+        </span>
+        <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-surface-subtle border border-line">
+          <span className="w-3 h-3 rounded-sm bg-accent-soft border border-accent/30 inline-block" aria-hidden="true" />
+          90% Confidence Band
+        </span>
+      </div>
     </div>
   );
 }

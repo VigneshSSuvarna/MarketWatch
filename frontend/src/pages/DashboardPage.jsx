@@ -1,20 +1,80 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import {
+  Clock,
+  LayoutGrid,
+  List,
+  Search,
+  TrendingDown,
+  TrendingUp,
+  Wheat,
+  X,
+} from 'lucide-react';
 import { commodityService } from '../services/commodityService';
 import StatCard from '../components/StatCard';
-import { formatDate, formatDeltaPercent, formatINR } from '../utils/formatters';
+import CommodityCard from '../components/CommodityCard';
+import {
+  Badge,
+  Button,
+  Card,
+  CommodityCardSkeleton,
+  EmptyState,
+  ErrorState,
+  Input,
+  SegmentedControl,
+  Select,
+  StatCardSkeleton,
+} from '../components/ui';
+import { formatDeltaPercent, formatINR, formatRelativeTime } from '../utils/formatters';
 
 const DEFAULT_CATEGORIES = ['All', 'Vegetables', 'Grains', 'Pulses'];
+const VIEW_STORAGE_KEY = 'mw-dashboard-view';
+
+const SORT_OPTIONS = [
+  { value: 'gainers', label: 'Biggest gainers' },
+  { value: 'losers', label: 'Biggest losers' },
+  { value: 'price-desc', label: 'Price: High to Low' },
+  { value: 'az', label: 'Name: A–Z' },
+];
 
 export default function DashboardPage() {
   const [commodities, setCommodities] = useState([]);
   const [categories, setCategories] = useState(DEFAULT_CATEGORIES);
   const [markets, setMarkets] = useState([]);
-  const [search, setSearch] = useState('');
+
+  const [searchInput, setSearchInput] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedMarket, setSelectedMarket] = useState('All');
+  const [sortBy, setSortBy] = useState('gainers');
+  const [viewMode, setViewMode] = useState(() => {
+    try {
+      const saved = localStorage.getItem(VIEW_STORAGE_KEY);
+      return saved === 'table' ? 'table' : 'grid';
+    } catch {
+      return 'grid';
+    }
+  });
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [reloadTick, setReloadTick] = useState(0);
+
+  // 300ms debounce for search input
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchInput.trim());
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(VIEW_STORAGE_KEY, viewMode);
+    } catch {
+      // ignore storage errors
+    }
+  }, [viewMode]);
 
   useEffect(() => {
     let active = true;
@@ -23,7 +83,7 @@ export default function DashboardPage() {
       setError('');
       try {
         const data = await commodityService.getAll({
-          search: search.trim(),
+          search: debouncedSearch,
           category: selectedCategory,
           market: selectedMarket,
         });
@@ -46,11 +106,26 @@ export default function DashboardPage() {
     return () => {
       active = false;
     };
-  }, [search, selectedCategory, selectedMarket]);
+  }, [debouncedSearch, selectedCategory, selectedMarket, reloadTick]);
+
+  const sortedCommodities = useMemo(() => {
+    const list = [...commodities];
+    switch (sortBy) {
+      case 'losers':
+        return list.sort((a, b) => Number(a.deltaPercent || 0) - Number(b.deltaPercent || 0));
+      case 'price-desc':
+        return list.sort((a, b) => Number(b.currentPrice || 0) - Number(a.currentPrice || 0));
+      case 'az':
+        return list.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+      case 'gainers':
+      default:
+        return list.sort((a, b) => Number(b.deltaPercent || 0) - Number(a.deltaPercent || 0));
+    }
+  }, [commodities, sortBy]);
 
   const stats = useMemo(() => {
     if (!commodities.length) {
-      return { total: 0, avgPrice: 0, topGainer: null, topLoser: null };
+      return { total: 0, avgPrice: 0, topGainer: null, topLoser: null, newestUpdate: null };
     }
     const avgPrice =
       commodities.reduce((acc, item) => acc + Number(item.currentPrice || 0), 0) /
@@ -60,167 +135,298 @@ export default function DashboardPage() {
       (a, b) => Number(b.deltaPercent || 0) - Number(a.deltaPercent || 0)
     );
 
+    const newestUpdate = commodities.reduce((latest, item) => {
+      if (!item.updatedAt) return latest;
+      const t = new Date(item.updatedAt).getTime();
+      return t > latest ? t : latest;
+    }, 0);
+
     return {
       total: commodities.length,
       avgPrice,
       topGainer: sortedByDelta[0],
       topLoser: sortedByDelta[sortedByDelta.length - 1],
+      newestUpdate: newestUpdate ? new Date(newestUpdate).toISOString() : null,
     };
   }, [commodities]);
 
+  const clearFilters = useCallback(() => {
+    setSearchInput('');
+    setDebouncedSearch('');
+    setSelectedCategory('All');
+    setSelectedMarket('All');
+  }, []);
+
+  const hasActiveFilters =
+    Boolean(searchInput.trim()) || selectedCategory !== 'All' || selectedMarket !== 'All';
+
   return (
     <div className="space-y-6 text-left">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-white">Mandi Price Dashboard</h1>
-          <p className="text-sm text-zinc-400 mt-1">
-            Live mandi benchmarks, period highs/lows, and percentage price movement.
+          <h1 className="text-2xl sm:text-[30px] font-semibold tracking-tight text-ink leading-tight">
+            Mandi Price Dashboard
+          </h1>
+          <p className="text-sm text-ink-muted mt-1">
+            Live Indian mandi benchmarks, period ranges, and daily price movement.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search commodity or mandi..."
-            className="bg-zinc-900 border border-zinc-800 rounded px-3 py-1.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-500"
-          />
-
-          <select
-            value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value)}
-            className="bg-zinc-900 border border-zinc-800 rounded px-3 py-1.5 text-sm text-zinc-100 focus:outline-none focus:border-zinc-500"
-          >
-            {categories.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat === 'All' ? 'All Categories' : cat}
-              </option>
-            ))}
-          </select>
-
-          {markets.length > 0 && (
-            <select
-              value={selectedMarket}
-              onChange={(e) => setSelectedMarket(e.target.value)}
-              className="bg-zinc-900 border border-zinc-800 rounded px-3 py-1.5 text-sm text-zinc-100 focus:outline-none focus:border-zinc-500"
-            >
-              <option value="All">All Markets</option>
-              {markets.map((mkt) => (
-                <option key={mkt} value={mkt}>
-                  {mkt}
-                </option>
-              ))}
-            </select>
-          )}
-        </div>
+        {stats.newestUpdate && (
+          <div className="inline-flex items-center gap-1.5 text-xs text-ink-muted bg-surface border border-line rounded-xl px-3 py-1.5 self-start sm:self-auto">
+            <Clock className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+            <span>Last updated {formatRelativeTime(stats.newestUpdate)}</span>
+          </div>
+        )}
       </div>
 
       {/* Summary StatCards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
-          label="Tracked Commodities"
-          value={stats.total}
-          subtext={selectedCategory === 'All' ? 'Across all categories' : `Category: ${selectedCategory}`}
-        />
-        <StatCard
-          label="Average Modal Price"
-          value={formatINR(stats.avgPrice)}
-          subtext="Per Quintal benchmark"
-        />
-        <StatCard
-          label="Top Gainer"
-          value={stats.topGainer ? stats.topGainer.name : '—'}
-          subtext={
-            stats.topGainer
-              ? `${formatDeltaPercent(stats.topGainer.deltaPercent)} (${formatINR(stats.topGainer.currentPrice)})`
-              : 'No data'
-          }
-          trend={stats.topGainer?.deltaPercent > 0 ? 'up' : 'flat'}
-        />
-        <StatCard
-          label="Biggest Dip / Lag"
-          value={stats.topLoser ? stats.topLoser.name : '—'}
-          subtext={
-            stats.topLoser
-              ? `${formatDeltaPercent(stats.topLoser.deltaPercent)} (${formatINR(stats.topLoser.currentPrice)})`
-              : 'No data'
-          }
-          trend={stats.topLoser?.deltaPercent < 0 ? 'down' : 'flat'}
-        />
-      </div>
-
-      {/* Commodity Rows / Cards */}
-      {loading ? (
-        <div className="rounded-lg border border-zinc-800 bg-zinc-900/40 p-8 text-center text-sm text-zinc-400">
-          Loading commodity prices...
-        </div>
-      ) : error ? (
-        <div className="rounded-lg border border-rose-900/60 bg-rose-950/30 p-6 text-sm text-rose-300">
-          {error}
-        </div>
-      ) : commodities.length === 0 ? (
-        <div className="rounded-lg border border-zinc-800 bg-zinc-900/40 p-8 text-center text-sm text-zinc-400">
-          No commodities match your current filter. Seed or import mandi CSV data to view prices.
+      {loading && commodities.length === 0 ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatCardSkeleton />
+          <StatCardSkeleton />
+          <StatCardSkeleton />
+          <StatCardSkeleton />
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {commodities.map((item) => {
-            const isPositive = Number(item.deltaPercent) > 0;
-            const isNegative = Number(item.deltaPercent) < 0;
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatCard
+            icon={Wheat}
+            label="Tracked Commodities"
+            value={stats.total}
+            numericValue={stats.total}
+            formatNumeric={(n) => Math.round(n).toString()}
+            subtext={
+              selectedCategory === 'All'
+                ? 'Across all categories'
+                : `Category: ${selectedCategory}`
+            }
+          />
+          <StatCard
+            icon={LayoutGrid}
+            label="Avg Modal Price"
+            value={formatINR(stats.avgPrice)}
+            numericValue={stats.avgPrice}
+            formatNumeric={(n) => formatINR(Math.round(n))}
+            subtext="Per quintal benchmark"
+          />
+          <StatCard
+            icon={TrendingUp}
+            label="Top Gainer"
+            value={stats.topGainer ? stats.topGainer.name : '—'}
+            deltaLabel={
+              stats.topGainer ? formatDeltaPercent(stats.topGainer.deltaPercent) : undefined
+            }
+            subtext={
+              stats.topGainer ? formatINR(stats.topGainer.currentPrice) : 'No data'
+            }
+            trend={stats.topGainer?.deltaPercent > 0 ? 'up' : 'flat'}
+            to={stats.topGainer ? `/commodities/${stats.topGainer._id}` : undefined}
+          />
+          <StatCard
+            icon={TrendingDown}
+            label="Biggest Dip"
+            value={stats.topLoser ? stats.topLoser.name : '—'}
+            deltaLabel={
+              stats.topLoser ? formatDeltaPercent(stats.topLoser.deltaPercent) : undefined
+            }
+            subtext={
+              stats.topLoser ? formatINR(stats.topLoser.currentPrice) : 'No data'
+            }
+            trend={stats.topLoser?.deltaPercent < 0 ? 'down' : 'flat'}
+            to={stats.topLoser ? `/commodities/${stats.topLoser._id}` : undefined}
+          />
+        </div>
+      )}
 
-            return (
-              <Link
-                key={item._id}
-                to={`/commodities/${item._id}`}
-                className="block rounded-lg border border-zinc-800 bg-zinc-900/50 hover:border-zinc-600 p-4 transition"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h2 className="text-base font-semibold text-white">{item.name}</h2>
-                    <p className="text-xs text-zinc-400 mt-0.5">
-                      {item.category} · {item.unit}
-                      {item.activeMarket ? ` · ${item.activeMarket}` : ''}
-                    </p>
-                  </div>
-                  <span
-                    className={`text-xs font-medium px-2 py-0.5 rounded ${
-                      isPositive
-                        ? 'bg-emerald-950 text-emerald-300 border border-emerald-800/60'
-                        : isNegative
-                          ? 'bg-rose-950 text-rose-300 border border-rose-800/60'
-                          : 'bg-zinc-800 text-zinc-300'
-                    }`}
+      {/* Toolbar: Search, Category Chips, Market, Sort, View Toggle */}
+      <Card padding="p-3 sm:p-4" className="space-y-3">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex-1 min-w-0">
+            <Input
+              icon={Search}
+              type="text"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder="Search commodity or mandi (e.g. Onion, Azadpur)..."
+              aria-label="Search commodity or mandi"
+              rightElement={
+                searchInput ? (
+                  <button
+                    type="button"
+                    onClick={() => setSearchInput('')}
+                    aria-label="Clear search"
+                    className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-elevated transition cursor-pointer"
                   >
-                    {formatDeltaPercent(item.deltaPercent)}
-                  </span>
-                </div>
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                ) : null
+              }
+            />
+          </div>
 
-                <div className="mt-4 flex items-baseline justify-between">
-                  <div>
-                    <span className="text-xs text-zinc-400 block">Current Price</span>
-                    <span className="text-xl font-semibold text-white">
-                      {formatINR(item.currentPrice)}
-                    </span>
-                  </div>
-                  <div className="text-right text-xs text-zinc-400 space-y-0.5">
-                    <div>
-                      High: <span className="text-zinc-200">{formatINR(item.periodHigh)}</span>
-                    </div>
-                    <div>
-                      Low: <span className="text-zinc-200">{formatINR(item.periodLow)}</span>
-                    </div>
-                  </div>
-                </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {markets.length > 0 && (
+              <Select
+                aria-label="Filter by mandi market"
+                value={selectedMarket}
+                onChange={(e) => setSelectedMarket(e.target.value)}
+                className="min-w-[150px] flex-1 sm:flex-initial"
+              >
+                <option value="All">All Markets</option>
+                {markets.map((mkt) => (
+                  <option key={mkt} value={mkt}>
+                    {mkt}
+                  </option>
+                ))}
+              </Select>
+            )}
 
-                <div className="mt-3 pt-2.5 border-t border-zinc-800/80 flex items-center justify-between text-[11px] text-zinc-500">
-                  <span>{item.marketCount} mandis tracked</span>
-                  <span>Updated {formatDate(item.updatedAt)}</span>
-                </div>
-              </Link>
+            <Select
+              aria-label="Sort commodities"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="min-w-[160px] flex-1 sm:flex-initial"
+            >
+              {SORT_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </Select>
+
+            <SegmentedControl
+              ariaLabel="View mode"
+              value={viewMode}
+              onChange={setViewMode}
+              options={[
+                { value: 'grid', label: 'Grid', icon: <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" /> },
+                { value: 'table', label: 'Table', icon: <List className="w-3.5 h-3.5" aria-hidden="true" /> },
+              ]}
+            />
+          </div>
+        </div>
+
+        {/* Category Chips */}
+        <div
+          role="group"
+          aria-label="Filter by category"
+          className="flex items-center gap-2 overflow-x-auto pb-1 -mb-1"
+        >
+          {categories.map((cat) => {
+            const active = selectedCategory === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedCategory(cat)}
+                aria-pressed={active}
+                className={`min-h-[36px] px-3.5 rounded-full text-xs font-medium whitespace-nowrap transition cursor-pointer border ${
+                  active
+                    ? 'bg-accent text-accent-fg border-accent shadow-sm'
+                    : 'bg-surface-subtle text-ink-secondary border-line hover:border-line-strong hover:text-ink'
+                }`}
+              >
+                {cat === 'All' ? 'All Categories' : cat}
+              </button>
             );
           })}
         </div>
+      </Card>
+
+      {/* Content Area */}
+      {loading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" aria-busy="true">
+          <CommodityCardSkeleton />
+          <CommodityCardSkeleton />
+          <CommodityCardSkeleton />
+          <CommodityCardSkeleton />
+          <CommodityCardSkeleton />
+          <CommodityCardSkeleton />
+        </div>
+      ) : error ? (
+        <ErrorState
+          title="Could not load mandi prices"
+          message={error}
+          onRetry={() => setReloadTick((t) => t + 1)}
+        />
+      ) : sortedCommodities.length === 0 ? (
+        <EmptyState
+          title="No matching commodities"
+          description="No commodities match your current search or filters. Try clearing filters or checking another market."
+          action={
+            hasActiveFilters ? (
+              <Button variant="secondary" onClick={clearFilters}>
+                Clear filters
+              </Button>
+            ) : null
+          }
+        />
+      ) : viewMode === 'grid' ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {sortedCommodities.map((item) => (
+            <CommodityCard key={item._id} item={item} />
+          ))}
+        </div>
+      ) : (
+        <Card padding="p-0" className="overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-surface-subtle border-b border-line text-[11px] uppercase tracking-wider text-ink-muted">
+                <tr>
+                  <th className="py-3 px-4 font-medium">Commodity</th>
+                  <th className="py-3 px-4 font-medium">Mandi</th>
+                  <th className="py-3 px-4 font-medium text-right">Modal Price</th>
+                  <th className="py-3 px-4 font-medium text-right">Change</th>
+                  <th className="py-3 px-4 font-medium text-right">Period Range</th>
+                  <th className="py-3 px-4 font-medium text-right">Updated</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {sortedCommodities.map((item) => {
+                  const delta = Number(item.deltaPercent || 0);
+                  const tone = delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat';
+                  return (
+                    <tr
+                      key={item._id}
+                      className="hover:bg-surface-elevated/60 transition"
+                    >
+                      <td className="py-3 px-4">
+                        <Link
+                          to={`/commodities/${item._id}`}
+                          className="font-semibold text-ink hover:text-accent transition"
+                        >
+                          {item.name}
+                        </Link>
+                        <span className="block text-xs text-ink-muted">
+                          {item.category} · per {item.unit}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-xs text-ink-secondary">
+                        {item.activeMarket || `${item.marketCount} mandis`}
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono font-semibold text-ink tabular-nums">
+                        {formatINR(item.currentPrice)}
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <Badge tone={tone} showIcon>
+                          {formatDeltaPercent(delta)}
+                        </Badge>
+                      </td>
+                      <td className="py-3 px-4 text-right text-xs font-mono text-ink-muted tabular-nums">
+                        {formatINR(item.periodLow)} – {formatINR(item.periodHigh)}
+                      </td>
+                      <td className="py-3 px-4 text-right text-xs text-ink-muted whitespace-nowrap">
+                        {formatRelativeTime(item.updatedAt)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Card>
       )}
     </div>
   );

@@ -1,24 +1,43 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { CheckCircle2, FileSpreadsheet, Upload, X } from 'lucide-react';
 import api from '../services/api';
+import { Badge, Button, Card, ErrorState, useToast } from '../components/ui';
 
 export default function AdminPage() {
+  const { toast } = useToast();
+  const inputRef = useRef(null);
   const [file, setFile] = useState(null);
+  const [dragActive, setDragActive] = useState(false);
   const [retrainModels, setRetrainModels] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
 
-  const handleFileChange = (e) => {
-    const selected = e.target.files?.[0] || null;
+  const selectFile = (selected) => {
     setError('');
     setResult(null);
-    if (selected && !selected.name.toLowerCase().endsWith('.csv')) {
+    if (!selected) {
+      setFile(null);
+      return;
+    }
+    if (!selected.name.toLowerCase().endsWith('.csv')) {
       setError('Please select a valid .csv file.');
       setFile(null);
       return;
     }
     setFile(selected);
+  };
+
+  const handleFileChange = (e) => {
+    selectFile(e.target.files?.[0] || null);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setDragActive(false);
+    const dropped = e.dataTransfer.files?.[0];
+    if (dropped) selectFile(dropped);
   };
 
   const handleUpload = async (e) => {
@@ -41,6 +60,7 @@ export default function AdminPage() {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       setResult(res.data);
+      toast({ message: 'CSV import completed', tone: 'success' });
     } catch (err) {
       setError(err.response?.data?.message || 'CSV upload failed');
     } finally {
@@ -52,129 +72,195 @@ export default function AdminPage() {
 
   return (
     <div className="space-y-6 text-left">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-white">Admin Bulk CSV Import</h1>
-          <p className="text-sm text-zinc-400 mt-1">
+          <h1 className="text-2xl sm:text-[30px] font-semibold tracking-tight text-ink">
+            Admin Bulk CSV Import
+          </h1>
+          <p className="text-sm text-ink-muted mt-1">
             Upload AGMARKNET or seed CSV files to upsert commodity prices, history, and market snapshots.
           </p>
         </div>
-        <Link to="/" className="text-xs text-zinc-400 hover:text-zinc-200 underline">
+        <Link to="/" className="text-xs font-medium text-accent hover:underline">
           View Dashboard →
         </Link>
       </div>
 
-      <form
-        onSubmit={handleUpload}
-        className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-5 space-y-4"
-      >
-        <div>
-          <label className="block text-xs uppercase tracking-wider text-zinc-400 mb-2">
-            Select Mandi CSV File (.csv)
-          </label>
-          <input
-            type="file"
-            accept=".csv,text/csv"
-            onChange={handleFileChange}
-            className="block w-full text-sm text-zinc-300 file:mr-4 file:py-2 file:px-4 file:rounded file:border file:border-zinc-700 file:text-xs file:font-medium file:bg-zinc-800 file:text-zinc-100 hover:file:bg-zinc-700 cursor-pointer"
-          />
-          {file && (
-            <p className="text-xs text-zinc-400 mt-2">
-              Selected: <span className="text-zinc-200 font-medium">{file.name}</span> (
-              {(file.size / 1024).toFixed(1)} KB)
-            </p>
-          )}
-        </div>
-
-        <label className="inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={retrainModels}
-            onChange={(e) => setRetrainModels(e.target.checked)}
-            className="rounded border-zinc-700 bg-zinc-900"
-          />
-          Trigger ML service model retrain after import (<code>POST /train</code>)
-        </label>
-
-        <div className="pt-1">
-          <button
-            type="submit"
-            disabled={uploading || !file}
-            className="px-4 py-2 rounded bg-zinc-100 text-zinc-950 text-sm font-medium hover:bg-white disabled:opacity-50 cursor-pointer"
+      <Card>
+        <form onSubmit={handleUpload} className="space-y-5">
+          {/* Drag-and-Drop Zone */}
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragActive(true);
+            }}
+            onDragLeave={() => setDragActive(false)}
+            onDrop={handleDrop}
+            onClick={() => inputRef.current?.click()}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                inputRef.current?.click();
+              }
+            }}
+            aria-label="Upload mandi CSV file"
+            className={`rounded-xl border-2 border-dashed p-6 sm:p-8 text-center transition cursor-pointer ${
+              dragActive
+                ? 'border-accent bg-accent-soft'
+                : 'border-line-strong bg-surface-subtle/60 hover:border-accent/60'
+            }`}
           >
-            {uploading ? 'Importing CSV...' : 'Upload & Import CSV'}
-          </button>
-        </div>
-      </form>
+            <input
+              ref={inputRef}
+              type="file"
+              accept=".csv,text/csv"
+              onChange={handleFileChange}
+              className="sr-only"
+            />
+            <div className="mx-auto w-11 h-11 rounded-2xl bg-accent-soft border border-accent/25 text-accent flex items-center justify-center mb-3">
+              <Upload className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <p className="text-sm font-medium text-ink">
+              Drop your mandi CSV file here, or <span className="text-accent">browse</span>
+            </p>
+            <p className="text-xs text-ink-muted mt-1">Supports .csv files up to standard AGMARKNET format</p>
+          </div>
 
-      {error && (
-        <div className="rounded-lg border border-rose-900/60 bg-rose-950/30 p-4 text-sm text-rose-300">
-          {error}
-        </div>
-      )}
+          {file && (
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface-elevated px-3.5 py-2.5">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <FileSpreadsheet className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
+                <span className="text-xs font-medium text-ink truncate">{file.name}</span>
+                <Badge tone="neutral">{(file.size / 1024).toFixed(1)} KB</Badge>
+              </div>
+              <button
+                type="button"
+                onClick={() => selectFile(null)}
+                aria-label="Remove selected file"
+                className="p-1 rounded-lg text-ink-muted hover:text-ink cursor-pointer"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+
+          <label className="inline-flex items-center gap-2.5 text-xs sm:text-sm text-ink-secondary cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={retrainModels}
+              onChange={(e) => setRetrainModels(e.target.checked)}
+              className="w-4 h-4 rounded border-line-strong accent-accent cursor-pointer"
+            />
+            <span>
+              Trigger ML service model retrain after import (
+              <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-surface-elevated">
+                POST /train
+              </code>
+              )
+            </span>
+          </label>
+
+          <div className="pt-1">
+            <Button type="submit" loading={uploading} disabled={!file}>
+              <Upload className="w-4 h-4" aria-hidden="true" />
+              {uploading ? 'Importing CSV...' : 'Upload & Import CSV'}
+            </Button>
+          </div>
+        </form>
+      </Card>
+
+      {error && <ErrorState title="Import failed" message={error} />}
 
       {summary && (
-        <div className="rounded-lg border border-zinc-800 bg-zinc-900/40 p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-white">{result.message}</h2>
-            <span className="text-xs text-emerald-400">
+        <Card className="space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="w-5 h-5 text-up shrink-0" aria-hidden="true" />
+              <h2 className="text-base font-semibold text-ink">{result.message}</h2>
+            </div>
+            <Badge tone="up">
               {summary.commoditiesUpdated} commodity document(s) updated
-            </span>
+            </Badge>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="rounded border border-zinc-800 bg-zinc-950 p-3">
-              <p className="text-[11px] uppercase text-zinc-400">Total Rows</p>
-              <p className="text-xl font-semibold text-white mt-1">{summary.totalRows}</p>
+            <div className="rounded-xl border border-line bg-surface-subtle p-3.5">
+              <p className="text-[11px] uppercase tracking-wider text-ink-muted">Total Rows</p>
+              <p className="text-xl font-semibold font-mono text-ink mt-1 tabular-nums">
+                {summary.totalRows}
+              </p>
             </div>
-            <div className="rounded border border-zinc-800 bg-zinc-950 p-3">
-              <p className="text-[11px] uppercase text-zinc-400">Imported Rows</p>
-              <p className="text-xl font-semibold text-emerald-400 mt-1">{summary.importedRows}</p>
+            <div className="rounded-xl border border-up/25 bg-up-soft p-3.5">
+              <p className="text-[11px] uppercase tracking-wider text-up">Imported</p>
+              <p className="text-xl font-semibold font-mono text-up mt-1 tabular-nums">
+                {summary.importedRows}
+              </p>
             </div>
-            <div className="rounded border border-zinc-800 bg-zinc-950 p-3">
-              <p className="text-[11px] uppercase text-zinc-400">Skipped Rows</p>
-              <p className="text-xl font-semibold text-amber-400 mt-1">{summary.skippedRows}</p>
+            <div className="rounded-xl border border-warn/25 bg-warn-soft p-3.5">
+              <p className="text-[11px] uppercase tracking-wider text-warn">Skipped</p>
+              <p className="text-xl font-semibold font-mono text-warn mt-1 tabular-nums">
+                {summary.skippedRows}
+              </p>
             </div>
-            <div className="rounded border border-zinc-800 bg-zinc-950 p-3">
-              <p className="text-[11px] uppercase text-zinc-400">Markets Touched</p>
-              <p className="text-xl font-semibold text-white mt-1">
+            <div className="rounded-xl border border-line bg-surface-subtle p-3.5">
+              <p className="text-[11px] uppercase tracking-wider text-ink-muted">Markets</p>
+              <p className="text-xl font-semibold font-mono text-ink mt-1 tabular-nums">
                 {summary.affectedMarkets?.length || 0}
               </p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            <div className="rounded border border-zinc-800/80 bg-zinc-950/60 p-3">
-              <p className="text-zinc-400 font-medium mb-1.5">Affected Commodities</p>
-              <p className="text-zinc-200">
+            <div className="rounded-xl border border-line bg-surface-subtle p-3.5">
+              <p className="text-ink-muted font-medium uppercase tracking-wider text-[11px] mb-1.5">
+                Affected Commodities
+              </p>
+              <p className="text-ink-secondary leading-relaxed">
                 {summary.affectedCommodities?.length
                   ? summary.affectedCommodities.join(', ')
                   : 'None'}
               </p>
             </div>
-            <div className="rounded border border-zinc-800/80 bg-zinc-950/60 p-3">
-              <p className="text-zinc-400 font-medium mb-1.5">Affected Markets</p>
-              <p className="text-zinc-200">
+            <div className="rounded-xl border border-line bg-surface-subtle p-3.5">
+              <p className="text-ink-muted font-medium uppercase tracking-wider text-[11px] mb-1.5">
+                Affected Markets
+              </p>
+              <p className="text-ink-secondary leading-relaxed">
                 {summary.affectedMarkets?.length ? summary.affectedMarkets.join(', ') : 'None'}
               </p>
             </div>
           </div>
 
           {summary.errors?.length > 0 && (
-            <div className="rounded border border-amber-900/60 bg-amber-950/20 p-3 space-y-1.5">
-              <p className="text-xs font-medium text-amber-300">
-                Row Warnings / Skipped Entries ({summary.errors.length} shown):
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-warn">
+                Row Warnings / Skipped Entries ({summary.errors.length} shown)
               </p>
-              <ul className="text-xs text-amber-200/90 list-disc pl-5 space-y-0.5 max-h-40 overflow-y-auto">
-                {summary.errors.map((errItem, i) => (
-                  <li key={`${errItem.row}-${i}`}>
-                    Row {errItem.row}: {errItem.reason}
-                  </li>
-                ))}
-              </ul>
+              <div className="overflow-x-auto rounded-xl border border-warn/30 bg-warn-soft/50 max-h-56 overflow-y-auto">
+                <table className="w-full text-xs text-left">
+                  <thead className="border-b border-warn/25 text-[11px] uppercase tracking-wider text-warn">
+                    <tr>
+                      <th className="py-2 px-3 font-medium">Row</th>
+                      <th className="py-2 px-3 font-medium">Reason</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-warn/15">
+                    {summary.errors.map((errItem, i) => (
+                      <tr key={`${errItem.row}-${i}`}>
+                        <td className="py-2 px-3 font-mono text-ink whitespace-nowrap">
+                          #{errItem.row}
+                        </td>
+                        <td className="py-2 px-3 text-ink-secondary">{errItem.reason}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
-        </div>
+        </Card>
       )}
     </div>
   );

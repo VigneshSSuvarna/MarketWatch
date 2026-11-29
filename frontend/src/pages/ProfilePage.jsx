@@ -1,116 +1,177 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import api from "../services/api";
-import { useAuth } from "../context/AuthContext";
-import { formatDeltaPercent, formatINR } from "../utils/formatters";
+import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { LogOut, ShieldCheck, Star } from 'lucide-react';
+import api from '../services/api';
+import { useAuth } from '../context/AuthContext';
+import CommodityCard from '../components/CommodityCard';
+import {
+  Badge,
+  Button,
+  Card,
+  CommodityCardSkeleton,
+  EmptyState,
+  ErrorState,
+  useToast,
+} from '../components/ui';
+
+function getInitials(name) {
+  if (!name) return 'MW';
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
 
 export default function ProfilePage() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const { toast } = useToast();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  const loadWatchlist = async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const res = await api.get("/auth/watchlist");
-      setItems(res.data.watchlist || []);
-    } catch (err) {
-      setError(err.response?.data?.message || "Failed to load watchlist");
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [error, setError] = useState('');
+  const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
-    loadWatchlist();
+    let active = true;
+    async function fetchWatchlist() {
+      try {
+        const res = await api.get('/auth/watchlist');
+        if (active) {
+          setItems(res.data.watchlist || []);
+          setError('');
+        }
+      } catch (err) {
+        if (active) {
+          setError(err.response?.data?.message || 'Failed to load watchlist');
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    fetchWatchlist();
+    return () => {
+      active = false;
+    };
+  }, [reloadTick]);
+
+  const retryLoad = useCallback(() => {
+    setLoading(true);
+    setError('');
+    setReloadTick((t) => t + 1);
   }, []);
 
   const handleRemove = async (commodityId, market) => {
-    await api.post("/auth/watchlist", { commodityId, market });
-    setItems((prev) =>
-      prev.filter(
-        (x) =>
-          !(
-            String(x.commodityId) === String(commodityId) &&
-            String(x.market || "") === String(market || "")
-          )
-      )
-    );
+    try {
+      await api.post('/auth/watchlist', { commodityId, market });
+      setItems((prev) =>
+        prev.filter(
+          (x) =>
+            !(
+              String(x.commodityId) === String(commodityId) &&
+              String(x.market || '') === String(market || '')
+            )
+        )
+      );
+      toast({ message: 'Removed from watchlist', tone: 'info' });
+    } catch {
+      toast({ message: 'Could not remove item', tone: 'error' });
+    }
   };
 
   return (
     <div className="space-y-6 text-left">
-      <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold text-white">{user?.name || "User Profile"}</h1>
-          <p className="text-xs text-zinc-400 mt-1">
-            {user?.email} · Role: <span className="text-zinc-200 uppercase">{user?.role}</span>
-          </p>
+      {/* User Header Card */}
+      <Card className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-4 min-w-0">
+          <div className="w-14 h-14 rounded-2xl bg-accent-soft border border-accent/30 text-accent text-lg font-semibold flex items-center justify-center shrink-0">
+            {getInitials(user?.name)}
+          </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-xl sm:text-2xl font-semibold text-ink truncate">
+                {user?.name || 'User Profile'}
+              </h1>
+              <Badge tone={user?.role === 'admin' ? 'accent' : 'neutral'}>
+                {user?.role || 'user'}
+              </Badge>
+            </div>
+            <p className="text-xs sm:text-sm text-ink-muted mt-0.5 truncate">{user?.email}</p>
+          </div>
         </div>
-        <Link to="/" className="text-xs text-zinc-400 hover:text-zinc-200 underline">
-          Browse Commodities →
-        </Link>
-      </div>
 
-      <div className="space-y-3">
-        <h2 className="text-base font-semibold text-white">Saved Watchlist ({items.length})</h2>
+        <div className="flex flex-wrap items-center gap-2">
+          {user?.role === 'admin' && (
+            <Link to="/admin">
+              <Button variant="secondary" size="sm">
+                <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                Admin Import
+              </Button>
+            </Link>
+          )}
+          <Button variant="danger" size="sm" onClick={logout}>
+            <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+            Logout
+          </Button>
+        </div>
+      </Card>
+
+      {/* Saved Watchlist */}
+      <section id="watchlist" className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-base sm:text-lg font-semibold text-ink">
+              Saved Watchlist ({items.length})
+            </h2>
+            <p className="text-xs text-ink-muted mt-0.5">
+              Commodities and mandis you follow daily.
+            </p>
+          </div>
+          <Link to="/" className="text-xs font-medium text-accent hover:underline">
+            Browse Dashboard →
+          </Link>
+        </div>
 
         {loading ? (
-          <p className="text-sm text-zinc-400">Loading watchlist...</p>
-        ) : error ? (
-          <p className="text-sm text-rose-400">{error}</p>
-        ) : items.length === 0 ? (
-          <div className="rounded-lg border border-zinc-800 bg-zinc-900/40 p-6 text-sm text-zinc-400">
-            No commodities saved yet. Open any commodity detail page and click <strong>Watchlist</strong>.
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <CommodityCardSkeleton />
+            <CommodityCardSkeleton />
+            <CommodityCardSkeleton />
           </div>
+        ) : error ? (
+          <ErrorState
+            title="Could not load watchlist"
+            message={error}
+            onRetry={retryLoad}
+          />
+        ) : items.length === 0 ? (
+          <EmptyState
+            icon={Star}
+            title="Your watchlist is empty"
+            description="Open any commodity detail page and click Watchlist to track its daily modal price here."
+            action={
+              <Link to="/">
+                <Button variant="primary">Explore Mandi Prices</Button>
+              </Link>
+            }
+          />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {items.map((w) => (
-              <div
+              <CommodityCard
                 key={`${w.commodityId}-${w.market}`}
-                className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-4 flex flex-col justify-between gap-3"
-              >
-                <div>
-                  <Link
-                    to={`/commodities/${w.commodityId}`}
-                    className="text-base font-semibold text-white hover:underline"
-                  >
-                    {w.name}
-                  </Link>
-                  <p className="text-xs text-zinc-400 mt-0.5">
-                    {w.category} · {w.market || "Default Market"} · per {w.unit}
-                  </p>
-                  <div className="mt-3 flex items-baseline justify-between">
-                    <span className="text-lg font-semibold text-white">
-                      {formatINR(w.currentPrice)}
-                    </span>
-                    <span
-                      className={`text-xs ${
-                        w.deltaPercent > 0
-                          ? "text-emerald-400"
-                          : w.deltaPercent < 0
-                            ? "text-rose-400"
-                            : "text-zinc-400"
-                      }`}
-                    >
-                      {formatDeltaPercent(w.deltaPercent)}
-                    </span>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleRemove(w.commodityId, w.market)}
-                  className="self-start text-xs px-2.5 py-1 rounded border border-zinc-700 text-zinc-300 hover:bg-zinc-800 cursor-pointer"
-                >
-                  Remove
-                </button>
-              </div>
+                item={{
+                  _id: w.commodityId,
+                  name: w.name,
+                  category: w.category,
+                  unit: w.unit,
+                  currentPrice: w.currentPrice,
+                  deltaPercent: w.deltaPercent,
+                  activeMarket: w.market || 'Default Market',
+                }}
+                onRemove={handleRemove}
+              />
             ))}
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }
