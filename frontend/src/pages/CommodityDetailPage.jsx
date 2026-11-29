@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { commodityService } from '../services/commodityService';
 import { forecastService } from '../services/forecastService';
+import HouseholdImpactBox from '../components/HouseholdImpactBox';
 import MarketCompareChart from '../components/MarketCompareChart';
 import PriceChart from '../components/PriceChart';
 import StatCard from '../components/StatCard';
@@ -29,7 +30,7 @@ import {
   Tooltip,
 } from '../components/ui';
 import { formatDate, formatDeltaPercent, formatINR } from '../utils/formatters';
-import HouseholdImpactBox from '../components/HouseholdImpactBox';
+
 const RANGE_DAYS = {
   '1M': 30,
   '3M': 90,
@@ -544,13 +545,15 @@ export default function CommodityDetailPage() {
 
       {/* Cross-Market Comparison Chart */}
       <MarketCompareChart markets={commodity.markets} unit={commodity.unit} />
+
+      {/* Household Impact Estimator */}
+      <HouseholdImpactBox
+        commodityName={commodity.name}
+        unit={commodity.unit}
+        currentPrice={commodity.currentPrice}
+        projectedPrice={endForecast?.predictedPrice ?? null}
+        horizon={horizon}
+      />
     </div>
   );
 }
-<HouseholdImpactBox
-  commodityName={commodity.name}
-  unit={commodity.unit}
-  currentPrice={commodity.currentPrice}
-  projectedPrice={endForecast?.predictedPrice ?? null}
-  horizon={horizon}
-/>
