@@ -19,7 +19,9 @@ function CustomTooltip({ active, payload }) {
 
   return (
     <div className="rounded-xl border border-line-strong bg-surface-elevated px-3.5 py-2.5 shadow-elevated text-xs space-y-1.5 min-w-[170px]">
-      <p className="font-medium text-ink">{formatDate(row.date, { day: '2-digit', month: 'short', year: 'numeric' })}</p>
+      <p className="font-medium text-ink">
+        {formatDate(row.date, { day: '2-digit', month: 'short', year: 'numeric' })}
+      </p>
       {row.historicalPrice != null && (
         <div className="flex items-center justify-between gap-4">
           <span className="text-ink-muted">Modal Price</span>
@@ -200,7 +202,10 @@ export default function PriceChart({ history = [], forecast = [] }) {
           ML Forecast
         </span>
         <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-surface-subtle border border-line">
-          <span className="w-3 h-3 rounded-sm bg-accent-soft border border-accent/30 inline-block" aria-hidden="true" />
+          <span
+            className="w-3 h-3 rounded-sm bg-accent-soft border border-accent/30 inline-block"
+            aria-hidden="true"
+          />
           90% Confidence Band
         </span>
       </div>
