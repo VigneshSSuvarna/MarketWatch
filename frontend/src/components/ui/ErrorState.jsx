@@ -1,5 +1,7 @@
+import { motion, useReducedMotion } from 'motion/react';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
 import Button from './Button';
+import { errorShake } from '../../lib/motion';
 
 export default function ErrorState({
   title = 'Something went wrong',
@@ -7,10 +9,13 @@ export default function ErrorState({
   onRetry,
   className = '',
 }) {
+  const prefersReduced = useReducedMotion();
+
   return (
-    <div
+    <motion.div
       role="alert"
       aria-live="polite"
+      animate={prefersReduced ? undefined : errorShake}
       className={`rounded-card border border-down/30 bg-down-soft p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${className}`}
     >
       <div className="flex items-start gap-3">
@@ -28,6 +33,6 @@ export default function ErrorState({
           Retry
         </Button>
       )}
-    </div>
+    </motion.div>
   );
 }

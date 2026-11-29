@@ -1,4 +1,6 @@
+import { motion, useReducedMotion } from 'motion/react';
 import { Minus, TrendingDown, TrendingUp, AlertTriangle } from 'lucide-react';
+import { SPRINGS } from '../../lib/motion';
 
 const TONES = {
   up: 'bg-up-soft text-up border-up/25',
@@ -22,14 +24,20 @@ export default function Badge({
   className = '',
   children,
 }) {
+  const prefersReduced = useReducedMotion();
   const Icon = showIcon ? ICONS[tone] : null;
+  const popKey = typeof children === 'string' || typeof children === 'number' ? String(children) : undefined;
 
   return (
-    <span
+    <motion.span
+      key={popKey}
+      initial={prefersReduced ? false : { scale: 0.94 }}
+      animate={{ scale: 1 }}
+      transition={SPRINGS.snappy}
       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-xs font-medium leading-tight tabular-nums ${TONES[tone] || TONES.neutral} ${className}`}
     >
       {Icon && <Icon className="w-3 h-3 shrink-0" aria-hidden="true" />}
       {children}
-    </span>
+    </motion.span>
   );
 }

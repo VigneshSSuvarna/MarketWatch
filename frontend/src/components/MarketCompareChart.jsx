@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { useReducedMotion } from 'motion/react';
 import {
   Bar,
   BarChart,
@@ -40,6 +42,9 @@ function CompareTooltip({ active, payload, label, unit }) {
 }
 
 export default function MarketCompareChart({ markets = [], unit = 'Quintal' }) {
+  const prefersReduced = useReducedMotion();
+  const [hoveredKey, setHoveredKey] = useState(null);
+
   const rows = (Array.isArray(markets) ? markets : [])
     .filter((m) => m && m.marketName)
     .map((m) => {
@@ -111,24 +116,44 @@ export default function MarketCompareChart({ markets = [], unit = 'Quintal' }) {
             <Legend
               wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }}
               formatter={(value) => <span className="text-ink-secondary">{value}</span>}
+              onMouseEnter={(o) => setHoveredKey(o.dataKey)}
+              onMouseLeave={() => setHoveredKey(null)}
             />
             <Bar
               dataKey="minPrice"
               name="Min Price"
               fill="var(--mw-chart-axis)"
+              fillOpacity={hoveredKey && hoveredKey !== 'minPrice' ? 0.35 : 1}
               radius={[4, 4, 0, 0]}
+              isAnimationActive={!prefersReduced}
+              animationBegin={0}
+              animationDuration={550}
+              onMouseEnter={() => setHoveredKey('minPrice')}
+              onMouseLeave={() => setHoveredKey(null)}
             />
             <Bar
               dataKey="currentPrice"
               name="Current Price"
               fill="var(--mw-accent)"
+              fillOpacity={hoveredKey && hoveredKey !== 'currentPrice' ? 0.35 : 1}
               radius={[4, 4, 0, 0]}
+              isAnimationActive={!prefersReduced}
+              animationBegin={100}
+              animationDuration={550}
+              onMouseEnter={() => setHoveredKey('currentPrice')}
+              onMouseLeave={() => setHoveredKey(null)}
             />
             <Bar
               dataKey="maxPrice"
               name="Max Price"
               fill="var(--mw-up)"
+              fillOpacity={hoveredKey && hoveredKey !== 'maxPrice' ? 0.35 : 1}
               radius={[4, 4, 0, 0]}
+              isAnimationActive={!prefersReduced}
+              animationBegin={200}
+              animationDuration={550}
+              onMouseEnter={() => setHoveredKey('maxPrice')}
+              onMouseLeave={() => setHoveredKey(null)}
             />
           </BarChart>
         </ResponsiveContainer>

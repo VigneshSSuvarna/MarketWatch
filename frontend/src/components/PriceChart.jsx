@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   Area,
   CartesianGrid,
@@ -10,6 +11,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { DURATIONS, EASINGS } from '../lib/motion';
 import { formatDate, formatINR } from '../utils/formatters';
 
 function CustomTooltip({ active, payload }) {
@@ -18,7 +20,12 @@ function CustomTooltip({ active, payload }) {
   if (!row) return null;
 
   return (
-    <div className="rounded-xl border border-line-strong bg-surface-elevated px-3.5 py-2.5 shadow-elevated text-xs space-y-1.5 min-w-[170px]">
+    <motion.div
+      initial={{ opacity: 0, scale: 0.96, y: 2 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      transition={{ duration: DURATIONS.fast, ease: EASINGS.easeOut }}
+      className="rounded-xl border border-line-strong bg-surface-elevated px-3.5 py-2.5 shadow-elevated text-xs space-y-1.5 min-w-[170px]"
+    >
       <p className="font-medium text-ink">
         {formatDate(row.date, { day: '2-digit', month: 'short', year: 'numeric' })}
       </p>
@@ -46,11 +53,22 @@ function CustomTooltip({ active, payload }) {
           </span>
         </div>
       )}
-    </div>
+    </motion.div>
+  );
+}
+
+function PulsingActiveDot({ cx, cy, fill = 'var(--mw-accent)' }) {
+  if (cx == null || cy == null) return null;
+  return (
+    <g>
+      <circle cx={cx} cy={cy} r={8} fill={fill} fillOpacity={0.22} />
+      <circle cx={cx} cy={cy} r={4} fill={fill} stroke="var(--mw-surface)" strokeWidth={1.5} />
+    </g>
   );
 }
 
 export default function PriceChart({ history = [], forecast = [] }) {
+  const prefersReduced = useReducedMotion();
   const uid = useId().replace(/:/g, '');
   const histGradientId = `mw-hist-${uid}`;
   const bandGradientId = `mw-band-${uid}`;
@@ -140,7 +158,10 @@ export default function PriceChart({ history = [], forecast = [] }) {
               domain={['auto', 'auto']}
               tickFormatter={(val) => `₹${val}`}
             />
-            <RechartsTooltip content={<CustomTooltip />} />
+            <RechartsTooltip
+              content={<CustomTooltip />}
+              cursor={{ stroke: 'var(--mw-accent)', strokeWidth: 1, strokeDasharray: '3 3' }}
+            />
 
             {todayLabel && forecastPoints.length > 0 && (
               <ReferenceLine
@@ -162,7 +183,10 @@ export default function PriceChart({ history = [], forecast = [] }) {
               fill={`url(#${bandGradientId})`}
               stroke="none"
               connectNulls
-              isAnimationActive={false}
+              isAnimationActive={!prefersReduced}
+              animationBegin={350}
+              animationDuration={750}
+              animationEasing="ease-out"
             />
             <Area
               type="monotone"
@@ -171,8 +195,11 @@ export default function PriceChart({ history = [], forecast = [] }) {
               strokeWidth={2}
               fill={`url(#${histGradientId})`}
               dot={false}
-              activeDot={{ r: 4, strokeWidth: 0, fill: 'var(--mw-chart-history)' }}
+              activeDot={<PulsingActiveDot fill="var(--mw-chart-history)" />}
               connectNulls
+              isAnimationActive={!prefersReduced}
+              animationDuration={1100}
+              animationEasing="ease-out"
             />
             <Line
               type="monotone"
@@ -181,8 +208,12 @@ export default function PriceChart({ history = [], forecast = [] }) {
               strokeWidth={2.5}
               strokeDasharray="6 4"
               dot={{ r: 2.5, fill: 'var(--mw-accent)', strokeWidth: 0 }}
-              activeDot={{ r: 5, fill: 'var(--mw-accent)' }}
+              activeDot={<PulsingActiveDot fill="var(--mw-accent)" />}
               connectNulls
+              isAnimationActive={!prefersReduced}
+              animationBegin={350}
+              animationDuration={850}
+              animationEasing="ease-out"
             />
           </ComposedChart>
         </ResponsiveContainer>
@@ -202,10 +233,7 @@ export default function PriceChart({ history = [], forecast = [] }) {
           ML Forecast
         </span>
         <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-surface-subtle border border-line">
-          <span
-            className="w-3 h-3 rounded-sm bg-accent-soft border border-accent/30 inline-block"
-            aria-hidden="true"
-          />
+          <span className="w-3 h-3 rounded-sm bg-accent-soft border border-accent/30 inline-block" aria-hidden="true" />
           90% Confidence Band
         </span>
       </div>

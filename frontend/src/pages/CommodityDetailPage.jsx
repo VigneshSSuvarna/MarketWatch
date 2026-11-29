@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowDownUp,
   ChevronRight,
@@ -29,6 +30,8 @@ import {
   StatCardSkeleton,
   Tooltip,
 } from '../components/ui';
+import { AnimatedNumber, Reveal, Stagger } from '../components/motion';
+import { DURATIONS, EASINGS, fadeUp, listItem } from '../lib/motion';
 import { formatDate, formatDeltaPercent, formatINR } from '../utils/formatters';
 
 const RANGE_DAYS = {
@@ -40,6 +43,7 @@ const RANGE_DAYS = {
 
 export default function CommodityDetailPage() {
   const { id } = useParams();
+  const prefersReduced = useReducedMotion();
   const [commodity, setCommodity] = useState(null);
   const [selectedMarket, setSelectedMarket] = useState('');
   const [horizon, setHorizon] = useState(7);
@@ -204,9 +208,9 @@ export default function CommodityDetailPage() {
   return (
     <div className="space-y-6 text-left">
       {/* Breadcrumb + Hero Header */}
-      <div className="space-y-4">
+      <Reveal className="space-y-4">
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-ink-muted">
-          <Link to="/" className="hover:text-ink transition">
+          <Link to="/" className="hover:text-ink transition-colors">
             Dashboard
           </Link>
           <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -225,7 +229,10 @@ export default function CommodityDetailPage() {
 
             <div className="flex flex-wrap items-center gap-3">
               <span className="text-2xl sm:text-3xl font-semibold font-mono text-ink tabular-nums">
-                {formatINR(commodity.currentPrice)}
+                <AnimatedNumber
+                  value={commodity.currentPrice}
+                  format={(n) => formatINR(Math.round(n))}
+                />
               </span>
               <Badge tone={deltaTone} showIcon>
                 {formatDeltaPercent(delta)}
@@ -268,91 +275,119 @@ export default function CommodityDetailPage() {
             />
           </div>
         </div>
-      </div>
+      </Reveal>
 
       {/* Anomaly Banner */}
-      {forecastData?.anomaly?.is_anomaly && !anomalyDismissed && (
-        <div
-          role="status"
-          className="rounded-card border border-warn/35 bg-warn-soft px-4 py-3 flex items-start sm:items-center justify-between gap-3"
-        >
-          <div className="flex items-start sm:items-center gap-3 text-xs sm:text-sm text-ink">
-            <ShieldAlert className="w-4 h-4 text-warn shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
-            <span>
-              <strong className="font-semibold">Price Anomaly Flagged:</strong>{' '}
-              {forecastData.anomaly.reason}
-            </span>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <Badge tone="warning">Z = {forecastData.anomaly.z_score}</Badge>
-            <button
-              type="button"
-              onClick={() => setDismissedKey(anomalyKey)}
-              aria-label="Dismiss anomaly alert"
-              className="p-1 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-elevated/60 cursor-pointer"
-            >
-              <X className="w-4 h-4" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {forecastData?.anomaly?.is_anomaly && !anomalyDismissed && (
+          <motion.div
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            role="status"
+            className="rounded-card border border-warn/35 bg-warn-soft px-4 py-3 flex items-start sm:items-center justify-between gap-3"
+          >
+            <div className="flex items-start sm:items-center gap-3 text-xs sm:text-sm text-ink">
+              <span className="relative inline-flex shrink-0 mt-0.5 sm:mt-0">
+                {!prefersReduced && (
+                  <motion.span
+                    aria-hidden="true"
+                    animate={{ scale: [1, 1.8, 1], opacity: [0.55, 0, 0.55] }}
+                    transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+                    className="absolute inset-0 rounded-full bg-warn"
+                  />
+                )}
+                <ShieldAlert className="w-4 h-4 text-warn relative" aria-hidden="true" />
+              </span>
+              <span>
+                <strong className="font-semibold">Price Anomaly Flagged:</strong>{' '}
+                {forecastData.anomaly.reason}
+              </span>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <Badge tone="warning">Z = {forecastData.anomaly.z_score}</Badge>
+              <button
+                type="button"
+                onClick={() => setDismissedKey(anomalyKey)}
+                aria-label="Dismiss anomaly alert"
+                className="p-1 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-elevated/60 cursor-pointer"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Key Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
-          icon={LineChart}
-          label="Current Modal Price"
-          value={formatINR(commodity.currentPrice)}
-          deltaLabel={formatDeltaPercent(delta)}
-          subtext="vs previous"
-          trend={deltaTone}
-        />
-        <StatCard
-          icon={projTone === 'down' ? TrendingDown : TrendingUp}
-          label={`${horizon}-Day Projected`}
-          value={endForecast ? formatINR(endForecast.predictedPrice) : '—'}
-          deltaLabel={
-            forecastData ? formatDeltaPercent(forecastData.projectedDeltaPercent) : undefined
-          }
-          subtext={
-            forecastData
-              ? 'projected move'
-              : forecastLoading
-                ? 'Running ML model...'
-                : 'Unavailable'
-          }
-          trend={projTone}
-        />
-        <StatCard
-          icon={Sparkles}
-          label="Confidence Band (End)"
-          value={
-            endForecast
-              ? `${formatINR(endForecast.lowerBound)} – ${formatINR(endForecast.upperBound)}`
-              : '—'
-          }
-          subtext="90% prediction interval"
-        />
-        <StatCard
-          label="Model Holdout MAE"
-          labelSuffix={
-            <Tooltip
-              label="What is Model Holdout MAE?"
-              content="Mean Absolute Error: the typical error in ₹ per quintal when the RandomForest model is tested on held-out historical days."
-            />
-          }
-          value={
-            forecastData?.metrics?.rf_mae != null
-              ? formatINR(forecastData.metrics.rf_mae)
-              : 'Fallback'
-          }
-          subtext={
-            forecastData?.metrics?.rf_rmse != null
-              ? `RMSE: ${formatINR(forecastData.metrics.rf_rmse)}`
-              : 'Using live history series'
-          }
-        />
-      </div>
+      <Stagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" stagger={0.05}>
+        <motion.div variants={prefersReduced ? undefined : listItem}>
+          <StatCard
+            icon={LineChart}
+            label="Current Modal Price"
+            value={formatINR(commodity.currentPrice)}
+            numericValue={Number(commodity.currentPrice)}
+            formatNumeric={(n) => formatINR(Math.round(n))}
+            deltaLabel={formatDeltaPercent(delta)}
+            subtext="vs previous"
+            trend={deltaTone}
+          />
+        </motion.div>
+        <motion.div variants={prefersReduced ? undefined : listItem}>
+          <StatCard
+            icon={projTone === 'down' ? TrendingDown : TrendingUp}
+            label={`${horizon}-Day Projected`}
+            value={endForecast ? formatINR(endForecast.predictedPrice) : '—'}
+            numericValue={endForecast ? Number(endForecast.predictedPrice) : undefined}
+            formatNumeric={(n) => formatINR(Math.round(n))}
+            deltaLabel={
+              forecastData ? formatDeltaPercent(forecastData.projectedDeltaPercent) : undefined
+            }
+            subtext={
+              forecastData
+                ? 'projected move'
+                : forecastLoading
+                  ? 'Running ML model...'
+                  : 'Unavailable'
+            }
+            trend={projTone}
+          />
+        </motion.div>
+        <motion.div variants={prefersReduced ? undefined : listItem}>
+          <StatCard
+            icon={Sparkles}
+            label="Confidence Band (End)"
+            value={
+              endForecast
+                ? `${formatINR(endForecast.lowerBound)} – ${formatINR(endForecast.upperBound)}`
+                : '—'
+            }
+            subtext="90% prediction interval"
+          />
+        </motion.div>
+        <motion.div variants={prefersReduced ? undefined : listItem}>
+          <StatCard
+            label="Model Holdout MAE"
+            labelSuffix={
+              <Tooltip
+                label="What is Model Holdout MAE?"
+                content="Mean Absolute Error: the typical error in ₹ per quintal when the RandomForest model is tested on held-out historical days."
+              />
+            }
+            value={
+              forecastData?.metrics?.rf_mae != null
+                ? formatINR(forecastData.metrics.rf_mae)
+                : 'Fallback'
+            }
+            subtext={
+              forecastData?.metrics?.rf_rmse != null
+                ? `RMSE: ${formatINR(forecastData.metrics.rf_rmse)}`
+                : 'Using live history series'
+            }
+          />
+        </motion.div>
+      </Stagger>
 
       {/* Hero Chart Card */}
       <Card className="space-y-4">
@@ -428,9 +463,13 @@ export default function CommodityDetailPage() {
                       </span>
                     </div>
                     <div className="h-2 w-full rounded-full bg-surface-elevated overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-accent transition-all duration-300"
-                        style={{ width: `${pct}%` }}
+                      <motion.div
+                        initial={prefersReduced ? false : { scaleX: 0 }}
+                        whileInView={{ scaleX: 1 }}
+                        viewport={{ once: true, amount: 0.3 }}
+                        transition={{ duration: DURATIONS.slow, ease: EASINGS.easeOut }}
+                        className="h-full rounded-full bg-accent"
+                        style={{ width: `${pct}%`, transformOrigin: 'left center' }}
                       />
                     </div>
                   </li>

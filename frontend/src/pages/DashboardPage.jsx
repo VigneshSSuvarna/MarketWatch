@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   Clock,
   LayoutGrid,
   List,
+  Loader2,
   Search,
   TrendingDown,
   TrendingUp,
@@ -25,6 +27,8 @@ import {
   Select,
   StatCardSkeleton,
 } from '../components/ui';
+import { Reveal, Stagger } from '../components/motion';
+import { DURATIONS, EASINGS, SPRINGS, fadeIn, listItem } from '../lib/motion';
 import { formatDeltaPercent, formatINR, formatRelativeTime } from '../utils/formatters';
 
 const DEFAULT_CATEGORIES = ['All', 'Vegetables', 'Grains', 'Pulses'];
@@ -38,6 +42,8 @@ const SORT_OPTIONS = [
 ];
 
 export default function DashboardPage() {
+  const prefersReduced = useReducedMotion();
+
   const [commodities, setCommodities] = useState([]);
   const [categories, setCategories] = useState(DEFAULT_CATEGORIES);
   const [markets, setMarkets] = useState([]);
@@ -60,7 +66,8 @@ export default function DashboardPage() {
   const [error, setError] = useState('');
   const [reloadTick, setReloadTick] = useState(0);
 
-  // 300ms debounce for search input
+  const isDebouncing = searchInput.trim() !== debouncedSearch;
+
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(searchInput.trim());
@@ -163,7 +170,7 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6 text-left">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl sm:text-[30px] font-semibold tracking-tight text-ink leading-tight">
             Mandi Price Dashboard
@@ -179,255 +186,351 @@ export default function DashboardPage() {
             <span>Last updated {formatRelativeTime(stats.newestUpdate)}</span>
           </div>
         )}
-      </div>
+      </Reveal>
 
       {/* Summary StatCards */}
-      {loading && commodities.length === 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCardSkeleton />
-          <StatCardSkeleton />
-          <StatCardSkeleton />
-          <StatCardSkeleton />
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard
-            icon={Wheat}
-            label="Tracked Commodities"
-            value={stats.total}
-            numericValue={stats.total}
-            formatNumeric={(n) => Math.round(n).toString()}
-            subtext={
-              selectedCategory === 'All'
-                ? 'Across all categories'
-                : `Category: ${selectedCategory}`
-            }
-          />
-          <StatCard
-            icon={LayoutGrid}
-            label="Avg Modal Price"
-            value={formatINR(stats.avgPrice)}
-            numericValue={stats.avgPrice}
-            formatNumeric={(n) => formatINR(Math.round(n))}
-            subtext="Per quintal benchmark"
-          />
-          <StatCard
-            icon={TrendingUp}
-            label="Top Gainer"
-            value={stats.topGainer ? stats.topGainer.name : '—'}
-            deltaLabel={
-              stats.topGainer ? formatDeltaPercent(stats.topGainer.deltaPercent) : undefined
-            }
-            subtext={
-              stats.topGainer ? formatINR(stats.topGainer.currentPrice) : 'No data'
-            }
-            trend={stats.topGainer?.deltaPercent > 0 ? 'up' : 'flat'}
-            to={stats.topGainer ? `/commodities/${stats.topGainer._id}` : undefined}
-          />
-          <StatCard
-            icon={TrendingDown}
-            label="Biggest Dip"
-            value={stats.topLoser ? stats.topLoser.name : '—'}
-            deltaLabel={
-              stats.topLoser ? formatDeltaPercent(stats.topLoser.deltaPercent) : undefined
-            }
-            subtext={
-              stats.topLoser ? formatINR(stats.topLoser.currentPrice) : 'No data'
-            }
-            trend={stats.topLoser?.deltaPercent < 0 ? 'down' : 'flat'}
-            to={stats.topLoser ? `/commodities/${stats.topLoser._id}` : undefined}
-          />
-        </div>
-      )}
+      <AnimatePresence mode="wait">
+        {loading && commodities.length === 0 ? (
+          <motion.div
+            key="stat-skeleton"
+            variants={fadeIn}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+          >
+            <StatCardSkeleton />
+            <StatCardSkeleton />
+            <StatCardSkeleton />
+            <StatCardSkeleton />
+          </motion.div>
+        ) : (
+          <motion.div
+            key="stat-cards"
+            variants={fadeIn}
+            initial="hidden"
+            animate="visible"
+          >
+            <Stagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" stagger={0.05}>
+              <motion.div variants={prefersReduced ? undefined : listItem}>
+                <StatCard
+                  icon={Wheat}
+                  label="Tracked Commodities"
+                  value={stats.total}
+                  numericValue={stats.total}
+                  formatNumeric={(n) => Math.round(n).toString()}
+                  subtext={
+                    selectedCategory === 'All'
+                      ? 'Across all categories'
+                      : `Category: ${selectedCategory}`
+                  }
+                />
+              </motion.div>
+              <motion.div variants={prefersReduced ? undefined : listItem}>
+                <StatCard
+                  icon={LayoutGrid}
+                  label="Avg Modal Price"
+                  value={formatINR(stats.avgPrice)}
+                  numericValue={stats.avgPrice}
+                  formatNumeric={(n) => formatINR(Math.round(n))}
+                  subtext="Per quintal benchmark"
+                />
+              </motion.div>
+              <motion.div variants={prefersReduced ? undefined : listItem}>
+                <StatCard
+                  icon={TrendingUp}
+                  label="Top Gainer"
+                  value={stats.topGainer ? stats.topGainer.name : '—'}
+                  deltaLabel={
+                    stats.topGainer ? formatDeltaPercent(stats.topGainer.deltaPercent) : undefined
+                  }
+                  subtext={
+                    stats.topGainer ? formatINR(stats.topGainer.currentPrice) : 'No data'
+                  }
+                  trend={stats.topGainer?.deltaPercent > 0 ? 'up' : 'flat'}
+                  to={stats.topGainer ? `/commodities/${stats.topGainer._id}` : undefined}
+                />
+              </motion.div>
+              <motion.div variants={prefersReduced ? undefined : listItem}>
+                <StatCard
+                  icon={TrendingDown}
+                  label="Biggest Dip"
+                  value={stats.topLoser ? stats.topLoser.name : '—'}
+                  deltaLabel={
+                    stats.topLoser ? formatDeltaPercent(stats.topLoser.deltaPercent) : undefined
+                  }
+                  subtext={
+                    stats.topLoser ? formatINR(stats.topLoser.currentPrice) : 'No data'
+                  }
+                  trend={stats.topLoser?.deltaPercent < 0 ? 'down' : 'flat'}
+                  to={stats.topLoser ? `/commodities/${stats.topLoser._id}` : undefined}
+                />
+              </motion.div>
+            </Stagger>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Toolbar: Search, Category Chips, Market, Sort, View Toggle */}
-      <Card padding="p-3 sm:p-4" className="space-y-3">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex-1 min-w-0">
-            <Input
-              icon={Search}
-              type="text"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search commodity or mandi (e.g. Onion, Azadpur)..."
-              aria-label="Search commodity or mandi"
-              rightElement={
-                searchInput ? (
-                  <button
-                    type="button"
-                    onClick={() => setSearchInput('')}
-                    aria-label="Clear search"
-                    className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-elevated transition cursor-pointer"
-                  >
-                    <X className="w-3.5 h-3.5" aria-hidden="true" />
-                  </button>
-                ) : null
-              }
-            />
-          </div>
+      <Reveal delay={0.08}>
+        <Card padding="p-3 sm:p-4" className="space-y-3">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="flex-1 min-w-0">
+              <Input
+                icon={Search}
+                type="text"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Search commodity or mandi (e.g. Onion, Azadpur)..."
+                aria-label="Search commodity or mandi"
+                rightElement={
+                  <div className="flex items-center gap-1">
+                    {(isDebouncing || (loading && searchInput)) && (
+                      <Loader2
+                        className="w-3.5 h-3.5 text-accent animate-spin"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <AnimatePresence>
+                      {searchInput && (
+                        <motion.button
+                          type="button"
+                          initial={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.7 }}
+                          animate={prefersReduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+                          exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.7 }}
+                          transition={{ duration: DURATIONS.fast }}
+                          onClick={() => setSearchInput('')}
+                          aria-label="Clear search"
+                          className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-elevated transition-colors cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" aria-hidden="true" />
+                        </motion.button>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                }
+              />
+            </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            {markets.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2.5">
+              {markets.length > 0 && (
+                <Select
+                  aria-label="Filter by mandi market"
+                  value={selectedMarket}
+                  onChange={(e) => setSelectedMarket(e.target.value)}
+                  className="min-w-[150px] flex-1 sm:flex-initial"
+                >
+                  <option value="All">All Markets</option>
+                  {markets.map((mkt) => (
+                    <option key={mkt} value={mkt}>
+                      {mkt}
+                    </option>
+                  ))}
+                </Select>
+              )}
+
               <Select
-                aria-label="Filter by mandi market"
-                value={selectedMarket}
-                onChange={(e) => setSelectedMarket(e.target.value)}
-                className="min-w-[150px] flex-1 sm:flex-initial"
+                aria-label="Sort commodities"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="min-w-[160px] flex-1 sm:flex-initial"
               >
-                <option value="All">All Markets</option>
-                {markets.map((mkt) => (
-                  <option key={mkt} value={mkt}>
-                    {mkt}
+                {SORT_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
                   </option>
                 ))}
               </Select>
-            )}
 
-            <Select
-              aria-label="Sort commodities"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="min-w-[160px] flex-1 sm:flex-initial"
-            >
-              {SORT_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </Select>
-
-            <SegmentedControl
-              ariaLabel="View mode"
-              value={viewMode}
-              onChange={setViewMode}
-              options={[
-                { value: 'grid', label: 'Grid', icon: <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" /> },
-                { value: 'table', label: 'Table', icon: <List className="w-3.5 h-3.5" aria-hidden="true" /> },
-              ]}
-            />
+              <SegmentedControl
+                ariaLabel="View mode"
+                value={viewMode}
+                onChange={setViewMode}
+                options={[
+                  {
+                    value: 'grid',
+                    label: 'Grid',
+                    icon: <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />,
+                  },
+                  {
+                    value: 'table',
+                    label: 'Table',
+                    icon: <List className="w-3.5 h-3.5" aria-hidden="true" />,
+                  },
+                ]}
+              />
+            </div>
           </div>
-        </div>
 
-        {/* Category Chips */}
-        <div
-          role="group"
-          aria-label="Filter by category"
-          className="flex items-center gap-2 overflow-x-auto pb-1 -mb-1"
-        >
-          {categories.map((cat) => {
-            const active = selectedCategory === cat;
-            return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedCategory(cat)}
-                aria-pressed={active}
-                className={`min-h-[36px] px-3.5 rounded-full text-xs font-medium whitespace-nowrap transition cursor-pointer border ${
-                  active
-                    ? 'bg-accent text-accent-fg border-accent shadow-sm'
-                    : 'bg-surface-subtle text-ink-secondary border-line hover:border-line-strong hover:text-ink'
-                }`}
-              >
-                {cat === 'All' ? 'All Categories' : cat}
-              </button>
-            );
-          })}
-        </div>
-      </Card>
-
-      {/* Content Area */}
-      {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" aria-busy="true">
-          <CommodityCardSkeleton />
-          <CommodityCardSkeleton />
-          <CommodityCardSkeleton />
-          <CommodityCardSkeleton />
-          <CommodityCardSkeleton />
-          <CommodityCardSkeleton />
-        </div>
-      ) : error ? (
-        <ErrorState
-          title="Could not load mandi prices"
-          message={error}
-          onRetry={() => setReloadTick((t) => t + 1)}
-        />
-      ) : sortedCommodities.length === 0 ? (
-        <EmptyState
-          title="No matching commodities"
-          description="No commodities match your current search or filters. Try clearing filters or checking another market."
-          action={
-            hasActiveFilters ? (
-              <Button variant="secondary" onClick={clearFilters}>
-                Clear filters
-              </Button>
-            ) : null
-          }
-        />
-      ) : viewMode === 'grid' ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {sortedCommodities.map((item) => (
-            <CommodityCard key={item._id} item={item} />
-          ))}
-        </div>
-      ) : (
-        <Card padding="p-0" className="overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-surface-subtle border-b border-line text-[11px] uppercase tracking-wider text-ink-muted">
-                <tr>
-                  <th className="py-3 px-4 font-medium">Commodity</th>
-                  <th className="py-3 px-4 font-medium">Mandi</th>
-                  <th className="py-3 px-4 font-medium text-right">Modal Price</th>
-                  <th className="py-3 px-4 font-medium text-right">Change</th>
-                  <th className="py-3 px-4 font-medium text-right">Period Range</th>
-                  <th className="py-3 px-4 font-medium text-right">Updated</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {sortedCommodities.map((item) => {
-                  const delta = Number(item.deltaPercent || 0);
-                  const tone = delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat';
-                  return (
-                    <tr
-                      key={item._id}
-                      className="hover:bg-surface-elevated/60 transition"
-                    >
-                      <td className="py-3 px-4">
-                        <Link
-                          to={`/commodities/${item._id}`}
-                          className="font-semibold text-ink hover:text-accent transition"
-                        >
-                          {item.name}
-                        </Link>
-                        <span className="block text-xs text-ink-muted">
-                          {item.category} · per {item.unit}
-                        </span>
-                      </td>
-                      <td className="py-3 px-4 text-xs text-ink-secondary">
-                        {item.activeMarket || `${item.marketCount} mandis`}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono font-semibold text-ink tabular-nums">
-                        {formatINR(item.currentPrice)}
-                      </td>
-                      <td className="py-3 px-4 text-right">
-                        <Badge tone={tone} showIcon>
-                          {formatDeltaPercent(delta)}
-                        </Badge>
-                      </td>
-                      <td className="py-3 px-4 text-right text-xs font-mono text-ink-muted tabular-nums">
-                        {formatINR(item.periodLow)} – {formatINR(item.periodHigh)}
-                      </td>
-                      <td className="py-3 px-4 text-right text-xs text-ink-muted whitespace-nowrap">
-                        {formatRelativeTime(item.updatedAt)}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          {/* Category Chips */}
+          <div
+            role="group"
+            aria-label="Filter by category"
+            className="flex items-center gap-2 overflow-x-auto pb-1 -mb-1"
+          >
+            {categories.map((cat) => {
+              const active = selectedCategory === cat;
+              return (
+                <motion.button
+                  key={cat}
+                  type="button"
+                  whileTap={prefersReduced ? undefined : { scale: 0.96 }}
+                  onClick={() => setSelectedCategory(cat)}
+                  aria-pressed={active}
+                  className={`min-h-[36px] px-3.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors cursor-pointer border ${
+                    active
+                      ? 'bg-accent text-accent-fg border-accent shadow-sm'
+                      : 'bg-surface-subtle text-ink-secondary border-line hover:border-line-strong hover:text-ink'
+                  }`}
+                >
+                  {cat === 'All' ? 'All Categories' : cat}
+                </motion.button>
+              );
+            })}
           </div>
         </Card>
-      )}
+      </Reveal>
+
+      {/* Content Area */}
+      <AnimatePresence mode="wait">
+        {loading ? (
+          <motion.div
+            key="content-skeleton"
+            variants={fadeIn}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+            aria-busy="true"
+          >
+            <CommodityCardSkeleton />
+            <CommodityCardSkeleton />
+            <CommodityCardSkeleton />
+            <CommodityCardSkeleton />
+            <CommodityCardSkeleton />
+            <CommodityCardSkeleton />
+          </motion.div>
+        ) : error ? (
+          <motion.div key="content-error" variants={fadeIn} initial="hidden" animate="visible" exit="exit">
+            <ErrorState
+              title="Could not load mandi prices"
+              message={error}
+              onRetry={() => setReloadTick((t) => t + 1)}
+            />
+          </motion.div>
+        ) : sortedCommodities.length === 0 ? (
+          <motion.div key="content-empty" variants={fadeIn} initial="hidden" animate="visible" exit="exit">
+            <EmptyState
+              title="No matching commodities"
+              description="No commodities match your current search or filters. Try clearing filters or checking another market."
+              action={
+                hasActiveFilters ? (
+                  <Button variant="secondary" onClick={clearFilters}>
+                    Clear filters
+                  </Button>
+                ) : null
+              }
+            />
+          </motion.div>
+        ) : viewMode === 'grid' ? (
+          <motion.div
+            key="view-grid"
+            variants={fadeIn}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+          >
+            <AnimatePresence mode="popLayout">
+              {sortedCommodities.map((item, idx) => (
+                <motion.div
+                  key={item._id}
+                  layout={!prefersReduced}
+                  initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+                  viewport={{ once: true, amount: 0.1 }}
+                  transition={{
+                    duration: DURATIONS.base,
+                    ease: EASINGS.easeOut,
+                    delay: prefersReduced ? 0 : Math.min(idx * 0.03, 0.24),
+                    layout: SPRINGS.gentle,
+                  }}
+                >
+                  <CommodityCard item={item} />
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </motion.div>
+        ) : (
+          <motion.div key="view-table" variants={fadeIn} initial="hidden" animate="visible" exit="exit">
+            <Card padding="p-0" className="overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-surface-subtle border-b border-line text-[11px] uppercase tracking-wider text-ink-muted">
+                    <tr>
+                      <th className="py-3 px-4 font-medium">Commodity</th>
+                      <th className="py-3 px-4 font-medium">Mandi</th>
+                      <th className="py-3 px-4 font-medium text-right">Modal Price</th>
+                      <th className="py-3 px-4 font-medium text-right">Change</th>
+                      <th className="py-3 px-4 font-medium text-right">Period Range</th>
+                      <th className="py-3 px-4 font-medium text-right">Updated</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line">
+                    {sortedCommodities.map((item, idx) => {
+                      const delta = Number(item.deltaPercent || 0);
+                      const tone = delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat';
+                      return (
+                        <motion.tr
+                          key={item._id}
+                          initial={prefersReduced ? false : { opacity: 0, x: -6 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{
+                            duration: DURATIONS.fast,
+                            delay: prefersReduced ? 0 : Math.min(idx * 0.025, 0.2),
+                            ease: EASINGS.easeOut,
+                          }}
+                          className="hover:bg-surface-elevated/70 transition-colors"
+                        >
+                          <td className="py-3 px-4">
+                            <Link
+                              to={`/commodities/${item._id}`}
+                              className="font-semibold text-ink hover:text-accent transition-colors"
+                            >
+                              {item.name}
+                            </Link>
+                            <span className="block text-xs text-ink-muted">
+                              {item.category} · per {item.unit}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 text-xs text-ink-secondary">
+                            {item.activeMarket || `${item.marketCount} mandis`}
+                          </td>
+                          <td className="py-3 px-4 text-right font-mono font-semibold text-ink tabular-nums">
+                            {formatINR(item.currentPrice)}
+                          </td>
+                          <td className="py-3 px-4 text-right">
+                            <Badge tone={tone} showIcon>
+                              {formatDeltaPercent(delta)}
+                            </Badge>
+                          </td>
+                          <td className="py-3 px-4 text-right text-xs font-mono text-ink-muted tabular-nums">
+                            {formatINR(item.periodLow)} – {formatINR(item.periodHigh)}
+                          </td>
+                          <td className="py-3 px-4 text-right text-xs text-ink-muted whitespace-nowrap">
+                            {formatRelativeTime(item.updatedAt)}
+                          </td>
+                        </motion.tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

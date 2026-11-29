@@ -1,3 +1,7 @@
+import { useId } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { SPRINGS } from '../../lib/motion';
+
 export default function SegmentedControl({
   options = [],
   value,
@@ -6,6 +10,9 @@ export default function SegmentedControl({
   size = 'md',
   className = '',
 }) {
+  const prefersReduced = useReducedMotion();
+  const groupId = useId();
+
   const handleKeyDown = (e, index) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     e.preventDefault();
@@ -34,14 +41,22 @@ export default function SegmentedControl({
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(opt.value)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
-            className={`${sizeClass} rounded-lg font-medium transition duration-150 cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 ${
-              active
-                ? 'bg-surface text-ink shadow-sm border border-line'
-                : 'text-ink-muted hover:text-ink border border-transparent'
+            className={`relative ${sizeClass} rounded-lg font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 ${
+              active ? 'text-ink' : 'text-ink-muted hover:text-ink'
             }`}
           >
-            {opt.icon}
-            {opt.label}
+            {active && (
+              <motion.span
+                layoutId={`mw-seg-${groupId}`}
+                transition={prefersReduced ? { duration: 0 } : SPRINGS.snappy}
+                aria-hidden="true"
+                className="absolute inset-0 rounded-lg bg-surface shadow-sm border border-line"
+              />
+            )}
+            <span className="relative z-10 inline-flex items-center gap-1.5">
+              {opt.icon}
+              {opt.label}
+            </span>
           </button>
         );
       })}

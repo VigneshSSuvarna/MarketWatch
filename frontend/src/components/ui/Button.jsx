@@ -1,8 +1,10 @@
+import { motion, useReducedMotion } from 'motion/react';
 import { Loader2 } from 'lucide-react';
+import { SPRINGS } from '../../lib/motion';
 
 const VARIANTS = {
   primary:
-    'bg-accent text-accent-fg hover:bg-accent-hover shadow-sm border border-transparent font-medium',
+    'bg-accent text-accent-fg hover:bg-accent-hover hover:brightness-105 shadow-sm border border-transparent font-medium',
   secondary:
     'bg-surface-elevated text-ink border border-line-strong hover:bg-surface-subtle font-medium',
   ghost:
@@ -27,18 +29,22 @@ export default function Button({
   children,
   ...props
 }) {
+  const prefersReduced = useReducedMotion();
   const isDisabled = disabled || loading;
 
   return (
-    <button
+    <motion.button
       type={type}
       disabled={isDisabled}
       aria-busy={loading || undefined}
-      className={`inline-flex items-center justify-center whitespace-nowrap transition duration-150 ease-out cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${VARIANTS[variant] || VARIANTS.primary} ${SIZES[size] || SIZES.md} ${className}`}
+      whileHover={isDisabled || prefersReduced ? undefined : { y: -1 }}
+      whileTap={isDisabled || prefersReduced ? undefined : { scale: 0.97 }}
+      transition={SPRINGS.snappy}
+      className={`inline-flex items-center justify-center whitespace-nowrap transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${VARIANTS[variant] || VARIANTS.primary} ${SIZES[size] || SIZES.md} ${className}`}
       {...props}
     >
       {loading && <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />}
       {children}
-    </button>
+    </motion.button>
   );
 }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Bell, Pause, Play, Plus, Trash2 } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { Bell, Plus, Trash2 } from 'lucide-react';
 import { alertService } from '../services/alertService';
 import { commodityService } from '../services/commodityService';
 import {
@@ -13,20 +14,23 @@ import {
   Skeleton,
   useToast,
 } from '../components/ui';
+import { Reveal } from '../components/motion';
+import { DURATIONS, EASINGS, SPRINGS } from '../lib/motion';
 import { formatDate, formatINR } from '../utils/formatters';
 
 function getAlertStatus(alert) {
   if (alert.triggeredAt) {
-    return { label: 'Triggered', tone: 'warning' };
+    return { label: 'Triggered', tone: 'warning', isTriggered: true };
   }
   if (alert.isActive) {
-    return { label: 'Active', tone: 'up' };
+    return { label: 'Active', tone: 'up', isTriggered: false };
   }
-  return { label: 'Paused', tone: 'flat' };
+  return { label: 'Paused', tone: 'flat', isTriggered: false };
 }
 
 export default function AlertsPage() {
   const { toast } = useToast();
+  const prefersReduced = useReducedMotion();
 
   const [alerts, setAlerts] = useState([]);
   const [commodities, setCommodities] = useState([]);
@@ -40,37 +44,49 @@ export default function AlertsPage() {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
   const [busyId, setBusyId] = useState('');
-
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const [alertsRes, commRes] = await Promise.all([
-        alertService.getAll(),
-        commodityService.getAll(),
-      ]);
-      const list = alertsRes.alerts || [];
-      const commList = commRes.commodities || [];
-
-      setAlerts(list);
-      setCommodities(commList);
-
-      if (commList.length > 0) {
-        setSelectedCommodityId((prev) => {
-          const exists = commList.some((c) => String(c._id) === String(prev));
-          return exists ? prev : String(commList[0]._id);
-        });
-      }
-    } catch (err) {
-      setError(err.response?.data?.message || 'Failed to load price alerts');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    let active = true;
+    async function fetchAll() {
+      try {
+        const [alertsRes, commRes] = await Promise.all([
+          alertService.getAll(),
+          commodityService.getAll(),
+        ]);
+        if (!active) return;
+        const list = alertsRes.alerts || [];
+        const commList = commRes.commodities || [];
+
+        setAlerts(list);
+        setCommodities(commList);
+        setError('');
+
+        if (commList.length > 0) {
+          setSelectedCommodityId((prev) => {
+            const exists = commList.some((c) => String(c._id) === String(prev));
+            return exists ? prev : String(commList[0]._id);
+          });
+        }
+      } catch (err) {
+        if (active) {
+          setError(err.response?.data?.message || 'Failed to load price alerts');
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    fetchAll();
+    return () => {
+      active = false;
+    };
+  }, [reloadTick]);
+
+  const loadData = useCallback(() => {
+    setLoading(true);
+    setError('');
+    setReloadTick((t) => t + 1);
+  }, []);
 
   const selectedCommodity = useMemo(
     () => commodities.find((c) => String(c._id) === String(selectedCommodityId)) || null,
@@ -82,14 +98,9 @@ export default function AlertsPage() {
     return list.map((m) => m.marketName).filter(Boolean);
   }, [selectedCommodity]);
 
-  useEffect(() => {
-    if (!availableMarkets.length) {
-      setSelectedMarket('');
-      return;
-    }
-    if (!availableMarkets.includes(selectedMarket)) {
-      setSelectedMarket(availableMarkets[0]);
-    }
+  const effectiveMarket = useMemo(() => {
+    if (!availableMarkets.length) return '';
+    return availableMarkets.includes(selectedMarket) ? selectedMarket : availableMarkets[0];
   }, [availableMarkets, selectedMarket]);
 
   const handleCreate = async (e) => {
@@ -101,7 +112,7 @@ export default function AlertsPage() {
       setFormError('Please select a commodity.');
       return;
     }
-    if (!selectedMarket) {
+    if (!effectiveMarket) {
       setFormError('Please select a mandi market.');
       return;
     }
@@ -114,7 +125,7 @@ export default function AlertsPage() {
     try {
       await alertService.create({
         commodityId: selectedCommodityId,
-        marketName: selectedMarket,
+        marketName: effectiveMarket,
         condition,
         targetPrice: numericTarget,
       });
@@ -165,88 +176,90 @@ export default function AlertsPage() {
 
   return (
     <div className="space-y-6 text-left">
-      <div>
+      <Reveal>
         <h1 className="text-2xl sm:text-[30px] font-semibold tracking-tight text-ink leading-tight">
           Price Alerts
         </h1>
         <p className="text-sm text-ink-muted mt-1">
           Set target modal price thresholds per mandi and track triggered alerts.
         </p>
-      </div>
+      </Reveal>
 
       {/* Create Alert Form */}
-      <Card>
-        <form onSubmit={handleCreate} className="space-y-4">
-          <h2 className="text-base font-semibold text-ink">Create New Alert</h2>
+      <Reveal delay={0.05}>
+        <Card>
+          <form onSubmit={handleCreate} className="space-y-4">
+            <h2 className="text-base font-semibold text-ink">Create New Alert</h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Select
-              label="Commodity"
-              value={selectedCommodityId}
-              onChange={(e) => setSelectedCommodityId(e.target.value)}
-            >
-              {commodities.length === 0 ? (
-                <option value="">No commodities available</option>
-              ) : (
-                commodities.map((c) => (
-                  <option key={c._id} value={c._id}>
-                    {c.name} ({c.category})
-                  </option>
-                ))
-              )}
-            </Select>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <Select
+                label="Commodity"
+                value={selectedCommodityId}
+                onChange={(e) => setSelectedCommodityId(e.target.value)}
+              >
+                {commodities.length === 0 ? (
+                  <option value="">No commodities available</option>
+                ) : (
+                  commodities.map((c) => (
+                    <option key={c._id} value={c._id}>
+                      {c.name} ({c.category})
+                    </option>
+                  ))
+                )}
+              </Select>
 
-            <Select
-              label="Mandi Market"
-              value={selectedMarket}
-              onChange={(e) => setSelectedMarket(e.target.value)}
-              disabled={availableMarkets.length === 0}
-            >
-              {availableMarkets.length === 0 ? (
-                <option value="">No markets</option>
-              ) : (
-                availableMarkets.map((mkt) => (
-                  <option key={mkt} value={mkt}>
-                    {mkt}
-                  </option>
-                ))
-              )}
-            </Select>
+              <Select
+                label="Mandi Market"
+                value={effectiveMarket}
+                onChange={(e) => setSelectedMarket(e.target.value)}
+                disabled={availableMarkets.length === 0}
+              >
+                {availableMarkets.length === 0 ? (
+                  <option value="">No markets</option>
+                ) : (
+                  availableMarkets.map((mkt) => (
+                    <option key={mkt} value={mkt}>
+                      {mkt}
+                    </option>
+                  ))
+                )}
+              </Select>
 
-            <Select
-              label="Condition"
-              value={condition}
-              onChange={(e) => setCondition(e.target.value)}
-            >
-              <option value="above">Above target</option>
-              <option value="below">Below target</option>
-            </Select>
+              <Select
+                label="Condition"
+                value={condition}
+                onChange={(e) => setCondition(e.target.value)}
+              >
+                <option value="above">Above target</option>
+                <option value="below">Below target</option>
+              </Select>
 
-            <Input
-              label="Target Price (₹ / Quintal)"
-              type="number"
-              min="0"
-              step="0.01"
-              placeholder="e.g. 2500"
-              value={targetPrice}
-              onChange={(e) => setTargetPrice(e.target.value)}
-            />
-          </div>
+              <Input
+                label="Target Price (₹ / Quintal)"
+                type="number"
+                min="0"
+                step="0.01"
+                placeholder="e.g. 2500"
+                value={targetPrice}
+                onChange={(e) => setTargetPrice(e.target.value)}
+              />
+            </div>
 
-          {formError && (
-            <p className="text-xs text-down" role="alert">
-              {formError}
-            </p>
-          )}
+            {formError && (
+              <p className="text-xs text-down" role="alert">
+                {formError}
+              </p>
+            )}
 
-          <div className="pt-1">
-            <Button type="submit" loading={submitting} disabled={!commodities.length}>
-              <Plus className="w-4 h-4" aria-hidden="true" />
-              Create Alert
-            </Button>
-          </div>
-        </form>
-      </Card>
+            <div className="pt-1">
+              <Button type="submit" loading={submitting} disabled={!commodities.length}>
+                <Plus className="w-4 h-4" aria-hidden="true" />
+                Create Alert
+              </Button>
+            </div>
+          </form>
+        </Card>
+      </Reveal>
 
       {/* Alerts List / Table */}
       <section className="space-y-3">
@@ -288,74 +301,114 @@ export default function AlertsPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
-                  {alerts.map((alert) => {
-                    const status = getAlertStatus(alert);
-                    const isBusy = busyId === alert._id;
-                    return (
-                      <tr key={alert._id} className="hover:bg-surface-elevated/60 transition">
-                        <td className="py-3 px-4">
-                          <span className="font-semibold text-ink block">
-                            {alert.commodityName || 'Commodity'}
-                          </span>
-                          <span className="text-xs text-ink-muted">{alert.marketName}</span>
-                        </td>
-                        <td className="py-3 px-4 text-xs text-ink-secondary capitalize">
-                          {alert.condition} target
-                        </td>
-                        <td className="py-3 px-4 text-right font-mono font-semibold text-ink tabular-nums">
-                          {alert.currentPrice != null ? formatINR(alert.currentPrice) : '—'}
-                        </td>
-                        <td className="py-3 px-4 text-right font-mono font-semibold text-accent tabular-nums">
-                          {formatINR(alert.targetPrice)}
-                        </td>
-                        <td className="py-3 px-4">
-                          <div className="flex flex-col items-start gap-1">
-                            <Badge tone={status.tone}>{status.label}</Badge>
-                            {alert.triggeredAt && (
-                              <span className="text-[11px] text-ink-muted">
-                                {formatDate(alert.triggeredAt, {
-                                  day: '2-digit',
-                                  month: 'short',
-                                })}
-                              </span>
-                            )}
-                          </div>
-                        </td>
-                        <td className="py-3 px-4 text-right">
-                          <div className="inline-flex items-center justify-end gap-2">
-                            <Button
-                              variant="secondary"
-                              size="sm"
-                              disabled={isBusy}
-                              onClick={() => handleToggleActive(alert)}
-                            >
-                              {alert.isActive ? (
-                                <>
-                                  <Pause className="w-3.5 h-3.5" aria-hidden="true" />
-                                  Pause
-                                </>
-                              ) : (
-                                <>
-                                  <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                                  Activate
-                                </>
+                  <AnimatePresence initial={false}>
+                    {alerts.map((alert, idx) => {
+                      const status = getAlertStatus(alert);
+                      const isBusy = busyId === alert._id;
+                      return (
+                        <motion.tr
+                          key={alert._id}
+                          layout={!prefersReduced}
+                          initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={prefersReduced ? { opacity: 0 } : { opacity: 0, x: -16 }}
+                          transition={{
+                            duration: DURATIONS.base,
+                            delay: prefersReduced ? 0 : Math.min(idx * 0.03, 0.2),
+                            ease: EASINGS.easeOut,
+                          }}
+                          className="hover:bg-surface-elevated/60 transition-colors"
+                        >
+                          <td className="py-3 px-4">
+                            <span className="font-semibold text-ink block">
+                              {alert.commodityName || 'Commodity'}
+                            </span>
+                            <span className="text-xs text-ink-muted">{alert.marketName}</span>
+                          </td>
+                          <td className="py-3 px-4 text-xs text-ink-secondary capitalize">
+                            {alert.condition} target
+                          </td>
+                          <td className="py-3 px-4 text-right font-mono font-semibold text-ink tabular-nums">
+                            {alert.currentPrice != null ? formatINR(alert.currentPrice) : '—'}
+                          </td>
+                          <td className="py-3 px-4 text-right font-mono font-semibold text-accent tabular-nums">
+                            {formatINR(alert.targetPrice)}
+                          </td>
+                          <td className="py-3 px-4">
+                            <div className="flex flex-col items-start gap-1">
+                              <Badge tone={status.tone}>
+                                {status.isTriggered && (
+                                  <span className="relative inline-flex w-1.5 h-1.5 mr-0.5">
+                                    {!prefersReduced && (
+                                      <motion.span
+                                        aria-hidden="true"
+                                        animate={{ scale: [1, 2, 1], opacity: [0.8, 0, 0.8] }}
+                                        transition={{
+                                          duration: 1.8,
+                                          repeat: Infinity,
+                                          ease: 'easeInOut',
+                                        }}
+                                        className="absolute inset-0 rounded-full bg-warn"
+                                      />
+                                    )}
+                                    <span className="relative inline-flex rounded-full w-1.5 h-1.5 bg-warn" />
+                                  </span>
+                                )}
+                                {status.label}
+                              </Badge>
+                              {alert.triggeredAt && (
+                                <span className="text-[11px] text-ink-muted">
+                                  {formatDate(alert.triggeredAt, {
+                                    day: '2-digit',
+                                    month: 'short',
+                                  })}
+                                </span>
                               )}
-                            </Button>
-                            <Button
-                              variant="danger"
-                              size="sm"
-                              disabled={isBusy}
-                              onClick={() => handleDelete(alert._id)}
-                              aria-label={`Delete alert for ${alert.commodityName || 'commodity'}`}
-                            >
-                              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                              Delete
-                            </Button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
+                            </div>
+                          </td>
+                          <td className="py-3 px-4 text-right">
+                            <div className="inline-flex items-center justify-end gap-3">
+                              {/* Spring Switch */}
+                              <button
+                                type="button"
+                                role="switch"
+                                aria-checked={Boolean(alert.isActive)}
+                                aria-label={
+                                  alert.isActive
+                                    ? `Pause alert for ${alert.commodityName || 'commodity'}`
+                                    : `Activate alert for ${alert.commodityName || 'commodity'}`
+                                }
+                                disabled={isBusy}
+                                onClick={() => handleToggleActive(alert)}
+                                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border p-0.5 transition-colors duration-200 disabled:opacity-50 ${
+                                  alert.isActive
+                                    ? 'bg-accent border-accent justify-end'
+                                    : 'bg-surface-elevated border-line-strong justify-start'
+                                }`}
+                              >
+                                <motion.span
+                                  layout
+                                  transition={prefersReduced ? { duration: 0 } : SPRINGS.snappy}
+                                  className="h-4.5 w-4.5 rounded-full bg-white shadow-sm block"
+                                />
+                              </button>
+
+                              <Button
+                                variant="danger"
+                                size="sm"
+                                disabled={isBusy}
+                                onClick={() => handleDelete(alert._id)}
+                                aria-label={`Delete alert for ${alert.commodityName || 'commodity'}`}
+                              >
+                                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                                Delete
+                              </Button>
+                            </div>
+                          </td>
+                        </motion.tr>
+                      );
+                    })}
+                  </AnimatePresence>
                 </tbody>
               </table>
             </div>

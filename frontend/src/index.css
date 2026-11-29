@@ -119,15 +119,15 @@
     margin: 0;
     min-height: 100dvh;
     background-color: var(--mw-bg);
-    background-image: var(--mw-bg-glow);
-    background-attachment: fixed;
     color: var(--mw-ink);
+    transition: background-color 250ms ease, color 250ms ease;
   }
 
   #root {
     min-height: 100dvh;
     display: flex;
     flex-direction: column;
+    position: relative;
   }
 
   :focus-visible {
@@ -138,6 +138,97 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.theme-transition {
+  transition: background-color 250ms ease, border-color 250ms ease, color 250ms ease;
+}
+
+@keyframes mw-orb-drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(4%, 6%, 0) scale(1.06);
+  }
+}
+
+@keyframes mw-orb-drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-5%, -4%, 0) scale(1.08);
+  }
+}
+
+@keyframes mw-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.mw-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(88px);
+  opacity: 0.45;
+  will-change: transform;
+}
+
+.dark .mw-orb {
+  opacity: 0.55;
+}
+
+.mw-orb-1 {
+  width: 440px;
+  height: 440px;
+  top: -140px;
+  left: -80px;
+  background: radial-gradient(circle, var(--mw-accent-soft) 0%, transparent 70%);
+  animation: mw-orb-drift-a 24s ease-in-out infinite;
+}
+
+.mw-orb-2 {
+  width: 380px;
+  height: 380px;
+  top: 10%;
+  right: -120px;
+  background: radial-gradient(circle, var(--mw-up-soft) 0%, transparent 70%);
+  animation: mw-orb-drift-b 28s ease-in-out infinite;
+}
+
+.mw-orb-3 {
+  width: 360px;
+  height: 360px;
+  bottom: -140px;
+  left: 35%;
+  background: radial-gradient(circle, var(--mw-accent-soft) 0%, transparent 70%);
+  animation: mw-orb-drift-a 30s ease-in-out infinite reverse;
+}
+
+.mw-grid-overlay {
+  position: absolute;
+  inset: 0;
+  opacity: 0.25;
+  background-image: radial-gradient(var(--mw-border) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), transparent 85%);
+}
+
+.mw-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: mw-marquee 26s linear infinite;
+}
+
+.mw-marquee-wrapper:hover .mw-marquee-track {
+  animation-play-state: paused;
 }
 
 @keyframes mw-fade-slide-in {
@@ -177,7 +268,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .animate-page-in,
-  .skeleton-shimmer {
+  .skeleton-shimmer,
+  .mw-orb,
+  .mw-marquee-track {
     animation: none !important;
   }
 

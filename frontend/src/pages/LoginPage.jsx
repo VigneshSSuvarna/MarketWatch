@@ -1,20 +1,27 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { AlertTriangle, Eye, EyeOff, Lock, Mail } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import { AlertTriangle, CheckCircle2, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import AuthShell from '../components/AuthShell';
 import { Button, Card, Input } from '../components/ui';
+import { Stagger } from '../components/motion';
+import { errorShake, listItem } from '../lib/motion';
 
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const prefersReduced = useReducedMotion();
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState('');
+  const [shakeKey, setShakeKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
+  const [succeeded, setSucceeded] = useState(false);
 
   const redirectTo = location.state?.from?.pathname || '/';
 
@@ -27,7 +34,11 @@ export default function LoginPage() {
       errs.password = 'Enter your password.';
     }
     setFieldErrors(errs);
-    return Object.keys(errs).length === 0;
+    if (Object.keys(errs).length > 0) {
+      setShakeKey((k) => k + 1);
+      return false;
+    }
+    return true;
   };
 
   const handleSubmit = async (e) => {
@@ -37,11 +48,15 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       await login({ email: email.trim(), password });
-      navigate(redirectTo, { replace: true });
-    } catch (err) {
-      setError(err.response?.data?.message || 'Unable to sign in. Check your credentials.');
-    } finally {
       setSubmitting(false);
+      setSucceeded(true);
+      setTimeout(() => {
+        navigate(redirectTo, { replace: true });
+      }, prefersReduced ? 50 : 320);
+    } catch (err) {
+      setSubmitting(false);
+      setError(err.response?.data?.message || 'Unable to sign in. Check your credentials.');
+      setShakeKey((k) => k + 1);
     }
   };
 
@@ -52,64 +67,98 @@ export default function LoginPage() {
     >
       <Card padding="p-6 sm:p-7" className="text-left">
         {error && (
-          <div
+          <motion.div
+            key={`err-${shakeKey}`}
+            animate={prefersReduced ? undefined : errorShake}
             role="alert"
             className="mb-5 rounded-xl border border-down/30 bg-down-soft px-3.5 py-2.5 text-xs text-down flex items-center gap-2.5"
           >
             <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{error}</span>
-          </div>
+          </motion.div>
         )}
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-4">
-          <Input
-            label="Email"
-            type="email"
-            icon={Mail}
-            autoComplete="email"
-            required
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: '' }));
-            }}
-            error={fieldErrors.email}
-          />
+        <motion.form
+          key={shakeKey > 0 && Object.keys(fieldErrors).length > 0 ? `shake-${shakeKey}` : 'form'}
+          animate={
+            shakeKey > 0 && Object.keys(fieldErrors).length > 0 && !prefersReduced
+              ? errorShake
+              : undefined
+          }
+          onSubmit={handleSubmit}
+          noValidate
+        >
+          <Stagger className="space-y-4" stagger={0.06}>
+            <motion.div variants={prefersReduced ? undefined : listItem}>
+              <Input
+                label="Email"
+                type="email"
+                icon={Mail}
+                autoComplete="email"
+                required
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: '' }));
+                }}
+                error={fieldErrors.email}
+              />
+            </motion.div>
 
-          <Input
-            label="Password"
-            type={showPassword ? 'text' : 'password'}
-            icon={Lock}
-            autoComplete="current-password"
-            required
-            placeholder="••••••••"
-            value={password}
-            onChange={(e) => {
-              setPassword(e.target.value);
-              if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: '' }));
-            }}
-            error={fieldErrors.password}
-            rightElement={
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="p-1.5 rounded-lg text-ink-muted hover:text-ink transition cursor-pointer"
+            <motion.div variants={prefersReduced ? undefined : listItem}>
+              <Input
+                label="Password"
+                type={showPassword ? 'text' : 'password'}
+                icon={Lock}
+                autoComplete="current-password"
+                required
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: '' }));
+                }}
+                error={fieldErrors.password}
+                rightElement={
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="p-1.5 rounded-lg text-ink-muted hover:text-ink transition-colors cursor-pointer"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="w-4 h-4" aria-hidden="true" />
+                    ) : (
+                      <Eye className="w-4 h-4" aria-hidden="true" />
+                    )}
+                  </button>
+                }
+              />
+            </motion.div>
+
+            <motion.div variants={prefersReduced ? undefined : listItem}>
+              <Button
+                type="submit"
+                loading={submitting}
+                disabled={succeeded}
+                size="lg"
+                className="w-full mt-2"
               >
-                {showPassword ? (
-                  <EyeOff className="w-4 h-4" aria-hidden="true" />
+                {succeeded ? (
+                  <>
+                    <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                    Signed In
+                  </>
+                ) : submitting ? (
+                  'Signing in...'
                 ) : (
-                  <Eye className="w-4 h-4" aria-hidden="true" />
+                  'Sign In'
                 )}
-              </button>
-            }
-          />
-
-          <Button type="submit" loading={submitting} size="lg" className="w-full mt-2">
-            {submitting ? 'Signing in...' : 'Sign In'}
-          </Button>
-        </form>
+              </Button>
+            </motion.div>
+          </Stagger>
+        </motion.form>
 
         <p className="mt-5 text-xs text-ink-muted text-center">
           Don&apos;t have an account?{' '}
