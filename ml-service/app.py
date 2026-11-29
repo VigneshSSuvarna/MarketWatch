@@ -1,10 +1,11 @@
+import json
 from typing import List, Optional
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from pipelines.predict import generate_forecast
-from pipelines.train_models import train_all
+from pipelines.train_models import REGISTRY_FILE, train_all
 
 app = FastAPI(title="MarketWatch ML Service")
 
@@ -28,6 +29,14 @@ class PredictRequest(BaseModel):
     history: Optional[List[HistoryPoint]] = None
 
 
+def _run_training_job() -> dict:
+    try:
+        registry = train_all()
+        return {"status": "trained", "modelsCount": len(registry.get("models", {}))}
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "marketwatch-ml"}
@@ -35,9 +44,21 @@ def health():
 
 @app.post("/train")
 def trigger_training():
+    return _run_training_job()
+
+
+@app.post("/retrain")
+def retrain_models():
+    return _run_training_job()
+
+
+@app.get("/metrics")
+def get_metrics():
+    if not REGISTRY_FILE.exists():
+        return {"models": {}}
     try:
-        registry = train_all()
-        return {"status": "trained", "modelsCount": len(registry.get("models", {}))}
+        with open(REGISTRY_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc))
 

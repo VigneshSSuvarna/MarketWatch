@@ -29,7 +29,7 @@ import {
   Tooltip,
 } from '../components/ui';
 import { formatDate, formatDeltaPercent, formatINR } from '../utils/formatters';
-
+import HouseholdImpactBox from '../components/HouseholdImpactBox';
 const RANGE_DAYS = {
   '1M': 30,
   '3M': 90,
@@ -547,3 +547,10 @@ export default function CommodityDetailPage() {
     </div>
   );
 }
+<HouseholdImpactBox
+  commodityName={commodity.name}
+  unit={commodity.unit}
+  currentPrice={commodity.currentPrice}
+  projectedPrice={endForecast?.predictedPrice ?? null}
+  horizon={horizon}
+/>
