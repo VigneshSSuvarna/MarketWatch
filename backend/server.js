@@ -16,6 +16,7 @@ dotenv.config();
 connectDB();
 
 const app = express();
+app.set('trust proxy', 1);
 
 const envOrigins = [process.env.CLIENT_URL, process.env.CLIENT_ORIGIN]
   .filter(Boolean)
