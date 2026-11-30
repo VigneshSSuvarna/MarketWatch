@@ -82,7 +82,7 @@ def generate_forecast(
         )
 
     # Merge or choose price series
-    if history and len(history) >= 7:
+    if history and (len(history) >= 7 or artifact is None):
         hist_df = pd.DataFrame(history)
         hist_df["date"] = pd.to_datetime(hist_df["date"])
         hist_df["modal_price"] = pd.to_numeric(hist_df["modal_price"])
