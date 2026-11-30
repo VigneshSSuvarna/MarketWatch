@@ -2,6 +2,66 @@ const mongoose = require('mongoose');
 const Commodity = require('../models/Commodity');
 const { fetchPrediction } = require('../services/mlServiceClient');
 
+const buildFallbackForecast = (commodityName, market, horizon, history) => {
+  const prices = history.map((h) => Number(h.modal_price)).filter(Number.isFinite);
+  const currentPrice = prices.length ? prices[prices.length - 1] : 0;
+  const recent = prices.slice(-7);
+  const avg = recent.length
+    ? recent.reduce((sum, p) => sum + p, 0) / recent.length
+    : currentPrice;
+
+  const variance =
+    recent.length > 1
+      ? recent.reduce((sum, p) => sum + Math.pow(p - avg, 2), 0) / recent.length
+      : Math.pow(currentPrice * 0.03, 2);
+  const std = Math.sqrt(variance) || currentPrice * 0.03;
+
+  const lastDate = history.length
+    ? new Date(history[history.length - 1].date)
+    : new Date();
+
+  const forecast = Array.from({ length: horizon }, (_, idx) => {
+    const step = idx + 1;
+    const d = new Date(lastDate);
+    d.setDate(d.getDate() + step);
+    const band = 1.645 * std * Math.sqrt(1 + idx * 0.12);
+    return {
+      date: d.toISOString().slice(0, 10),
+      predictedPrice: Number(avg.toFixed(2)),
+      baselinePrice: Number(avg.toFixed(2)),
+      lowerBound: Number(Math.max(0, avg - band).toFixed(2)),
+      upperBound: Number((avg + band).toFixed(2)),
+    };
+  });
+
+  const endPrice = forecast[forecast.length - 1]?.predictedPrice ?? currentPrice;
+  const projectedDeltaPercent =
+    currentPrice > 0
+      ? Number((((endPrice - currentPrice) / currentPrice) * 100).toFixed(2))
+      : 0;
+
+  return {
+    commodity: commodityName,
+    market: market || 'Default',
+    horizon,
+    currentPrice: Number(currentPrice.toFixed(2)),
+    projectedEndPrice: Number(endPrice.toFixed(2)),
+    projectedDeltaPercent,
+    forecast,
+    keyDrivers: [
+      { feature: 'roll_mean_7', label: '7-day moving average baseline', importance: 60.0 },
+      { feature: 'lag_1', label: "Yesterday's modal price momentum", importance: 40.0 },
+    ],
+    anomaly: {
+      is_anomaly: false,
+      z_score: 0,
+      reason: 'Fallback moving-average mode (ML service offline)',
+    },
+    metrics: { rf_mae: null, rf_rmse: null, baseline_mae: null },
+    generatedAt: new Date().toISOString(),
+  };
+};
+
 // GET /api/forecasts/:commodityId?market=...&horizon=7
 const getCommodityForecast = async (req, res) => {
   try {
@@ -32,23 +92,34 @@ const getCommodityForecast = async (req, res) => {
 
     const parsedHorizon = Number(horizon) === 14 ? 14 : 7;
 
-    const forecastData = await fetchPrediction({
-      commodity: commodity.name,
-      market: selectedMarket,
-      horizon: parsedHorizon,
-      history: filteredHistory,
-    });
+    try {
+      const forecastData = await fetchPrediction({
+        commodity: commodity.name,
+        market: selectedMarket,
+        horizon: parsedHorizon,
+        history: filteredHistory,
+      });
 
-    return res.json({
-      commodityId: commodity._id,
-      ...forecastData,
-    });
+      return res.json({
+        commodityId: commodity._id,
+        ...forecastData,
+      });
+    } catch {
+      const fallback = buildFallbackForecast(
+        commodity.name,
+        selectedMarket,
+        parsedHorizon,
+        filteredHistory
+      );
+      return res.json({
+        commodityId: commodity._id,
+        ...fallback,
+      });
+    }
   } catch (err) {
-    const status = err.response?.status || 502;
-    const detail = err.response?.data?.detail || err.message || 'ML service unavailable';
-    return res.status(status).json({
+    return res.status(500).json({
       message: 'Failed to generate forecast',
-      error: detail,
+      error: err.message,
     });
   }
 };
