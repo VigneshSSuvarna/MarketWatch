@@ -17,11 +17,27 @@ connectDB();
 
 const app = express();
 
-const allowedOrigin = process.env.CLIENT_URL || 'http://localhost:5173';
+const envOrigins = [process.env.CLIENT_URL, process.env.CLIENT_ORIGIN]
+  .filter(Boolean)
+  .flatMap((val) => val.split(',').map((s) => s.trim()).filter(Boolean));
+
+const allowedOrigins = [
+  'https://market-watch-zeta-plum.vercel.app',
+  'http://localhost:5173',
+  ...envOrigins,
+];
+
 app.use(helmet());
 app.use(
   cors({
-    origin: allowedOrigin,
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error('Not allowed by CORS'));
+    },
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     credentials: true,
   })
 );
