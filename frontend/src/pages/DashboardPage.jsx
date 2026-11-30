@@ -28,7 +28,7 @@ import {
   StatCardSkeleton,
 } from '../components/ui';
 import { Reveal, Stagger } from '../components/motion';
-import { DURATIONS, EASINGS, SPRINGS, fadeIn, listItem } from '../lib/motion';
+import { DURATIONS, EASINGS, fadeIn, listItem } from '../lib/motion';
 import { formatDeltaPercent, formatINR, formatRelativeTime } from '../utils/formatters';
 
 const DEFAULT_CATEGORIES = ['All', 'Vegetables', 'Grains', 'Pulses'];
@@ -71,7 +71,7 @@ export default function DashboardPage() {
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(searchInput.trim());
-    }, 300);
+    }, 150);
     return () => clearTimeout(timer);
   }, [searchInput]);
 
@@ -441,26 +441,20 @@ export default function DashboardPage() {
             exit="exit"
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
           >
-            <AnimatePresence mode="popLayout">
-              {sortedCommodities.map((item, idx) => (
-                <motion.div
-                  key={item._id}
-                  layout={!prefersReduced}
-                  initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
-                  viewport={{ once: true, amount: 0.1 }}
-                  transition={{
-                    duration: DURATIONS.base,
-                    ease: EASINGS.easeOut,
-                    delay: prefersReduced ? 0 : Math.min(idx * 0.03, 0.24),
-                    layout: SPRINGS.gentle,
-                  }}
-                >
-                  <CommodityCard item={item} />
-                </motion.div>
-              ))}
-            </AnimatePresence>
+            {sortedCommodities.map((item, idx) => (
+              <motion.div
+                key={item._id}
+                initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: DURATIONS.base,
+                  ease: EASINGS.easeOut,
+                  delay: prefersReduced ? 0 : Math.min(idx * 0.02, 0.16),
+                }}
+              >
+                <CommodityCard item={item} />
+              </motion.div>
+            ))}
           </motion.div>
         ) : (
           <motion.div key="view-table" variants={fadeIn} initial="hidden" animate="visible" exit="exit">

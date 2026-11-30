@@ -4,7 +4,7 @@ const ML_BASE_URL = process.env.ML_SERVICE_URL || 'http://localhost:8000';
 
 const mlClient = axios.create({
   baseURL: ML_BASE_URL,
-  timeout: 15000,
+  timeout: 3500,
 });
 
 const fetchPrediction = async ({ commodity, market, horizon = 7, history = [] }) => {

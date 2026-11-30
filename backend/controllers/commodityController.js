@@ -69,28 +69,14 @@ const summarizeCommodity = (doc, selectedMarketFilter = '') => {
 const getCommodities = async (req, res) => {
   try {
     const { search = '', category = '', market = '' } = req.query;
-    const query = {};
+    const trimmedSearch = search.trim().toLowerCase();
+    const trimmedCategory = category.trim().toLowerCase();
+    const trimmedMarket = market.trim().toLowerCase();
 
-    if (search.trim()) {
-      const safeRegex = new RegExp(search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
-      query.$or = [{ name: safeRegex }, { category: safeRegex }, { 'markets.marketName': safeRegex }];
-    }
+    const allDocs = await Commodity.find({}, 'name category unit markets updatedAt')
+      .sort({ name: 1 })
+      .lean();
 
-    if (category.trim() && category.trim().toLowerCase() !== 'all') {
-      query.category = new RegExp(`^${category.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
-    }
-
-    if (market.trim() && market.trim().toLowerCase() !== 'all') {
-      query['markets.marketName'] = new RegExp(
-        `^${market.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`,
-        'i'
-      );
-    }
-
-    const docs = await Commodity.find(query).sort({ name: 1 });
-    const items = docs.map((doc) => summarizeCommodity(doc, market));
-
-    const allDocs = Object.keys(query).length > 0 ? await Commodity.find({}) : docs;
     const categories = [...new Set(allDocs.map((d) => d.category).filter(Boolean))].sort();
     const marketSet = new Set();
     allDocs.forEach((d) =>
@@ -98,6 +84,32 @@ const getCommodities = async (req, res) => {
         if (m.marketName) marketSet.add(m.marketName);
       })
     );
+
+    const filteredDocs = allDocs.filter((doc) => {
+      if (trimmedCategory && trimmedCategory !== 'all') {
+        if (String(doc.category || '').toLowerCase() !== trimmedCategory) return false;
+      }
+
+      if (trimmedMarket && trimmedMarket !== 'all') {
+        const hasMarket = (doc.markets || []).some(
+          (m) => String(m.marketName || '').toLowerCase() === trimmedMarket
+        );
+        if (!hasMarket) return false;
+      }
+
+      if (trimmedSearch) {
+        const nameMatch = String(doc.name || '').toLowerCase().includes(trimmedSearch);
+        const catMatch = String(doc.category || '').toLowerCase().includes(trimmedSearch);
+        const mktMatch = (doc.markets || []).some((m) =>
+          String(m.marketName || '').toLowerCase().includes(trimmedSearch)
+        );
+        if (!nameMatch && !catMatch && !mktMatch) return false;
+      }
+
+      return true;
+    });
+
+    const items = filteredDocs.map((doc) => summarizeCommodity(doc, market));
 
     return res.json({
       count: items.length,
@@ -120,7 +132,7 @@ const getCommodityById = async (req, res) => {
       return res.status(400).json({ message: 'Invalid commodity ID' });
     }
 
-    const doc = await Commodity.findById(id);
+    const doc = await Commodity.findById(id).lean();
     if (!doc) {
       return res.status(404).json({ message: 'Commodity not found' });
     }

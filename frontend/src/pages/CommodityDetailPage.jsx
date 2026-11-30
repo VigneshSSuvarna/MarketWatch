@@ -66,12 +66,12 @@ export default function CommodityDetailPage() {
       setLoading(true);
       setError('');
       try {
-        const res = await commodityService.getById(id, { market: selectedMarket });
+        const res = await commodityService.getById(id);
         if (!active) return;
         const item = res.commodity;
         setCommodity(item);
-        if (!selectedMarket && item?.markets?.length) {
-          setSelectedMarket(item.markets[0].marketName);
+        if (item?.markets?.length) {
+          setSelectedMarket((prev) => prev || item.markets[0].marketName);
         }
       } catch (err) {
         if (!active) return;
@@ -84,7 +84,33 @@ export default function CommodityDetailPage() {
     return () => {
       active = false;
     };
-  }, [id, selectedMarket, reloadTick]);
+  }, [id, reloadTick]);
+
+  const activeSummary = useMemo(() => {
+    if (!commodity) return null;
+    const markets = Array.isArray(commodity.markets) ? commodity.markets : [];
+    const norm = selectedMarket.trim().toLowerCase();
+    const match =
+      (norm && markets.find((m) => String(m.marketName || '').toLowerCase() === norm)) ||
+      markets[0] ||
+      null;
+
+    if (!match) {
+      return {
+        currentPrice: Number(commodity.currentPrice || 0),
+        deltaPercent: Number(commodity.deltaPercent || 0),
+      };
+    }
+
+    const currentPrice = Number(match.currentPrice || 0);
+    const previousPrice = Number(match.previousPrice || 0);
+    const deltaPercent =
+      previousPrice > 0
+        ? Number((((currentPrice - previousPrice) / previousPrice) * 100).toFixed(2))
+        : Number(commodity.deltaPercent || 0);
+
+    return { currentPrice, deltaPercent };
+  }, [commodity, selectedMarket]);
 
   useEffect(() => {
     if (!commodity || !selectedMarket) return;
@@ -199,7 +225,8 @@ export default function CommodityDetailPage() {
     );
   }
 
-  const delta = Number(commodity.deltaPercent || 0);
+  const currentPrice = activeSummary?.currentPrice ?? Number(commodity.currentPrice || 0);
+  const delta = activeSummary?.deltaPercent ?? Number(commodity.deltaPercent || 0);
   const deltaTone = delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat';
   const endForecast = forecastData?.forecast?.[forecastData.forecast.length - 1];
   const projDelta = Number(forecastData?.projectedDeltaPercent || 0);
@@ -230,7 +257,7 @@ export default function CommodityDetailPage() {
             <div className="flex flex-wrap items-center gap-3">
               <span className="text-2xl sm:text-3xl font-semibold font-mono text-ink tabular-nums">
                 <AnimatedNumber
-                  value={commodity.currentPrice}
+                  value={currentPrice}
                   format={(n) => formatINR(Math.round(n))}
                 />
               </span>
@@ -326,8 +353,8 @@ export default function CommodityDetailPage() {
           <StatCard
             icon={LineChart}
             label="Current Modal Price"
-            value={formatINR(commodity.currentPrice)}
-            numericValue={Number(commodity.currentPrice)}
+            value={formatINR(currentPrice)}
+            numericValue={Number(currentPrice)}
             formatNumeric={(n) => formatINR(Math.round(n))}
             deltaLabel={formatDeltaPercent(delta)}
             subtext="vs previous"
@@ -589,7 +616,7 @@ export default function CommodityDetailPage() {
       <HouseholdImpactBox
         commodityName={commodity.name}
         unit={commodity.unit}
-        currentPrice={commodity.currentPrice}
+        currentPrice={currentPrice}
         projectedPrice={endForecast?.predictedPrice ?? null}
         horizon={horizon}
       />
