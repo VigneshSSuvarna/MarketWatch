@@ -193,7 +193,13 @@ The dashboard needs commodities in MongoDB. Bring in data through the admin impo
 | `MONGO_URI` | backend | none (required) | MongoDB connection string |
 | `JWT_SECRET` | backend | none (required) | Secret used to sign JWTs (tokens expire in 7 days) |
 | `PORT` | backend | `5000` | API port |
+| `CLIENT_URL` | backend | `http://localhost:5173` | Allowed CORS origin & password reset base URL |
 | `ML_SERVICE_URL` | backend | `http://localhost:8000` | Base URL of the FastAPI service |
+| `SMTP_HOST` | backend | none (optional) | SMTP server host (if omitted, emails log to console) |
+| `SMTP_PORT` | backend | `587` | SMTP server port |
+| `SMTP_USER` | backend | none (optional) | SMTP username |
+| `SMTP_PASS` | backend | none (optional) | SMTP password |
+| `SMTP_FROM` | backend | `SMTP_USER` | Sender address for reset & alert emails |
 | `VITE_API_URL` | frontend | `http://localhost:5000/api` | Base URL the frontend uses to reach the API |
 
 Never commit `.env` files.
@@ -252,9 +258,23 @@ Base URL: `http://localhost:5000/api`. 🔒 means a `Bearer <token>` header is r
 | `GET` | `/health` | | Backend health check |
 | `POST` | `/auth/register` | | Create an account |
 | `POST` | `/auth/login` | | Log in and receive a JWT |
+| `POST` | `/auth/forgot-password` | | Request a 30-min password reset link |
+| `POST` | `/auth/reset-password` | | Reset password using single-use token |
 | `GET` | `/auth/me` | 🔒 | Current user |
+| `PATCH` | `/auth/profile` | 🔒 | Update profile fields & avatar |
+| `PATCH` | `/auth/preferences` | 🔒 | Update market, horizon, unit & notification preferences |
+| `POST` | `/auth/change-password` | 🔒 | Change password & revoke older tokens |
+| `POST` | `/auth/logout-all` | 🔒 | Revoke all active JWT sessions |
+| `DELETE` | `/auth/account` | 🔒 | Delete account, alerts & notifications |
+| `GET` | `/auth/export` | 🔒 | Download account data as JSON |
+| `GET` | `/auth/stats` | 🔒 | Account summary counts |
 | `GET` | `/auth/watchlist` | 🔒 | Get the saved watchlist |
 | `POST` | `/auth/watchlist` | 🔒 | Add or remove a watchlist item (toggle) |
+| `GET` | `/notifications` | 🔒 | Paginated in-app notifications |
+| `GET` | `/notifications/unread-count` | 🔒 | Unread notification count |
+| `PATCH` | `/notifications/read-all` | 🔒 | Mark all notifications as read |
+| `PATCH` | `/notifications/:id/read` | 🔒 | Mark a notification as read |
+| `DELETE` | `/notifications/:id` | 🔒 | Delete a notification |
 | `GET` | `/commodities` | | List commodities (search, category and market filters) |
 | `GET` | `/commodities/:id` | | Commodity detail with markets and history |
 | `GET` | `/forecasts/:commodityId?market=&horizon=7\|14` | | ML forecast, metrics, drivers and anomaly |
@@ -297,7 +317,8 @@ Base URL: `http://localhost:5000/api`. 🔒 means a `Bearer <token>` header is r
 
 ## 🗺️ Roadmap
 
-- [ ] Alert delivery by email / SMS / push (alerts are currently evaluated in-app)
+- [x] In-app notifications & optional SMTP email delivery for triggered alerts (plus 15-min background evaluator)
+- [x] Account hub (`/profile` tabs, avatar upload, preferences, password reset, JSON export, account deletion)
 - [ ] Scheduled data ingestion straight from AGMARKNET
 - [ ] More commodities, markets and regional-language UI
 - [ ] Automated tests (backend and frontend) and CI

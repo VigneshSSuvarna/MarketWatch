@@ -1,9 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { authService } from '../services/authService';
+import { setUnauthorizedHandler } from '../services/api';
+import { useToast } from '../components/ui';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
+  const { toast } = useToast();
   const [token, setToken] = useState(() => localStorage.getItem('token'));
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -13,6 +16,14 @@ export function AuthProvider({ children }) {
     setToken(null);
     setUser(null);
   }, []);
+
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      logout();
+      toast({ message: 'Session expired or revoked. Please sign in again.', tone: 'error' });
+    });
+    return () => setUnauthorizedHandler(null);
+  }, [logout, toast]);
 
   useEffect(() => {
     let active = true;
@@ -55,8 +66,28 @@ export function AuthProvider({ children }) {
     return data.user;
   };
 
+  const updateUser = useCallback((partialOrUser) => {
+    setUser((prev) => {
+      if (!prev) return partialOrUser;
+      if (typeof partialOrUser === 'function') return partialOrUser(prev);
+      return { ...prev, ...partialOrUser };
+    });
+  }, []);
+
+  const setSession = useCallback((newToken, newUser) => {
+    if (newToken) {
+      localStorage.setItem('token', newToken);
+      setToken(newToken);
+    }
+    if (newUser) {
+      setUser(newUser);
+    }
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, register, logout }}>
+    <AuthContext.Provider
+      value={{ user, token, loading, login, register, logout, updateUser, setSession }}
+    >
       {children}
     </AuthContext.Provider>
   );

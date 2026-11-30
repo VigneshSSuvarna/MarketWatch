@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   Bell,
+  CheckCheck,
   ChevronDown,
   LayoutDashboard,
   LogOut,
@@ -15,42 +16,75 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { notificationService } from '../services/notificationService';
+import { Avatar } from './ui';
 import { DURATIONS, EASINGS, SPRINGS, listItem, staggerContainer } from '../lib/motion';
-
-function getInitials(name) {
-  if (!name) return 'MW';
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-}
+import { formatRelativeTime } from '../utils/formatters';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const prefersReduced = useReducedMotion();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [recentNotifs, setRecentNotifs] = useState([]);
+  const [notifLoading, setNotifLoading] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const menuRef = useRef(null);
+  const notifRef = useRef(null);
   const location = useLocation();
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 12);
-    };
+    const onScroll = () => setScrolled(window.scrollY > 12);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // Poll unread notification count every 60s, pausing when tab is hidden
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!user) return;
+    let active = true;
+
+    const pollUnread = () => {
+      if (document.hidden) return;
+      notificationService
+        .getUnreadCount()
+        .then((res) => {
+          if (active) setUnreadCount(Number(res.unreadCount || 0));
+        })
+        .catch(() => {});
+    };
+
+    pollUnread();
+    const interval = setInterval(pollUnread, 60000);
+    const onVisibility = () => {
+      if (!document.hidden) pollUnread();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      active = false;
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [user]);
+
+  useEffect(() => {
+    if (!menuOpen && !notifOpen) return;
     const handleClickOutside = (e) => {
       if (menuRef.current && !menuRef.current.contains(e.target)) {
         setMenuOpen(false);
       }
+      if (notifRef.current && !notifRef.current.contains(e.target)) {
+        setNotifOpen(false);
+      }
     };
     const handleEsc = (e) => {
-      if (e.key === 'Escape') setMenuOpen(false);
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        setNotifOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('keydown', handleEsc);
@@ -58,7 +92,36 @@ export default function Navbar() {
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleEsc);
     };
-  }, [menuOpen]);
+  }, [menuOpen, notifOpen]);
+
+  const toggleNotifDropdown = async () => {
+    const next = !notifOpen;
+    setNotifOpen(next);
+    setMenuOpen(false);
+    if (next) {
+      setNotifLoading(true);
+      try {
+        const res = await notificationService.getAll({ page: 1, limit: 5 });
+        setRecentNotifs(res.notifications || []);
+        setUnreadCount(Number(res.unreadCount || 0));
+      } catch {
+        // ignore
+      } finally {
+        setNotifLoading(false);
+      }
+    }
+  };
+
+  const handleMarkAllRead = async () => {
+    try {
+      await notificationService.markAllRead();
+      const now = new Date().toISOString();
+      setRecentNotifs((prev) => prev.map((n) => ({ ...n, readAt: n.readAt || now })));
+      setUnreadCount(0);
+    } catch {
+      // ignore
+    }
+  };
 
   const desktopNavClass = ({ isActive }) =>
     `relative px-3 py-1.5 rounded-lg text-sm font-medium transition-colors duration-150 ${
@@ -135,6 +198,106 @@ export default function Navbar() {
           </div>
 
           <div className="flex items-center gap-2">
+            {/* Notification Bell */}
+            {user && (
+              <div className="relative" ref={notifRef}>
+                <motion.button
+                  type="button"
+                  whileTap={prefersReduced ? undefined : { scale: 0.92 }}
+                  onClick={toggleNotifDropdown}
+                  aria-expanded={notifOpen}
+                  aria-label="Notifications"
+                  className="relative w-10 h-10 sm:w-9 sm:h-9 rounded-xl border border-line bg-surface hover:bg-surface-elevated text-ink-secondary hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <motion.span
+                    animate={
+                      unreadCount > 0 && !prefersReduced
+                        ? { rotate: [0, -10, 10, -6, 6, 0] }
+                        : { rotate: 0 }
+                    }
+                    transition={{ duration: 0.6, repeat: unreadCount > 0 ? Infinity : 0, repeatDelay: 6 }}
+                    className="inline-flex"
+                  >
+                    <Bell className="w-4 h-4" aria-hidden="true" />
+                  </motion.span>
+                  {unreadCount > 0 && (
+                    <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-accent-fg text-[10px] font-mono font-bold flex items-center justify-center tabular-nums shadow-sm">
+                      {unreadCount > 9 ? '9+' : unreadCount}
+                    </span>
+                  )}
+                </motion.button>
+
+                <AnimatePresence>
+                  {notifOpen && (
+                    <motion.div
+                      initial={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: -4 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: -4 }}
+                      transition={prefersReduced ? { duration: 0.1 } : SPRINGS.snappy}
+                      style={{ transformOrigin: 'top right' }}
+                      className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-line-strong bg-surface shadow-elevated z-40 overflow-hidden text-left"
+                    >
+                      <div className="px-3.5 py-2.5 border-b border-line flex items-center justify-between">
+                        <span className="text-xs font-semibold text-ink">Notifications</span>
+                        {unreadCount > 0 && (
+                          <button
+                            type="button"
+                            onClick={handleMarkAllRead}
+                            className="inline-flex items-center gap-1 text-[11px] font-medium text-accent hover:underline cursor-pointer"
+                          >
+                            <CheckCheck className="w-3 h-3" aria-hidden="true" />
+                            Mark all read
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="max-h-72 overflow-y-auto divide-y divide-line">
+                        {notifLoading ? (
+                          <div className="p-4 text-xs text-ink-muted text-center">Loading...</div>
+                        ) : recentNotifs.length === 0 ? (
+                          <div className="p-5 text-xs text-ink-muted text-center">
+                            No notifications yet.
+                          </div>
+                        ) : (
+                          recentNotifs.map((n) => (
+                            <Link
+                              key={n._id}
+                              to={n.commodity ? `/commodities/${n.commodity}` : '/notifications'}
+                              onClick={() => setNotifOpen(false)}
+                              className={`block px-3.5 py-2.5 hover:bg-surface-elevated transition-colors ${
+                                !n.readAt ? 'bg-accent-soft/20' : ''
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-semibold text-ink truncate">
+                                  {n.title}
+                                </span>
+                                <span className="text-[10px] text-ink-muted whitespace-nowrap">
+                                  {formatRelativeTime(n.createdAt)}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-ink-secondary mt-0.5 line-clamp-2">
+                                {n.message}
+                              </p>
+                            </Link>
+                          ))
+                        )}
+                      </div>
+
+                      <Link
+                        to="/notifications"
+                        onClick={() => setNotifOpen(false)}
+                        className="block px-3.5 py-2.5 border-t border-line bg-surface-subtle text-center text-xs font-medium text-accent hover:underline"
+                      >
+                        View all notifications →
+                      </Link>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            )}
+
+            {/* Theme Toggle */}
             <motion.button
               type="button"
               onClick={toggleTheme}
@@ -166,14 +329,20 @@ export default function Navbar() {
                 <motion.button
                   type="button"
                   whileTap={prefersReduced ? undefined : { scale: 0.97 }}
-                  onClick={() => setMenuOpen((prev) => !prev)}
+                  onClick={() => {
+                    setMenuOpen((prev) => !prev);
+                    setNotifOpen(false);
+                  }}
                   aria-expanded={menuOpen}
                   aria-haspopup="menu"
                   className="flex items-center gap-2 h-9 pl-1.5 pr-2.5 rounded-xl border border-line bg-surface hover:bg-surface-elevated transition-colors cursor-pointer"
                 >
-                  <span className="w-6 h-6 rounded-lg bg-accent-soft text-accent text-xs font-semibold flex items-center justify-center">
-                    {getInitials(user.name)}
-                  </span>
+                  <Avatar
+                    name={user.name}
+                    src={user.avatar}
+                    color={user.avatarColor}
+                    size="sm"
+                  />
                   <span className="hidden md:inline text-xs font-medium text-ink max-w-[120px] truncate">
                     {user.name}
                   </span>
@@ -216,7 +385,19 @@ export default function Navbar() {
                             className="flex items-center gap-2.5 px-3 py-2 text-xs text-ink-secondary hover:text-ink hover:bg-surface-elevated transition-colors"
                           >
                             <User className="w-3.5 h-3.5" aria-hidden="true" />
-                            Profile &amp; Watchlist
+                            Profile &amp; Account Hub
+                          </Link>
+                        </motion.div>
+
+                        <motion.div variants={prefersReduced ? undefined : listItem}>
+                          <Link
+                            to="/notifications"
+                            role="menuitem"
+                            onClick={() => setMenuOpen(false)}
+                            className="flex items-center gap-2.5 px-3 py-2 text-xs text-ink-secondary hover:text-ink hover:bg-surface-elevated transition-colors"
+                          >
+                            <Bell className="w-3.5 h-3.5" aria-hidden="true" />
+                            Notifications
                           </Link>
                         </motion.div>
 

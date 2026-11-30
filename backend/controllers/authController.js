@@ -1,18 +1,59 @@
+const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
 const User = require('../models/User');
 const Commodity = require('../models/Commodity');
+const Alert = require('../models/Alert');
+const Notification = require('../models/Notification');
+const { sendMail } = require('../utils/mailer');
+const {
+  registerSchema,
+  loginSchema,
+  profileSchema,
+  preferencesSchema,
+  changePasswordSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
+  deleteAccountSchema,
+  validateBody,
+} = require('../utils/validation');
 
-const signToken = (userId) =>
-  jwt.sign({ id: userId }, process.env.JWT_SECRET, { expiresIn: '7d' });
+const signToken = (user) =>
+  jwt.sign(
+    { id: user._id, tokenVersion: Number(user.tokenVersion || 0) },
+    process.env.JWT_SECRET,
+    { expiresIn: '7d' }
+  );
 
 const sanitizeUser = (user) => ({
   _id: user._id,
   name: user.name,
   email: user.email,
   role: user.role,
+  phone: user.phone || '',
+  state: user.state || '',
+  district: user.district || '',
+  bio: user.bio || '',
+  userType: user.userType || 'farmer',
+  avatarColor: user.avatarColor || '#14b8a6',
+  avatar: user.avatar || '',
+  preferences: {
+    defaultMarket: user.preferences?.defaultMarket || '',
+    defaultHorizon: user.preferences?.defaultHorizon === 14 ? 14 : 7,
+    unitPreference: user.preferences?.unitPreference === 'quintal' ? 'quintal' : 'kg',
+    compactTables: Boolean(user.preferences?.compactTables),
+    notifications: {
+      inApp: user.preferences?.notifications?.inApp !== false,
+      email: Boolean(user.preferences?.notifications?.email),
+      priceAlerts: user.preferences?.notifications?.priceAlerts !== false,
+      weeklyDigest: Boolean(user.preferences?.notifications?.weeklyDigest),
+    },
+  },
   watchlist: user.watchlist || [],
+  lastLoginAt: user.lastLoginAt || null,
+  createdAt: user.createdAt,
+  updatedAt: user.updatedAt,
 });
 
 const calcDeltaPercent = (current, previous) => {
@@ -22,10 +63,11 @@ const calcDeltaPercent = (current, previous) => {
 
 const register = async (req, res) => {
   try {
-    const { name, email, password } = req.body;
-    if (!name || !email || !password) {
-      return res.status(400).json({ message: 'Name, email, and password are required' });
+    const check = validateBody(registerSchema, req.body);
+    if (!check.ok) {
+      return res.status(400).json({ message: check.message });
     }
+    const { name, email, password } = check.data;
 
     const normalizedEmail = email.toLowerCase().trim();
     const existing = await User.findOne({ email: normalizedEmail });
@@ -41,21 +83,24 @@ const register = async (req, res) => {
       email: normalizedEmail,
       password: hashedPassword,
       role: 'user',
+      lastLoginAt: new Date(),
     });
 
-    const token = signToken(user._id);
+    const token = signToken(user);
     return res.status(201).json({ token, user: sanitizeUser(user) });
   } catch (err) {
-    return res.status(500).json({ message: 'Registration failed', error: err.message });
+    console.error('Register error:', err);
+    return res.status(500).json({ message: 'Registration failed' });
   }
 };
 
 const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
-    if (!email || !password) {
-      return res.status(400).json({ message: 'Email and password are required' });
+    const check = validateBody(loginSchema, req.body);
+    if (!check.ok) {
+      return res.status(400).json({ message: check.message });
     }
+    const { email, password } = check.data;
 
     const normalizedEmail = email.toLowerCase().trim();
     const user = await User.findOne({ email: normalizedEmail });
@@ -68,15 +113,296 @@ const login = async (req, res) => {
       return res.status(401).json({ message: 'Invalid email or password' });
     }
 
-    const token = signToken(user._id);
+    user.lastLoginAt = new Date();
+    await user.save();
+
+    const token = signToken(user);
     return res.json({ token, user: sanitizeUser(user) });
   } catch (err) {
-    return res.status(500).json({ message: 'Login failed', error: err.message });
+    console.error('Login error:', err);
+    return res.status(500).json({ message: 'Login failed' });
   }
 };
 
 const getMe = async (req, res) => {
   return res.json({ user: sanitizeUser(req.user) });
+};
+
+// PATCH /api/auth/profile
+const updateProfile = async (req, res) => {
+  try {
+    const check = validateBody(profileSchema, req.body);
+    if (!check.ok) {
+      return res.status(400).json({ message: check.message });
+    }
+
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    const fields = ['name', 'phone', 'state', 'district', 'bio', 'userType', 'avatarColor', 'avatar'];
+    for (const field of fields) {
+      if (check.data[field] !== undefined) {
+        user[field] = check.data[field];
+      }
+    }
+
+    await user.save();
+    return res.json({ user: sanitizeUser(user) });
+  } catch (err) {
+    console.error('Update profile error:', err);
+    return res.status(500).json({ message: 'Failed to update profile' });
+  }
+};
+
+// PATCH /api/auth/preferences
+const updatePreferences = async (req, res) => {
+  try {
+    const check = validateBody(preferencesSchema, req.body);
+    if (!check.ok) {
+      return res.status(400).json({ message: check.message });
+    }
+
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    const current = user.preferences ? user.preferences.toObject() : {};
+    const { notifications, ...rest } = check.data;
+
+    user.preferences = {
+      ...current,
+      ...rest,
+      notifications: {
+        ...(current.notifications || {}),
+        ...(notifications || {}),
+      },
+    };
+
+    await user.save();
+    return res.json({ user: sanitizeUser(user) });
+  } catch (err) {
+    console.error('Update preferences error:', err);
+    return res.status(500).json({ message: 'Failed to update preferences' });
+  }
+};
+
+// POST /api/auth/change-password
+const changePassword = async (req, res) => {
+  try {
+    const check = validateBody(changePasswordSchema, req.body);
+    if (!check.ok) {
+      return res.status(400).json({ message: check.message });
+    }
+
+    const { currentPassword, newPassword } = check.data;
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    const isMatch = await bcrypt.compare(currentPassword, user.password);
+    if (!isMatch) {
+      return res.status(401).json({ message: 'Current password is incorrect' });
+    }
+
+    const isSame = await bcrypt.compare(newPassword, user.password);
+    if (isSame) {
+      return res.status(400).json({ message: 'New password must be different from current password' });
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    user.password = await bcrypt.hash(newPassword, salt);
+    user.tokenVersion = Number(user.tokenVersion || 0) + 1;
+    await user.save();
+
+    const token = signToken(user);
+    return res.json({ token, user: sanitizeUser(user), message: 'Password updated successfully' });
+  } catch (err) {
+    console.error('Change password error:', err);
+    return res.status(500).json({ message: 'Failed to change password' });
+  }
+};
+
+// POST /api/auth/forgot-password
+const forgotPassword = async (req, res) => {
+  const genericMessage = 'If an account with that email exists, a reset link has been sent.';
+  try {
+    const check = validateBody(forgotPasswordSchema, req.body);
+    if (!check.ok) {
+      return res.status(400).json({ message: check.message });
+    }
+
+    const normalizedEmail = check.data.email.toLowerCase().trim();
+    const user = await User.findOne({ email: normalizedEmail });
+
+    if (user) {
+      const rawToken = crypto.randomBytes(32).toString('hex');
+      const hashedToken = crypto.createHash('sha256').update(rawToken).digest('hex');
+
+      user.passwordResetToken = hashedToken;
+      user.passwordResetExpires = new Date(Date.now() + 30 * 60 * 1000);
+      await user.save();
+
+      const clientUrl = (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/$/, '');
+      const resetUrl = `${clientUrl}/reset-password/${rawToken}`;
+
+      await sendMail({
+        to: user.email,
+        subject: 'MarketWatch Password Reset',
+        text: `Reset your MarketWatch password using this link (valid for 30 minutes):\n${resetUrl}`,
+        html: `<p>Reset your MarketWatch password using this link (valid for 30 minutes):</p><p><a href="${resetUrl}">${resetUrl}</a></p>`,
+      });
+    }
+
+    return res.json({ message: genericMessage });
+  } catch (err) {
+    console.error('Forgot password error:', err);
+    return res.json({ message: genericMessage });
+  }
+};
+
+// POST /api/auth/reset-password
+const resetPassword = async (req, res) => {
+  try {
+    const check = validateBody(resetPasswordSchema, req.body);
+    if (!check.ok) {
+      return res.status(400).json({ message: check.message });
+    }
+
+    const { token, password } = check.data;
+    const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
+
+    const user = await User.findOne({
+      passwordResetToken: hashedToken,
+      passwordResetExpires: { $gt: new Date() },
+    });
+
+    if (!user) {
+      return res.status(400).json({ message: 'Reset token is invalid or has expired' });
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    user.password = await bcrypt.hash(password, salt);
+    user.passwordResetToken = null;
+    user.passwordResetExpires = null;
+    user.tokenVersion = Number(user.tokenVersion || 0) + 1;
+    await user.save();
+
+    return res.json({ message: 'Password has been reset successfully. You can now sign in.' });
+  } catch (err) {
+    console.error('Reset password error:', err);
+    return res.status(500).json({ message: 'Failed to reset password' });
+  }
+};
+
+// POST /api/auth/logout-all
+const logoutAll = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+    user.tokenVersion = Number(user.tokenVersion || 0) + 1;
+    await user.save();
+    return res.json({ message: 'Logged out of all devices' });
+  } catch (err) {
+    console.error('Logout all error:', err);
+    return res.status(500).json({ message: 'Failed to log out of all devices' });
+  }
+};
+
+// DELETE /api/auth/account
+const deleteAccount = async (req, res) => {
+  try {
+    const check = validateBody(deleteAccountSchema, req.body);
+    if (!check.ok) {
+      return res.status(400).json({ message: check.message });
+    }
+
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    const isMatch = await bcrypt.compare(check.data.password, user.password);
+    if (!isMatch) {
+      return res.status(401).json({ message: 'Password confirmation is incorrect' });
+    }
+
+    await Promise.all([
+      Alert.deleteMany({ user: user._id }),
+      Notification.deleteMany({ user: user._id }),
+    ]);
+    await User.findByIdAndDelete(user._id);
+
+    return res.json({ message: 'Account deleted permanently' });
+  } catch (err) {
+    console.error('Delete account error:', err);
+    return res.status(500).json({ message: 'Failed to delete account' });
+  }
+};
+
+// GET /api/auth/export
+const exportAccountData = async (req, res) => {
+  try {
+    const [userDoc, alerts] = await Promise.all([
+      User.findById(req.user._id).populate('watchlist.commodity', 'name category unit'),
+      Alert.find({ user: req.user._id }).sort({ createdAt: -1 }).lean(),
+    ]);
+
+    if (!userDoc) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      profile: sanitizeUser(userDoc),
+      preferences: sanitizeUser(userDoc).preferences,
+      watchlist: (userDoc.watchlist || []).map((w) => ({
+        commodity: w.commodity
+          ? {
+              _id: w.commodity._id,
+              name: w.commodity.name,
+              category: w.commodity.category,
+              unit: w.commodity.unit,
+            }
+          : null,
+        market: w.market || '',
+      })),
+      alerts,
+    };
+
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Content-Disposition', 'attachment; filename="marketwatch-account-export.json"');
+    return res.send(JSON.stringify(payload, null, 2));
+  } catch (err) {
+    console.error('Export data error:', err);
+    return res.status(500).json({ message: 'Failed to export account data' });
+  }
+};
+
+// GET /api/auth/stats
+const getAccountStats = async (req, res) => {
+  try {
+    const [activeAlerts, triggeredAlerts] = await Promise.all([
+      Alert.countDocuments({ user: req.user._id, isActive: true }),
+      Alert.countDocuments({ user: req.user._id, triggeredAt: { $ne: null } }),
+    ]);
+
+    return res.json({
+      watchlistCount: Array.isArray(req.user.watchlist) ? req.user.watchlist.length : 0,
+      activeAlerts,
+      triggeredAlerts,
+      memberSince: req.user.createdAt || null,
+      lastLoginAt: req.user.lastLoginAt || null,
+    });
+  } catch (err) {
+    console.error('Account stats error:', err);
+    return res.status(500).json({ message: 'Failed to load account stats' });
+  }
 };
 
 // GET /api/auth/watchlist
@@ -114,7 +440,8 @@ const getWatchlist = async (req, res) => {
 
     return res.json({ watchlist: items });
   } catch (err) {
-    return res.status(500).json({ message: 'Failed to load watchlist', error: err.message });
+    console.error('Get watchlist error:', err);
+    return res.status(500).json({ message: 'Failed to load watchlist' });
   }
 };
 
@@ -151,8 +478,24 @@ const toggleWatchlist = async (req, res) => {
     await user.save();
     return res.json({ saved, watchlist: user.watchlist });
   } catch (err) {
-    return res.status(500).json({ message: 'Failed to update watchlist', error: err.message });
+    console.error('Toggle watchlist error:', err);
+    return res.status(500).json({ message: 'Failed to update watchlist' });
   }
 };
 
-module.exports = { register, login, getMe, getWatchlist, toggleWatchlist };
+module.exports = {
+  register,
+  login,
+  getMe,
+  updateProfile,
+  updatePreferences,
+  changePassword,
+  forgotPassword,
+  resetPassword,
+  logoutAll,
+  deleteAccount,
+  exportAccountData,
+  getAccountStats,
+  getWatchlist,
+  toggleWatchlist,
+};

@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
-import { AlertTriangle, CheckCircle2, Eye, EyeOff, Lock, Mail } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Mail } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import AuthShell from '../components/AuthShell';
-import { Button, Card, Input } from '../components/ui';
+import { Button, Card, Input, PasswordInput } from '../components/ui';
 import { Stagger } from '../components/motion';
 import { errorShake, listItem } from '../lib/motion';
 
@@ -16,7 +16,6 @@ export default function LoginPage() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState('');
   const [shakeKey, setShakeKey] = useState(0);
@@ -106,11 +105,9 @@ export default function LoginPage() {
               />
             </motion.div>
 
-            <motion.div variants={prefersReduced ? undefined : listItem}>
-              <Input
+            <motion.div variants={prefersReduced ? undefined : listItem} className="space-y-1">
+              <PasswordInput
                 label="Password"
-                type={showPassword ? 'text' : 'password'}
-                icon={Lock}
                 autoComplete="current-password"
                 required
                 placeholder="••••••••"
@@ -120,21 +117,15 @@ export default function LoginPage() {
                   if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: '' }));
                 }}
                 error={fieldErrors.password}
-                rightElement={
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="p-1.5 rounded-lg text-ink-muted hover:text-ink transition-colors cursor-pointer"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="w-4 h-4" aria-hidden="true" />
-                    ) : (
-                      <Eye className="w-4 h-4" aria-hidden="true" />
-                    )}
-                  </button>
-                }
               />
+              <div className="flex justify-end">
+                <Link
+                  to="/forgot-password"
+                  className="text-xs text-accent hover:underline font-medium"
+                >
+                  Forgot password?
+                </Link>
+              </div>
             </motion.div>
 
             <motion.div variants={prefersReduced ? undefined : listItem}>

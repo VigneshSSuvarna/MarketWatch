@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { commodityService } from '../services/commodityService';
 import { forecastService } from '../services/forecastService';
+import { useAuth } from '../context/AuthContext';
 import HouseholdImpactBox from '../components/HouseholdImpactBox';
 import MarketCompareChart from '../components/MarketCompareChart';
 import PriceChart from '../components/PriceChart';
@@ -43,10 +44,13 @@ const RANGE_DAYS = {
 
 export default function CommodityDetailPage() {
   const { id } = useParams();
+  const { user } = useAuth();
   const prefersReduced = useReducedMotion();
   const [commodity, setCommodity] = useState(null);
   const [selectedMarket, setSelectedMarket] = useState('');
-  const [horizon, setHorizon] = useState(7);
+  const [horizon, setHorizon] = useState(() =>
+    user?.preferences?.defaultHorizon === 14 ? 14 : 7
+  );
   const [dateRange, setDateRange] = useState('3M');
   const [forecastData, setForecastData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -71,7 +75,11 @@ export default function CommodityDetailPage() {
         const item = res.commodity;
         setCommodity(item);
         if (item?.markets?.length) {
-          setSelectedMarket((prev) => prev || item.markets[0].marketName);
+          const prefMarket = (user?.preferences?.defaultMarket || '').toLowerCase();
+          const matched =
+            prefMarket &&
+            item.markets.find((m) => (m.marketName || '').toLowerCase() === prefMarket);
+          setSelectedMarket((prev) => prev || (matched ? matched.marketName : item.markets[0].marketName));
         }
       } catch (err) {
         if (!active) return;
@@ -84,7 +92,7 @@ export default function CommodityDetailPage() {
     return () => {
       active = false;
     };
-  }, [id, reloadTick]);
+  }, [id, reloadTick, user?.preferences?.defaultMarket]);
 
   const activeSummary = useMemo(() => {
     if (!commodity) return null;

@@ -11,9 +11,17 @@ const authMiddleware = async (req, res, next) => {
     const token = authHeader.split(' ')[1];
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    const user = await User.findById(decoded.id).select('-password');
+    const user = await User.findById(decoded.id).select(
+      '-password -passwordResetToken -passwordResetExpires'
+    );
     if (!user) {
       return res.status(401).json({ message: 'User no longer exists' });
+    }
+
+    const userVersion = Number(user.tokenVersion || 0);
+    const tokenVersion = decoded.tokenVersion !== undefined ? Number(decoded.tokenVersion) : 0;
+    if (tokenVersion !== userVersion) {
+      return res.status(401).json({ message: 'Session revoked, please sign in again' });
     }
 
     req.user = user;

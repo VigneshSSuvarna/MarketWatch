@@ -1,72 +1,17 @@
 const mongoose = require('mongoose');
 const Alert = require('../models/Alert');
 const Commodity = require('../models/Commodity');
-
-const findMarketPrice = (commodityDoc, marketName) => {
-  if (!commodityDoc || !Array.isArray(commodityDoc.markets)) return null;
-  const target = String(marketName || '').trim().toLowerCase();
-  const match = commodityDoc.markets.find(
-    (m) => String(m.marketName || '').trim().toLowerCase() === target
-  );
-  if (!match || match.currentPrice == null) return null;
-  const price = Number(match.currentPrice);
-  return Number.isFinite(price) ? price : null;
-};
+const { evaluateAlertsList, findMarketPrice } = require('../services/alertEvaluator');
 
 // GET /api/alerts
 const getAlerts = async (req, res) => {
   try {
     const alerts = await Alert.find({ user: req.user._id }).sort({ createdAt: -1 });
-    if (!alerts.length) {
-      return res.json({ alerts: [] });
-    }
-
-    const commodityIds = [...new Set(alerts.map((a) => String(a.commodity)))];
-    const commodities = await Commodity.find({ _id: { $in: commodityIds } });
-    const commodityMap = new Map(commodities.map((c) => [String(c._id), c]));
-
-    const enriched = [];
-    for (const alert of alerts) {
-      const comm = commodityMap.get(String(alert.commodity));
-      const currentPrice = findMarketPrice(comm, alert.marketName);
-      let dirty = false;
-
-      if (!alert.commodityName && comm?.name) {
-        alert.commodityName = comm.name;
-        dirty = true;
-      }
-
-      if (currentPrice !== null) {
-        if (alert.lastCheckedPrice !== currentPrice) {
-          alert.lastCheckedPrice = currentPrice;
-          dirty = true;
-        }
-
-        const shouldTrigger =
-          alert.isActive &&
-          ((alert.condition === 'above' && currentPrice >= alert.targetPrice) ||
-            (alert.condition === 'below' && currentPrice <= alert.targetPrice));
-
-        if (shouldTrigger) {
-          alert.isActive = false;
-          alert.triggeredAt = new Date();
-          dirty = true;
-        }
-      }
-
-      if (dirty) {
-        await alert.save();
-      }
-
-      enriched.push({
-        ...alert.toObject(),
-        currentPrice,
-      });
-    }
-
+    const enriched = await evaluateAlertsList(alerts);
     return res.json({ alerts: enriched });
   } catch (err) {
-    return res.status(500).json({ message: 'Failed to fetch alerts', error: err.message });
+    console.error('Get alerts error:', err);
+    return res.status(500).json({ message: 'Failed to fetch alerts' });
   }
 };
 
@@ -116,7 +61,8 @@ const createAlert = async (req, res) => {
       },
     });
   } catch (err) {
-    return res.status(500).json({ message: 'Failed to create alert', error: err.message });
+    console.error('Create alert error:', err);
+    return res.status(500).json({ message: 'Failed to create alert' });
   }
 };
 
@@ -163,7 +109,8 @@ const updateAlert = async (req, res) => {
     await alert.save();
     return res.json({ alert });
   } catch (err) {
-    return res.status(500).json({ message: 'Failed to update alert', error: err.message });
+    console.error('Update alert error:', err);
+    return res.status(500).json({ message: 'Failed to update alert' });
   }
 };
 
@@ -182,7 +129,8 @@ const deleteAlert = async (req, res) => {
 
     return res.json({ message: 'Alert deleted', id: deleted._id });
   } catch (err) {
-    return res.status(500).json({ message: 'Failed to delete alert', error: err.message });
+    console.error('Delete alert error:', err);
+    return res.status(500).json({ message: 'Failed to delete alert' });
   }
 };
 

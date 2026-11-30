@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Bell, Plus, Trash2 } from 'lucide-react';
 import { alertService } from '../services/alertService';
@@ -30,6 +31,7 @@ function getAlertStatus(alert) {
 
 export default function AlertsPage() {
   const { toast } = useToast();
+  const [searchParams] = useSearchParams();
   const prefersReduced = useReducedMotion();
 
   const [alerts, setAlerts] = useState([]);
@@ -37,8 +39,12 @@ export default function AlertsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const [selectedCommodityId, setSelectedCommodityId] = useState('');
-  const [selectedMarket, setSelectedMarket] = useState('');
+  const [selectedCommodityId, setSelectedCommodityId] = useState(
+    () => searchParams.get('commodityId') || ''
+  );
+  const [selectedMarket, setSelectedMarket] = useState(
+    () => searchParams.get('market') || ''
+  );
   const [condition, setCondition] = useState('above');
   const [targetPrice, setTargetPrice] = useState('');
   const [submitting, setSubmitting] = useState(false);

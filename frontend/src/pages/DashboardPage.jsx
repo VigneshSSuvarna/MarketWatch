@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { commodityService } from '../services/commodityService';
+import { useAuth } from '../context/AuthContext';
 import StatCard from '../components/StatCard';
 import CommodityCard from '../components/CommodityCard';
 import {
@@ -42,6 +43,7 @@ const SORT_OPTIONS = [
 ];
 
 export default function DashboardPage() {
+  const { user } = useAuth();
   const prefersReduced = useReducedMotion();
 
   const [commodities, setCommodities] = useState([]);
@@ -51,15 +53,18 @@ export default function DashboardPage() {
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const [selectedMarket, setSelectedMarket] = useState('All');
+  const [selectedMarket, setSelectedMarket] = useState(
+    () => user?.preferences?.defaultMarket || 'All'
+  );
   const [sortBy, setSortBy] = useState('gainers');
   const [viewMode, setViewMode] = useState(() => {
     try {
       const saved = localStorage.getItem(VIEW_STORAGE_KEY);
-      return saved === 'table' ? 'table' : 'grid';
+      if (saved === 'table' || saved === 'grid') return saved;
     } catch {
-      return 'grid';
+      // ignore
     }
+    return user?.preferences?.compactTables ? 'table' : 'grid';
   });
 
   const [loading, setLoading] = useState(true);

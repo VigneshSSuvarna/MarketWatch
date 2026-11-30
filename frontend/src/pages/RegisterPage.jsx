@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
-import { AlertTriangle, CheckCircle2, Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Mail, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import AuthShell from '../components/AuthShell';
-import { Button, Card, Input } from '../components/ui';
+import { Button, Card, Input, PasswordInput } from '../components/ui';
 import { Stagger } from '../components/motion';
 import { errorShake, listItem } from '../lib/motion';
 
@@ -16,7 +16,6 @@ export default function RegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState('');
   const [shakeKey, setShakeKey] = useState(0);
@@ -125,35 +124,20 @@ export default function RegisterPage() {
             </motion.div>
 
             <motion.div variants={prefersReduced ? undefined : listItem}>
-              <Input
+              <PasswordInput
                 label="Password"
-                type={showPassword ? 'text' : 'password'}
-                icon={Lock}
+                showStrength
                 autoComplete="new-password"
                 required
                 minLength={6}
                 placeholder="At least 6 characters"
-                hint="Minimum 6 characters"
+                hint="Use 8+ characters with letters and numbers for stronger security"
                 value={password}
                 onChange={(e) => {
                   setPassword(e.target.value);
                   if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: '' }));
                 }}
                 error={fieldErrors.password}
-                rightElement={
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="p-1.5 rounded-lg text-ink-muted hover:text-ink transition-colors cursor-pointer"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="w-4 h-4" aria-hidden="true" />
-                    ) : (
-                      <Eye className="w-4 h-4" aria-hidden="true" />
-                    )}
-                  </button>
-                }
               />
             </motion.div>
 

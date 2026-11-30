@@ -32,9 +32,9 @@ export function ToastProvider({ children }) {
   }, []);
 
   const toast = useCallback(
-    ({ message, tone = 'info', duration = 3200 }) => {
+    ({ message, tone = 'info', duration = 3600, actionLabel, onAction }) => {
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      setToasts((prev) => [...prev.slice(-3), { id, message, tone, duration }]);
+      setToasts((prev) => [...prev.slice(-3), { id, message, tone, duration, actionLabel, onAction }]);
       if (duration > 0) {
         setTimeout(() => dismiss(id), duration);
       }
@@ -63,18 +63,32 @@ export function ToastProvider({ children }) {
                 TONE_STYLES[t.tone] || TONE_STYLES.info
               }`}
             >
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2.5 min-w-0">
                 {TONE_ICONS[t.tone] || TONE_ICONS.info}
-                <span>{t.message}</span>
+                <span className="truncate">{t.message}</span>
               </div>
-              <button
-                type="button"
-                onClick={() => dismiss(t.id)}
-                aria-label="Dismiss notification"
-                className="text-ink-muted hover:text-ink cursor-pointer p-0.5"
-              >
-                <X className="w-3.5 h-3.5" aria-hidden="true" />
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                {t.actionLabel && t.onAction && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      t.onAction();
+                      dismiss(t.id);
+                    }}
+                    className="text-accent font-semibold hover:underline cursor-pointer"
+                  >
+                    {t.actionLabel}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => dismiss(t.id)}
+                  aria-label="Dismiss notification"
+                  className="text-ink-muted hover:text-ink cursor-pointer p-0.5"
+                >
+                  <X className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
               {t.duration > 0 && !prefersReduced && (
                 <motion.span
                   aria-hidden="true"

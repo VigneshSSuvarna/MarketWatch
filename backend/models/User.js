@@ -15,6 +15,22 @@ const watchlistItemSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const preferencesSchema = new mongoose.Schema(
+  {
+    defaultMarket: { type: String, trim: true, default: '' },
+    defaultHorizon: { type: Number, enum: [7, 14], default: 7 },
+    unitPreference: { type: String, enum: ['kg', 'quintal'], default: 'kg' },
+    compactTables: { type: Boolean, default: false },
+    notifications: {
+      inApp: { type: Boolean, default: true },
+      email: { type: Boolean, default: false },
+      priceAlerts: { type: Boolean, default: true },
+      weeklyDigest: { type: Boolean, default: false },
+    },
+  },
+  { _id: false }
+);
+
 const userSchema = new mongoose.Schema(
   {
     name: {
@@ -39,7 +55,26 @@ const userSchema = new mongoose.Schema(
       enum: ['user', 'admin'],
       default: 'user',
     },
+    phone: { type: String, trim: true, default: '' },
+    state: { type: String, trim: true, default: '' },
+    district: { type: String, trim: true, default: '' },
+    bio: { type: String, trim: true, maxlength: 160, default: '' },
+    userType: {
+      type: String,
+      enum: ['farmer', 'trader', 'household', 'other'],
+      default: 'farmer',
+    },
+    avatarColor: { type: String, trim: true, default: '#14b8a6' },
+    avatar: { type: String, default: '' },
+    preferences: {
+      type: preferencesSchema,
+      default: () => ({}),
+    },
     watchlist: [watchlistItemSchema],
+    tokenVersion: { type: Number, default: 0 },
+    passwordResetToken: { type: String, default: null },
+    passwordResetExpires: { type: Date, default: null },
+    lastLoginAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

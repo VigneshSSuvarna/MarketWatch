@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { Calculator } from 'lucide-react';
 import { Card, Input, Select } from './ui';
 import { AnimatedNumber } from './motion';
+import { useAuth } from '../context/AuthContext';
 import { DURATIONS, EASINGS } from '../lib/motion';
 import { formatINR } from '../utils/formatters';
 
@@ -13,9 +14,12 @@ export default function HouseholdImpactBox({
   projectedPrice = null,
   horizon = 7,
 }) {
+  const { user } = useAuth();
   const prefersReduced = useReducedMotion();
   const [quantity, setQuantity] = useState('10');
-  const [inputUnit, setInputUnit] = useState('kg');
+  const [inputUnit, setInputUnit] = useState(() =>
+    user?.preferences?.unitPreference === 'quintal' ? 'quintal' : 'kg'
+  );
 
   const estimate = useMemo(() => {
     const qty = Number(quantity);
