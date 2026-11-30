@@ -63,10 +63,20 @@ export default function CommodityDetailPage() {
   const [marketSort, setMarketSort] = useState({ key: 'currentPrice', dir: 'asc' });
   const anomalyKey = `${selectedMarket}-${horizon}`;
   const anomalyDismissed = dismissedKey === anomalyKey;
+  const hasValidId = Boolean(id && id !== 'undefined');
 
   useEffect(() => {
     let active = true;
     async function loadCommodity() {
+      if (!hasValidId) {
+        if (active) {
+          setCommodity(null);
+          setError('Invalid or missing commodity ID.');
+          setLoading(false);
+        }
+        return;
+      }
+
       setLoading(true);
       setError('');
       try {
@@ -79,7 +89,9 @@ export default function CommodityDetailPage() {
           const matched =
             prefMarket &&
             item.markets.find((m) => (m.marketName || '').toLowerCase() === prefMarket);
-          setSelectedMarket((prev) => prev || (matched ? matched.marketName : item.markets[0].marketName));
+          setSelectedMarket(
+            (prev) => prev || (matched ? matched.marketName : item.markets[0].marketName)
+          );
         }
       } catch (err) {
         if (!active) return;
@@ -92,7 +104,7 @@ export default function CommodityDetailPage() {
     return () => {
       active = false;
     };
-  }, [id, reloadTick, user?.preferences?.defaultMarket]);
+  }, [id, hasValidId, reloadTick, user?.preferences?.defaultMarket]);
 
   const activeSummary = useMemo(() => {
     if (!commodity) return null;
@@ -121,7 +133,7 @@ export default function CommodityDetailPage() {
   }, [commodity, selectedMarket]);
 
   useEffect(() => {
-    if (!commodity || !selectedMarket) return;
+    if (!hasValidId || !commodity || !selectedMarket) return;
     let active = true;
     async function loadForecast() {
       setForecastLoading(true);
@@ -145,7 +157,7 @@ export default function CommodityDetailPage() {
     return () => {
       active = false;
     };
-  }, [id, commodity, selectedMarket, horizon]);
+  }, [id, hasValidId, commodity, selectedMarket, horizon]);
 
   const filteredHistory = useMemo(() => {
     if (!commodity?.history) return [];
@@ -224,7 +236,7 @@ export default function CommodityDetailPage() {
         <ErrorState
           title="Unable to load commodity"
           message={error || 'Commodity not found'}
-          onRetry={() => setReloadTick((t) => t + 1)}
+          onRetry={hasValidId ? () => setReloadTick((t) => t + 1) : undefined}
         />
         <Link to="/" className="inline-flex items-center text-sm text-accent hover:underline">
           ← Back to Dashboard
