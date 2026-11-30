@@ -104,7 +104,11 @@ const getCommodityForecast = async (req, res) => {
         commodityId: commodity._id,
         ...forecastData,
       });
-    } catch {
+    } catch (mlErr) {
+      console.warn(
+        `[forecast] Falling back for ${commodity.name} (${selectedMarket}):`,
+        mlErr.response?.status || mlErr.code || mlErr.message
+      );
       const fallback = buildFallbackForecast(
         commodity.name,
         selectedMarket,
