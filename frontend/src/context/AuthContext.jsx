@@ -56,12 +56,18 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     if (!token || !userId) {
-      setSocket(null);
       return undefined;
     }
 
     const nextSocket = createAuthenticatedSocket(token);
-    setSocket(nextSocket);
+
+    const handleConnect = () => {
+      setSocket(nextSocket);
+    };
+
+    const handleDisconnect = () => {
+      setSocket((prev) => (prev === nextSocket ? null : prev));
+    };
 
     const handleNewNotification = ({ notification }) => {
       if (!notification) return;
@@ -71,12 +77,16 @@ export function AuthProvider({ children }) {
       });
     };
 
+    nextSocket.on('connect', handleConnect);
+    nextSocket.on('disconnect', handleDisconnect);
     nextSocket.on('notification:new', handleNewNotification);
 
     return () => {
+      nextSocket.off('connect', handleConnect);
+      nextSocket.off('disconnect', handleDisconnect);
       nextSocket.off('notification:new', handleNewNotification);
       nextSocket.disconnect();
-      setSocket(null);
+      setSocket((prev) => (prev === nextSocket ? null : prev));
     };
   }, [token, userId, toast]);
 
