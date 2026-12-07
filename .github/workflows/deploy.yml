@@ -4,9 +4,12 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
 
 jobs:
-  verify:
+  verify-node:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -34,9 +37,29 @@ jobs:
           npm ci
           node -c server.js
 
+  verify-ml:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: ml-service/requirements.txt
+
+      - name: Install dependencies and verify ML app
+        working-directory: ml-service
+        run: |
+          pip install -r requirements.txt
+          python -m compileall app.py pipelines
+          python -c "import app; assert app.app is not None"
+
   deploy-render:
-    needs: verify
-    if: ${{ vars.RENDER_DEPLOY_HOOK_URL != '' }}
+    needs: [verify-node, verify-ml]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.RENDER_DEPLOY_HOOK_URL != ''
     runs-on: ubuntu-latest
     steps:
       - name: Trigger Render deploy hook
