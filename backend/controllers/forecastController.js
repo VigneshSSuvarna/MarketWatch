@@ -105,9 +105,11 @@ const getCommodityForecast = async (req, res) => {
         ...forecastData,
       });
     } catch (mlErr) {
+      const status = mlErr.response?.status;
+      const detail = mlErr.response?.data?.detail;
       console.warn(
-        `[forecast] Falling back for ${commodity.name} (${selectedMarket}):`,
-        mlErr.response?.status || mlErr.code || mlErr.message
+        `[forecast] Falling back for ${commodity.name} (${selectedMarket}) [status=${status || mlErr.code || 'err'}]:`,
+        detail || mlErr.message
       );
       const fallback = buildFallbackForecast(
         commodity.name,
@@ -117,6 +119,7 @@ const getCommodityForecast = async (req, res) => {
       );
       return res.json({
         commodityId: commodity._id,
+        fallbackReason: detail || mlErr.message,
         ...fallback,
       });
     }

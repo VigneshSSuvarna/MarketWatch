@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+import glob
 import json
 from typing import List, Optional
 from fastapi import FastAPI, HTTPException
@@ -5,9 +7,27 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from pipelines.predict import generate_forecast
-from pipelines.train_models import REGISTRY_FILE, train_all
+from pipelines.prepare_data import RAW_DIR
+from pipelines.train_models import MODEL_STORE_DIR, REGISTRY_FILE, train_all
 
-app = FastAPI(title="MarketWatch ML Service")
+
+def _ensure_models_ready() -> None:
+    pkl_files = list(MODEL_STORE_DIR.glob("*.pkl"))
+    raw_csvs = sorted(glob.glob(str(RAW_DIR / "*.csv")))
+    if (not REGISTRY_FILE.exists() or not pkl_files) and raw_csvs:
+        try:
+            train_all()
+        except Exception as exc:
+            print(f"[startup] Auto-train skipped/failed: {exc}")
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    _ensure_models_ready()
+    yield
+
+
+app = FastAPI(title="MarketWatch ML Service", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -39,7 +59,12 @@ def _run_training_job() -> dict:
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "service": "marketwatch-ml"}
+    pkl_count = len(list(MODEL_STORE_DIR.glob("*.pkl")))
+    return {
+        "status": "ok",
+        "service": "marketwatch-ml",
+        "modelsLoaded": pkl_count,
+    }
 
 
 @app.post("/train")

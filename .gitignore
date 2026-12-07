@@ -6,5 +6,7 @@ __pycache__/
 *.pyc
 ml-service/artifacts/model_store/*.pkl
 ml-service/data/raw/*.csv
-ml-service/data/**/*.csv
+!ml-service/data/raw/sample_mandi_prices.csv
+ml-service/data/processed/*.csv
+agmarknet_*.csv
 dist/
