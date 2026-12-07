@@ -43,7 +43,7 @@ const SORT_OPTIONS = [
 ];
 
 export default function DashboardPage() {
-  const { user } = useAuth();
+  const { user, socket } = useAuth();
   const prefersReduced = useReducedMotion();
 
   const [commodities, setCommodities] = useState([]);
@@ -119,6 +119,69 @@ export default function DashboardPage() {
       active = false;
     };
   }, [debouncedSearch, selectedCategory, selectedMarket, reloadTick]);
+
+  useEffect(() => {
+    if (!socket) return;
+
+    const handlePricesUpdated = ({ commodities: updatedList }) => {
+      if (!Array.isArray(updatedList) || !updatedList.length) return;
+      const byId = new Map(updatedList.map((item) => [String(item._id), item]));
+
+      setCommodities((prev) =>
+        prev.map((item) => {
+          const fresh = byId.get(String(item._id));
+          if (!fresh) return item;
+
+          const targetMarket = String(item.activeMarket || item.market || '')
+            .trim()
+            .toLowerCase();
+          const matchedMarket =
+            targetMarket && Array.isArray(fresh.markets)
+              ? fresh.markets.find(
+                  (m) => String(m.marketName || '').trim().toLowerCase() === targetMarket
+                )
+              : null;
+
+          if (matchedMarket) {
+            const currentPrice = Number(matchedMarket.currentPrice);
+            const previousPrice =
+              Number(matchedMarket.previousPrice) > 0
+                ? Number(matchedMarket.previousPrice)
+                : currentPrice;
+            const deltaPercent =
+              previousPrice > 0
+                ? Number((((currentPrice - previousPrice) / previousPrice) * 100).toFixed(2))
+                : 0;
+
+            return {
+              ...item,
+              currentPrice,
+              previousPrice,
+              deltaPercent,
+              markets: fresh.markets,
+              updatedAt: fresh.updatedAt,
+            };
+          }
+
+          return {
+            ...item,
+            currentPrice: fresh.currentPrice,
+            previousPrice: fresh.previousPrice,
+            periodHigh: fresh.periodHigh,
+            periodLow: fresh.periodLow,
+            deltaPercent: fresh.deltaPercent,
+            markets: fresh.markets,
+            updatedAt: fresh.updatedAt,
+          };
+        })
+      );
+    };
+
+    socket.on('prices:updated', handlePricesUpdated);
+    return () => {
+      socket.off('prices:updated', handlePricesUpdated);
+    };
+  }, [socket]);
 
   const sortedCommodities = useMemo(() => {
     const list = [...commodities];

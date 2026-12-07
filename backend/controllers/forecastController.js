@@ -77,14 +77,17 @@ const getCommodityForecast = async (req, res) => {
       return res.status(404).json({ message: 'Commodity not found' });
     }
 
-    const selectedMarket =
-      market.trim() ||
+    const resolvedMarket =
+      String(market || '').trim() ||
       (commodity.markets && commodity.markets[0] ? commodity.markets[0].marketName : '');
 
-    const filteredHistory = (commodity.history || [])
-      .filter((h) => !selectedMarket || h.marketName.toLowerCase() === selectedMarket.toLowerCase())
+    const marketHistory = (commodity.history || [])
+      .filter(
+        (h) =>
+          !resolvedMarket ||
+          String(h.marketName || '').toLowerCase() === resolvedMarket.toLowerCase()
+      )
       .sort((a, b) => new Date(a.date) - new Date(b.date))
-      .slice(-30)
       .map((h) => ({
         date: new Date(h.date).toISOString().slice(0, 10),
         modal_price: Number(h.modalPrice),
@@ -93,29 +96,29 @@ const getCommodityForecast = async (req, res) => {
     const parsedHorizon = Number(horizon) === 14 ? 14 : 7;
 
     try {
-      const forecastData = await fetchPrediction({
+      const prediction = await fetchPrediction({
         commodity: commodity.name,
-        market: selectedMarket,
+        market: resolvedMarket,
         horizon: parsedHorizon,
-        history: filteredHistory,
+        history: marketHistory,
       });
 
       return res.json({
         commodityId: commodity._id,
-        ...forecastData,
+        ...prediction,
       });
     } catch (mlErr) {
       const status = mlErr.response?.status;
       const detail = mlErr.response?.data?.detail;
       console.warn(
-        `[forecast] Falling back for ${commodity.name} (${selectedMarket}) [status=${status || mlErr.code || 'err'}]:`,
+        `[forecast] Falling back for ${commodity.name} (${resolvedMarket}) [status=${status || mlErr.code || 'err'}]:`,
         detail || mlErr.message
       );
       const fallback = buildFallbackForecast(
         commodity.name,
-        selectedMarket,
+        resolvedMarket,
         parsedHorizon,
-        filteredHistory
+        marketHistory.slice(-30)
       );
       return res.json({
         commodityId: commodity._id,

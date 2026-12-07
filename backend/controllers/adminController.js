@@ -1,10 +1,8 @@
 const axios = require('axios');
-const Commodity = require('../models/Commodity');
 const { parsePriceCsv } = require('../utils/parsePriceCsv');
+const { ingestPriceRecords } = require('../services/priceIngestionService');
 
 const ML_BASE_URL = process.env.ML_SERVICE_URL || 'http://localhost:8000';
-
-const toDayKey = (dateVal) => new Date(dateVal).toISOString().slice(0, 10);
 
 // POST /api/admin/import-csv
 const importPriceCsv = async (req, res) => {
@@ -44,115 +42,27 @@ const importPriceCsv = async (req, res) => {
       });
     }
 
-    // Group parsed (commodity, market) batches by commodity name (case-insensitive)
-    const byCommodity = new Map();
+    const flatRecords = [];
+    const affectedMarkets = new Set();
+
     for (const grp of parsed.groups) {
-      const cKey = grp.commodity.toLowerCase();
-      if (!byCommodity.has(cKey)) {
-        byCommodity.set(cKey, {
-          name: grp.commodity,
+      affectedMarkets.add(grp.market);
+      for (const rec of grp.records) {
+        flatRecords.push({
+          date: rec.date,
+          commodity: grp.commodity,
           category: grp.category,
           unit: grp.unit,
-          marketBatches: [],
+          market: grp.market,
+          modalPrice: rec.modalPrice,
+          minPrice: rec.minPrice,
+          maxPrice: rec.maxPrice,
         });
       }
-      byCommodity.get(cKey).marketBatches.push(grp);
     }
 
-    const affectedCommodities = new Set();
-    const affectedMarkets = new Set();
-    let commoditiesUpdated = 0;
-
-    for (const [, batch] of byCommodity.entries()) {
-      let doc = await Commodity.findOne({
-        name: new RegExp(`^${batch.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'),
-      });
-
-      if (!doc) {
-        doc = new Commodity({
-          name: batch.name,
-          category: batch.category,
-          unit: batch.unit,
-          markets: [],
-          history: [],
-        });
-      } else if (batch.category && !doc.category) {
-        doc.category = batch.category;
-      }
-
-      // Index existing history by marketName + YYYY-MM-DD
-      const historyMap = new Map();
-      for (const h of doc.history || []) {
-        const key = `${String(h.marketName || '').toLowerCase()}||${toDayKey(h.date)}`;
-        historyMap.set(key, {
-          date: new Date(h.date),
-          marketName: h.marketName,
-          modalPrice: Number(h.modalPrice),
-          minPrice: Number(h.minPrice ?? h.modalPrice),
-          maxPrice: Number(h.maxPrice ?? h.modalPrice),
-        });
-      }
-
-      for (const mBatch of batch.marketBatches) {
-        const sortedRecs = [...mBatch.records].sort((a, b) => a.date - b.date);
-        const latestRec = sortedRecs[sortedRecs.length - 1];
-        const priorRec = sortedRecs.length > 1 ? sortedRecs[sortedRecs.length - 2] : null;
-
-        for (const rec of sortedRecs) {
-          const hKey = `${mBatch.market.toLowerCase()}||${toDayKey(rec.date)}`;
-          historyMap.set(hKey, {
-            date: rec.date,
-            marketName: mBatch.market,
-            modalPrice: rec.modalPrice,
-            minPrice: rec.minPrice,
-            maxPrice: rec.maxPrice,
-          });
-        }
-
-        const existingMarketIdx = (doc.markets || []).findIndex(
-          (m) => String(m.marketName || '').toLowerCase() === mBatch.market.toLowerCase()
-        );
-
-        const batchMin = Math.min(...sortedRecs.map((r) => r.minPrice));
-        const batchMax = Math.max(...sortedRecs.map((r) => r.maxPrice));
-
-        if (existingMarketIdx >= 0) {
-          const prevMarket = doc.markets[existingMarketIdx];
-          const prevPrice =
-            priorRec && priorRec.modalPrice > 0
-              ? priorRec.modalPrice
-              : Number(prevMarket.currentPrice || latestRec.modalPrice);
-
-          doc.markets[existingMarketIdx] = {
-            marketName: mBatch.market,
-            currentPrice: latestRec.modalPrice,
-            previousPrice: prevPrice,
-            minPrice: Math.min(Number(prevMarket.minPrice || batchMin), batchMin),
-            maxPrice: Math.max(Number(prevMarket.maxPrice || batchMax), batchMax),
-            updatedAt: latestRec.date,
-          };
-        } else {
-          doc.markets.push({
-            marketName: mBatch.market,
-            currentPrice: latestRec.modalPrice,
-            previousPrice: priorRec ? priorRec.modalPrice : latestRec.modalPrice,
-            minPrice: batchMin,
-            maxPrice: batchMax,
-            updatedAt: latestRec.date,
-          });
-        }
-
-        affectedMarkets.add(mBatch.market);
-      }
-
-      doc.history = [...historyMap.values()].sort((a, b) => a.date - b.date);
-      doc.markModified('markets');
-      doc.markModified('history');
-      await doc.save();
-
-      commoditiesUpdated += 1;
-      affectedCommodities.add(doc.name);
-    }
+    const io = req.app.get('io');
+    const { updatedCommodities } = await ingestPriceRecords(flatRecords, { io });
 
     let retrainStatus = null;
     if (String(req.query.retrain || '').toLowerCase() === 'true') {
@@ -170,8 +80,8 @@ const importPriceCsv = async (req, res) => {
         totalRows: parsed.totalRows,
         importedRows: parsed.validRows,
         skippedRows: parsed.skippedRows,
-        commoditiesUpdated,
-        affectedCommodities: [...affectedCommodities].sort(),
+        commoditiesUpdated: updatedCommodities.length,
+        affectedCommodities: updatedCommodities.map((c) => c.name).sort(),
         affectedMarkets: [...affectedMarkets].sort(),
         errors: parsed.errors,
         retrain: retrainStatus,

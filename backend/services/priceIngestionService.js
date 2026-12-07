@@ -1,0 +1,237 @@
+const Commodity = require('../models/Commodity');
+const Notification = require('../models/Notification');
+const { evaluateAllActiveAlerts } = require('./alertEvaluator');
+
+const toDayKey = (dateVal) => new Date(dateVal).toISOString().slice(0, 10);
+
+const calcDeltaPercent = (current, previous) => {
+  if (!previous || Number(previous) === 0) return 0;
+  return Number((((Number(current) - Number(previous)) / Number(previous)) * 100).toFixed(2));
+};
+
+const summarizeCommodity = (doc, selectedMarketFilter = '') => {
+  const markets = Array.isArray(doc.markets) ? doc.markets : [];
+  const history = Array.isArray(doc.history) ? doc.history : [];
+
+  const normalizedMarket = String(selectedMarketFilter || '').trim().toLowerCase();
+  const activeMarket =
+    (normalizedMarket &&
+      markets.find((m) => String(m.marketName || '').toLowerCase() === normalizedMarket)) ||
+    markets[0] ||
+    null;
+
+  const sortedHistory = [...history].sort((a, b) => new Date(a.date) - new Date(b.date));
+  const latestHist = sortedHistory.length > 0 ? sortedHistory[sortedHistory.length - 1] : null;
+  const prevHist = sortedHistory.length > 1 ? sortedHistory[sortedHistory.length - 2] : null;
+
+  const currentPrice = activeMarket
+    ? Number(activeMarket.currentPrice)
+    : latestHist
+      ? Number(latestHist.modalPrice)
+      : 0;
+
+  const previousPrice =
+    activeMarket && Number(activeMarket.previousPrice) > 0
+      ? Number(activeMarket.previousPrice)
+      : prevHist
+        ? Number(prevHist.modalPrice)
+        : currentPrice;
+
+  const periodHighs = [
+    ...markets.map((m) => Number(m.maxPrice || m.currentPrice || 0)),
+    ...history.map((h) => Number(h.maxPrice || h.modalPrice || 0)),
+  ].filter((v) => v > 0);
+
+  const periodLows = [
+    ...markets.map((m) => Number(m.minPrice || m.currentPrice || 0)),
+    ...history.map((h) => Number(h.minPrice || h.modalPrice || 0)),
+  ].filter((v) => v > 0);
+
+  return {
+    _id: doc._id,
+    name: doc.name,
+    category: doc.category,
+    unit: doc.unit,
+    activeMarket: activeMarket ? activeMarket.marketName : null,
+    currentPrice,
+    previousPrice,
+    periodHigh: periodHighs.length > 0 ? Math.max(...periodHighs) : currentPrice,
+    periodLow: periodLows.length > 0 ? Math.min(...periodLows) : currentPrice,
+    deltaPercent: calcDeltaPercent(currentPrice, previousPrice),
+    marketCount: markets.length,
+    markets,
+    updatedAt: doc.updatedAt,
+  };
+};
+
+/**
+ * records: Array<{
+ *   date: Date | string,
+ *   commodity: string,
+ *   category?: string,
+ *   unit?: string,
+ *   market: string,
+ *   modalPrice: number,
+ *   minPrice?: number,
+ *   maxPrice?: number
+ * }>
+ */
+async function ingestPriceRecords(records = [], { io = null } = {}) {
+  if (!Array.isArray(records) || records.length === 0) {
+    return { updatedCommodities: [], triggeredNotifications: [] };
+  }
+
+  const beforeEvalTime = new Date();
+  const byCommodity = new Map();
+
+  for (const r of records) {
+    const commodityName = String(r.commodity || '').trim();
+    const marketName = String(r.market || '').trim();
+    const date = new Date(r.date);
+    const modalPrice = Number(r.modalPrice);
+
+    if (!commodityName || !marketName || Number.isNaN(date.getTime()) || !Number.isFinite(modalPrice) || modalPrice <= 0) {
+      continue;
+    }
+
+    const minPrice = Number.isFinite(Number(r.minPrice)) && Number(r.minPrice) > 0
+      ? Number(r.minPrice)
+      : modalPrice;
+    const maxPrice = Number.isFinite(Number(r.maxPrice)) && Number(r.maxPrice) > 0
+      ? Number(r.maxPrice)
+      : modalPrice;
+
+    const cKey = commodityName.toLowerCase();
+    if (!byCommodity.has(cKey)) {
+      byCommodity.set(cKey, {
+        name: commodityName,
+        category: r.category || 'Vegetables',
+        unit: r.unit || 'Quintal',
+        byMarket: new Map(),
+      });
+    }
+
+    const cGroup = byCommodity.get(cKey);
+    const mKey = marketName.toLowerCase();
+    if (!cGroup.byMarket.has(mKey)) {
+      cGroup.byMarket.set(mKey, { market: marketName, rows: [] });
+    }
+
+    cGroup.byMarket.get(mKey).rows.push({
+      date,
+      marketName,
+      modalPrice,
+      minPrice: Math.min(minPrice, maxPrice),
+      maxPrice: Math.max(minPrice, maxPrice),
+    });
+  }
+
+  const updatedCommodities = [];
+
+  for (const [, cGroup] of byCommodity.entries()) {
+    let doc = await Commodity.findOne({
+      name: new RegExp(`^${cGroup.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'),
+    });
+
+    if (!doc) {
+      doc = new Commodity({
+        name: cGroup.name,
+        category: cGroup.category,
+        unit: cGroup.unit,
+        markets: [],
+        history: [],
+      });
+    } else if (cGroup.category && !doc.category) {
+      doc.category = cGroup.category;
+    }
+
+    const historyMap = new Map();
+    for (const h of doc.history || []) {
+      const key = `${String(h.marketName || '').toLowerCase()}||${toDayKey(h.date)}`;
+      historyMap.set(key, {
+        date: new Date(h.date),
+        marketName: h.marketName,
+        modalPrice: Number(h.modalPrice),
+        minPrice: Number(h.minPrice ?? h.modalPrice),
+        maxPrice: Number(h.maxPrice ?? h.modalPrice),
+      });
+    }
+
+    for (const [, mGroup] of cGroup.byMarket.entries()) {
+      const sortedRows = [...mGroup.rows].sort((a, b) => a.date - b.date);
+      const latestRow = sortedRows[sortedRows.length - 1];
+      const priorRow = sortedRows.length > 1 ? sortedRows[sortedRows.length - 2] : null;
+
+      for (const row of sortedRows) {
+        const hKey = `${mGroup.market.toLowerCase()}||${toDayKey(row.date)}`;
+        historyMap.set(hKey, row);
+      }
+
+      const batchMin = Math.min(...sortedRows.map((x) => x.minPrice));
+      const batchMax = Math.max(...sortedRows.map((x) => x.maxPrice));
+      const existingIdx = (doc.markets || []).findIndex(
+        (m) => String(m.marketName || '').toLowerCase() === mGroup.market.toLowerCase()
+      );
+
+      if (existingIdx >= 0) {
+        const prevMarket = doc.markets[existingIdx];
+        const prevPrice =
+          priorRow && priorRow.modalPrice > 0
+            ? priorRow.modalPrice
+            : Number(prevMarket.currentPrice || latestRow.modalPrice);
+
+        doc.markets[existingIdx] = {
+          marketName: mGroup.market,
+          currentPrice: latestRow.modalPrice,
+          previousPrice: prevPrice,
+          minPrice: Math.min(Number(prevMarket.minPrice || batchMin), batchMin),
+          maxPrice: Math.max(Number(prevMarket.maxPrice || batchMax), batchMax),
+          updatedAt: latestRow.date,
+        };
+      } else {
+        doc.markets.push({
+          marketName: mGroup.market,
+          currentPrice: latestRow.modalPrice,
+          previousPrice: priorRow ? priorRow.modalPrice : latestRow.modalPrice,
+          minPrice: batchMin,
+          maxPrice: batchMax,
+          updatedAt: latestRow.date,
+        });
+      }
+    }
+
+    doc.history = [...historyMap.values()].sort((a, b) => a.date - b.date);
+    doc.markModified('markets');
+    doc.markModified('history');
+    await doc.save();
+
+    updatedCommodities.push(summarizeCommodity(doc));
+  }
+
+  // Evaluate active price alerts against newly saved Commodity prices
+  await evaluateAllActiveAlerts();
+
+  const triggeredNotifications = await Notification.find({
+    createdAt: { $gte: new Date(beforeEvalTime.getTime() - 1000) },
+  })
+    .sort({ createdAt: -1 })
+    .lean();
+
+  if (io) {
+    if (updatedCommodities.length > 0) {
+      io.to('prices').emit('prices:updated', {
+        commodities: updatedCommodities,
+        timestamp: new Date().toISOString(),
+      });
+    }
+    for (const notif of triggeredNotifications) {
+      io.to(`user:${String(notif.user)}`).emit('notification:new', {
+        notification: notif,
+      });
+    }
+  }
+
+  return { updatedCommodities, triggeredNotifications };
+}
+
+module.exports = { ingestPriceRecords, summarizeCommodity };

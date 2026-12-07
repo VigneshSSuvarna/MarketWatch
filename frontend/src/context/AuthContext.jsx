@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { authService } from '../services/authService';
 import { setUnauthorizedHandler } from '../services/api';
+import { createAuthenticatedSocket } from '../services/socket';
 import { useToast } from '../components/ui';
 
 const AuthContext = createContext(null);
@@ -10,6 +11,7 @@ export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem('token'));
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [socket, setSocket] = useState(null);
 
   const logout = useCallback(() => {
     localStorage.removeItem('token');
@@ -50,6 +52,34 @@ export function AuthProvider({ children }) {
     };
   }, [token, logout]);
 
+  const userId = user?._id || null;
+
+  useEffect(() => {
+    if (!token || !userId) {
+      setSocket(null);
+      return undefined;
+    }
+
+    const nextSocket = createAuthenticatedSocket(token);
+    setSocket(nextSocket);
+
+    const handleNewNotification = ({ notification }) => {
+      if (!notification) return;
+      toast({
+        message: notification.title || 'New price alert triggered',
+        tone: 'info',
+      });
+    };
+
+    nextSocket.on('notification:new', handleNewNotification);
+
+    return () => {
+      nextSocket.off('notification:new', handleNewNotification);
+      nextSocket.disconnect();
+      setSocket(null);
+    };
+  }, [token, userId, toast]);
+
   const login = async (credentials) => {
     const data = await authService.login(credentials);
     localStorage.setItem('token', data.token);
@@ -86,7 +116,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, token, loading, login, register, logout, updateUser, setSession }}
+      value={{ user, token, loading, socket, login, register, logout, updateUser, setSession }}
     >
       {children}
     </AuthContext.Provider>
