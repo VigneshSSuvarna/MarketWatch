@@ -1,17 +1,17 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { fadeIn, pageTransitionVariants } from '../../lib/motion';
+import { fadeIn, fadeUp } from '../../lib/motion';
 
 export default function PageTransition({ routeKey, children, className = '' }) {
   const prefersReduced = useReducedMotion();
-  const variants = prefersReduced ? fadeIn : pageTransitionVariants;
+  const variants = prefersReduced ? fadeIn : fadeUp;
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
+    <AnimatePresence initial={false}>
       <motion.main
         key={routeKey}
         variants={variants}
-        initial={prefersReduced ? 'hidden' : 'initial'}
-        animate={prefersReduced ? 'visible' : 'animate'}
+        initial="hidden"
+        animate="visible"
         exit="exit"
         className={className}
       >
