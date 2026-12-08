@@ -66,11 +66,14 @@ backend/
     alertRoutes.js
     authRoutes.js
     commodityRoutes.js
+    feedRoutes.js
     forecastRoutes.js
     notificationRoutes.js
   services/
     alertEvaluator.js
+    liveFeedService.js
     mlServiceClient.js
+    priceIngestionService.js
   utils/
     mailer.js
     parsePriceCsv.js
@@ -156,6 +159,7 @@ frontend/
       forecastService.js
       notificationService.js
       profileService.js
+      socket.js
     utils/
       formatters.js
     App.jsx
@@ -351,6 +355,44 @@ notificationSchema.index({ user: 1, readAt: 1, createdAt: -1 });
 module.exports = mongoose.model('Notification', notificationSchema);
 </file>
 
+<file path="backend/routes/feedRoutes.js">
+const express = require('express');
+const authMiddleware = require('../middleware/authMiddleware');
+const adminMiddleware = require('../middleware/adminMiddleware');
+const { ingestPriceRecords } = require('../services/priceIngestionService');
+const { runLiveFeedSync } = require('../services/liveFeedService');
+
+const router = express.Router();
+
+// POST /api/feeds/push  -> push array of price records
+router.post('/push', authMiddleware, adminMiddleware, async (req, res) => {
+  try {
+    const records = Array.isArray(req.body?.records) ? req.body.records : [];
+    if (!records.length) {
+      return res.status(400).json({ message: 'records array is required' });
+    }
+    const io = req.app.get('io');
+    const result = await ingestPriceRecords(records, { io });
+    return res.json({ message: 'Real-time records ingested', ...result });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to ingest feed records', error: err.message });
+  }
+});
+
+// POST /api/feeds/sync  -> run a feed sync immediately
+router.post('/sync', authMiddleware, adminMiddleware, async (req, res) => {
+  try {
+    const io = req.app.get('io');
+    const result = await runLiveFeedSync(io);
+    return res.json({ message: 'Feed sync completed', ...(result || {}) });
+  } catch (err) {
+    return res.status(500).json({ message: 'Feed sync failed', error: err.message });
+  }
+});
+
+module.exports = router;
+</file>
+
 <file path="backend/routes/notificationRoutes.js">
 const express = require('express');
 const authMiddleware = require('../middleware/authMiddleware');
@@ -504,6 +546,327 @@ async function evaluateAllActiveAlerts() {
 }
 
 module.exports = { findMarketPrice, evaluateAlertsList, evaluateAllActiveAlerts };
+</file>
+
+<file path="backend/services/liveFeedService.js">
+const axios = require('axios');
+const cron = require('node-cron');
+const Commodity = require('../models/Commodity');
+const { ingestPriceRecords } = require('./priceIngestionService');
+
+let isSyncing = false;
+let cronTask = null;
+
+async function fetchExternalFeedRecords() {
+  const feedUrl = process.env.MARKET_FEED_URL;
+  if (feedUrl) {
+    const headers = {};
+    if (process.env.MARKET_FEED_API_KEY) {
+      headers.Authorization = `Bearer ${process.env.MARKET_FEED_API_KEY}`;
+    }
+    const res = await axios.get(feedUrl, { headers, timeout: 15000 });
+    return Array.isArray(res.data?.records) ? res.data.records : [];
+  }
+
+  // Dev fallback: nudge existing mandi prices slightly so real-time updates & alerts can be tested end-to-end
+  const commodities = await Commodity.find({}).limit(10).lean();
+  const now = new Date();
+  const simulated = [];
+
+  for (const doc of commodities) {
+    for (const m of doc.markets || []) {
+      const base = Number(m.currentPrice);
+      if (!Number.isFinite(base) || base <= 0) continue;
+      const pctJitter = (Math.random() - 0.48) * 0.015; // ~ -0.7% to +0.8%
+      const nextPrice = Math.max(1, Number((base * (1 + pctJitter)).toFixed(2)));
+      simulated.push({
+        date: now,
+        commodity: doc.name,
+        category: doc.category,
+        unit: doc.unit,
+        market: m.marketName,
+        modalPrice: nextPrice,
+        minPrice: Math.min(Number(m.minPrice || nextPrice), nextPrice),
+        maxPrice: Math.max(Number(m.maxPrice || nextPrice), nextPrice),
+      });
+    }
+  }
+
+  return simulated;
+}
+
+async function runLiveFeedSync(io) {
+  if (isSyncing) return null;
+  isSyncing = true;
+  try {
+    const records = await fetchExternalFeedRecords();
+    if (!records.length) return { updatedCommodities: [], triggeredNotifications: [] };
+    return await ingestPriceRecords(records, { io });
+  } catch (err) {
+    console.error('[liveFeedService] Sync failed:', err.message);
+    return null;
+  } finally {
+    isSyncing = false;
+  }
+}
+
+function startLiveFeedScheduler(io) {
+  if (process.env.ENABLE_LIVE_FEED !== 'true') {
+    console.log('[liveFeedService] Scheduler disabled (set ENABLE_LIVE_FEED=true to enable)');
+    return;
+  }
+
+  const schedule = process.env.LIVE_FEED_CRON || '*/5 * * * *';
+  if (cronTask) cronTask.stop();
+
+  cronTask = cron.schedule(schedule, () => {
+    runLiveFeedSync(io);
+  });
+
+  console.log(`[liveFeedService] Scheduled with cron "${schedule}"`);
+}
+
+module.exports = { runLiveFeedSync, startLiveFeedScheduler };
+</file>
+
+<file path="backend/services/priceIngestionService.js">
+const Commodity = require('../models/Commodity');
+const Notification = require('../models/Notification');
+const { evaluateAllActiveAlerts } = require('./alertEvaluator');
+
+const toDayKey = (dateVal) => new Date(dateVal).toISOString().slice(0, 10);
+
+const calcDeltaPercent = (current, previous) => {
+  if (!previous || Number(previous) === 0) return 0;
+  return Number((((Number(current) - Number(previous)) / Number(previous)) * 100).toFixed(2));
+};
+
+const summarizeCommodity = (doc, selectedMarketFilter = '') => {
+  const markets = Array.isArray(doc.markets) ? doc.markets : [];
+  const history = Array.isArray(doc.history) ? doc.history : [];
+
+  const normalizedMarket = String(selectedMarketFilter || '').trim().toLowerCase();
+  const activeMarket =
+    (normalizedMarket &&
+      markets.find((m) => String(m.marketName || '').toLowerCase() === normalizedMarket)) ||
+    markets[0] ||
+    null;
+
+  const sortedHistory = [...history].sort((a, b) => new Date(a.date) - new Date(b.date));
+  const latestHist = sortedHistory.length > 0 ? sortedHistory[sortedHistory.length - 1] : null;
+  const prevHist = sortedHistory.length > 1 ? sortedHistory[sortedHistory.length - 2] : null;
+
+  const currentPrice = activeMarket
+    ? Number(activeMarket.currentPrice)
+    : latestHist
+      ? Number(latestHist.modalPrice)
+      : 0;
+
+  const previousPrice =
+    activeMarket && Number(activeMarket.previousPrice) > 0
+      ? Number(activeMarket.previousPrice)
+      : prevHist
+        ? Number(prevHist.modalPrice)
+        : currentPrice;
+
+  const periodHighs = [
+    ...markets.map((m) => Number(m.maxPrice || m.currentPrice || 0)),
+    ...history.map((h) => Number(h.maxPrice || h.modalPrice || 0)),
+  ].filter((v) => v > 0);
+
+  const periodLows = [
+    ...markets.map((m) => Number(m.minPrice || m.currentPrice || 0)),
+    ...history.map((h) => Number(h.minPrice || h.modalPrice || 0)),
+  ].filter((v) => v > 0);
+
+  return {
+    _id: doc._id,
+    name: doc.name,
+    category: doc.category,
+    unit: doc.unit,
+    activeMarket: activeMarket ? activeMarket.marketName : null,
+    currentPrice,
+    previousPrice,
+    periodHigh: periodHighs.length > 0 ? Math.max(...periodHighs) : currentPrice,
+    periodLow: periodLows.length > 0 ? Math.min(...periodLows) : currentPrice,
+    deltaPercent: calcDeltaPercent(currentPrice, previousPrice),
+    marketCount: markets.length,
+    markets,
+    updatedAt: doc.updatedAt,
+  };
+};
+
+/**
+ * records: Array<{
+ *   date: Date | string,
+ *   commodity: string,
+ *   category?: string,
+ *   unit?: string,
+ *   market: string,
+ *   modalPrice: number,
+ *   minPrice?: number,
+ *   maxPrice?: number
+ * }>
+ */
+async function ingestPriceRecords(records = [], { io = null } = {}) {
+  if (!Array.isArray(records) || records.length === 0) {
+    return { updatedCommodities: [], triggeredNotifications: [] };
+  }
+
+  const beforeEvalTime = new Date();
+  const byCommodity = new Map();
+
+  for (const r of records) {
+    const commodityName = String(r.commodity || '').trim();
+    const marketName = String(r.market || '').trim();
+    const date = new Date(r.date);
+    const modalPrice = Number(r.modalPrice);
+
+    if (!commodityName || !marketName || Number.isNaN(date.getTime()) || !Number.isFinite(modalPrice) || modalPrice <= 0) {
+      continue;
+    }
+
+    const minPrice = Number.isFinite(Number(r.minPrice)) && Number(r.minPrice) > 0
+      ? Number(r.minPrice)
+      : modalPrice;
+    const maxPrice = Number.isFinite(Number(r.maxPrice)) && Number(r.maxPrice) > 0
+      ? Number(r.maxPrice)
+      : modalPrice;
+
+    const cKey = commodityName.toLowerCase();
+    if (!byCommodity.has(cKey)) {
+      byCommodity.set(cKey, {
+        name: commodityName,
+        category: r.category || 'Vegetables',
+        unit: r.unit || 'Quintal',
+        byMarket: new Map(),
+      });
+    }
+
+    const cGroup = byCommodity.get(cKey);
+    const mKey = marketName.toLowerCase();
+    if (!cGroup.byMarket.has(mKey)) {
+      cGroup.byMarket.set(mKey, { market: marketName, rows: [] });
+    }
+
+    cGroup.byMarket.get(mKey).rows.push({
+      date,
+      marketName,
+      modalPrice,
+      minPrice: Math.min(minPrice, maxPrice),
+      maxPrice: Math.max(minPrice, maxPrice),
+    });
+  }
+
+  const updatedCommodities = [];
+
+  for (const [, cGroup] of byCommodity.entries()) {
+    let doc = await Commodity.findOne({
+      name: new RegExp(`^${cGroup.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'),
+    });
+
+    if (!doc) {
+      doc = new Commodity({
+        name: cGroup.name,
+        category: cGroup.category,
+        unit: cGroup.unit,
+        markets: [],
+        history: [],
+      });
+    } else if (cGroup.category && !doc.category) {
+      doc.category = cGroup.category;
+    }
+
+    const historyMap = new Map();
+    for (const h of doc.history || []) {
+      const key = `${String(h.marketName || '').toLowerCase()}||${toDayKey(h.date)}`;
+      historyMap.set(key, {
+        date: new Date(h.date),
+        marketName: h.marketName,
+        modalPrice: Number(h.modalPrice),
+        minPrice: Number(h.minPrice ?? h.modalPrice),
+        maxPrice: Number(h.maxPrice ?? h.modalPrice),
+      });
+    }
+
+    for (const [, mGroup] of cGroup.byMarket.entries()) {
+      const sortedRows = [...mGroup.rows].sort((a, b) => a.date - b.date);
+      const latestRow = sortedRows[sortedRows.length - 1];
+      const priorRow = sortedRows.length > 1 ? sortedRows[sortedRows.length - 2] : null;
+
+      for (const row of sortedRows) {
+        const hKey = `${mGroup.market.toLowerCase()}||${toDayKey(row.date)}`;
+        historyMap.set(hKey, row);
+      }
+
+      const batchMin = Math.min(...sortedRows.map((x) => x.minPrice));
+      const batchMax = Math.max(...sortedRows.map((x) => x.maxPrice));
+      const existingIdx = (doc.markets || []).findIndex(
+        (m) => String(m.marketName || '').toLowerCase() === mGroup.market.toLowerCase()
+      );
+
+      if (existingIdx >= 0) {
+        const prevMarket = doc.markets[existingIdx];
+        const prevPrice =
+          priorRow && priorRow.modalPrice > 0
+            ? priorRow.modalPrice
+            : Number(prevMarket.currentPrice || latestRow.modalPrice);
+
+        doc.markets[existingIdx] = {
+          marketName: mGroup.market,
+          currentPrice: latestRow.modalPrice,
+          previousPrice: prevPrice,
+          minPrice: Math.min(Number(prevMarket.minPrice || batchMin), batchMin),
+          maxPrice: Math.max(Number(prevMarket.maxPrice || batchMax), batchMax),
+          updatedAt: latestRow.date,
+        };
+      } else {
+        doc.markets.push({
+          marketName: mGroup.market,
+          currentPrice: latestRow.modalPrice,
+          previousPrice: priorRow ? priorRow.modalPrice : latestRow.modalPrice,
+          minPrice: batchMin,
+          maxPrice: batchMax,
+          updatedAt: latestRow.date,
+        });
+      }
+    }
+
+    doc.history = [...historyMap.values()].sort((a, b) => a.date - b.date);
+    doc.markModified('markets');
+    doc.markModified('history');
+    await doc.save();
+
+    updatedCommodities.push(summarizeCommodity(doc));
+  }
+
+  // Evaluate active price alerts against newly saved Commodity prices
+  await evaluateAllActiveAlerts();
+
+  const triggeredNotifications = await Notification.find({
+    createdAt: { $gte: new Date(beforeEvalTime.getTime() - 1000) },
+  })
+    .sort({ createdAt: -1 })
+    .lean();
+
+  if (io) {
+    if (updatedCommodities.length > 0) {
+      io.to('prices').emit('prices:updated', {
+        commodities: updatedCommodities,
+        timestamp: new Date().toISOString(),
+      });
+    }
+    for (const notif of triggeredNotifications) {
+      io.to(`user:${String(notif.user)}`).emit('notification:new', {
+        notification: notif,
+      });
+    }
+  }
+
+  return { updatedCommodities, triggeredNotifications };
+}
+
+module.exports = { ingestPriceRecords, summarizeCommodity };
 </file>
 
 <file path="backend/utils/mailer.js">
@@ -2547,6 +2910,26 @@ export const profileService = {
   exportData: () => api.get('/auth/export', { responseType: 'blob' }).then((res) => res.data),
   getStats: () => api.get('/auth/stats').then((res) => res.data),
 };
+</file>
+
+<file path="frontend/src/services/socket.js">
+import { io } from 'socket.io-client';
+
+function getSocketBaseUrl() {
+  const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+  return apiUrl.replace(/\/api\/?$/, '');
+}
+
+export function createAuthenticatedSocket(token) {
+  if (!token) return null;
+  return io(getSocketBaseUrl(), {
+    auth: { token },
+    autoConnect: true,
+    reconnection: true,
+    reconnectionAttempts: 10,
+    reconnectionDelay: 1500,
+  });
+}
 </file>
 
 <file path="frontend/.gitignore">
@@ -5371,194 +5754,6 @@ const connectDB = async () => {
 module.exports = connectDB;
 </file>
 
-<file path="backend/controllers/adminController.js">
-const axios = require('axios');
-const Commodity = require('../models/Commodity');
-const { parsePriceCsv } = require('../utils/parsePriceCsv');
-
-const ML_BASE_URL = process.env.ML_SERVICE_URL || 'http://localhost:8000';
-
-const toDayKey = (dateVal) => new Date(dateVal).toISOString().slice(0, 10);
-
-// POST /api/admin/import-csv
-const importPriceCsv = async (req, res) => {
-  try {
-    if (!req.file || !req.file.buffer) {
-      return res.status(400).json({ message: 'Please upload a .csv file under field name "file"' });
-    }
-
-    const parsed = parsePriceCsv(req.file.buffer);
-    if (parsed.totalRows === 0) {
-      return res.status(400).json({
-        message: 'CSV file is empty or has no data rows',
-        summary: {
-          totalRows: 0,
-          importedRows: 0,
-          skippedRows: 0,
-          commoditiesUpdated: 0,
-          affectedCommodities: [],
-          affectedMarkets: [],
-          errors: [],
-        },
-      });
-    }
-
-    if (parsed.groups.length === 0) {
-      return res.status(400).json({
-        message: 'No valid rows found in CSV',
-        summary: {
-          totalRows: parsed.totalRows,
-          importedRows: 0,
-          skippedRows: parsed.skippedRows,
-          commoditiesUpdated: 0,
-          affectedCommodities: [],
-          affectedMarkets: [],
-          errors: parsed.errors,
-        },
-      });
-    }
-
-    // Group parsed (commodity, market) batches by commodity name (case-insensitive)
-    const byCommodity = new Map();
-    for (const grp of parsed.groups) {
-      const cKey = grp.commodity.toLowerCase();
-      if (!byCommodity.has(cKey)) {
-        byCommodity.set(cKey, {
-          name: grp.commodity,
-          category: grp.category,
-          unit: grp.unit,
-          marketBatches: [],
-        });
-      }
-      byCommodity.get(cKey).marketBatches.push(grp);
-    }
-
-    const affectedCommodities = new Set();
-    const affectedMarkets = new Set();
-    let commoditiesUpdated = 0;
-
-    for (const [, batch] of byCommodity.entries()) {
-      let doc = await Commodity.findOne({
-        name: new RegExp(`^${batch.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'),
-      });
-
-      if (!doc) {
-        doc = new Commodity({
-          name: batch.name,
-          category: batch.category,
-          unit: batch.unit,
-          markets: [],
-          history: [],
-        });
-      } else if (batch.category && !doc.category) {
-        doc.category = batch.category;
-      }
-
-      // Index existing history by marketName + YYYY-MM-DD
-      const historyMap = new Map();
-      for (const h of doc.history || []) {
-        const key = `${String(h.marketName || '').toLowerCase()}||${toDayKey(h.date)}`;
-        historyMap.set(key, {
-          date: new Date(h.date),
-          marketName: h.marketName,
-          modalPrice: Number(h.modalPrice),
-          minPrice: Number(h.minPrice ?? h.modalPrice),
-          maxPrice: Number(h.maxPrice ?? h.modalPrice),
-        });
-      }
-
-      for (const mBatch of batch.marketBatches) {
-        const sortedRecs = [...mBatch.records].sort((a, b) => a.date - b.date);
-        const latestRec = sortedRecs[sortedRecs.length - 1];
-        const priorRec = sortedRecs.length > 1 ? sortedRecs[sortedRecs.length - 2] : null;
-
-        for (const rec of sortedRecs) {
-          const hKey = `${mBatch.market.toLowerCase()}||${toDayKey(rec.date)}`;
-          historyMap.set(hKey, {
-            date: rec.date,
-            marketName: mBatch.market,
-            modalPrice: rec.modalPrice,
-            minPrice: rec.minPrice,
-            maxPrice: rec.maxPrice,
-          });
-        }
-
-        const existingMarketIdx = (doc.markets || []).findIndex(
-          (m) => String(m.marketName || '').toLowerCase() === mBatch.market.toLowerCase()
-        );
-
-        const batchMin = Math.min(...sortedRecs.map((r) => r.minPrice));
-        const batchMax = Math.max(...sortedRecs.map((r) => r.maxPrice));
-
-        if (existingMarketIdx >= 0) {
-          const prevMarket = doc.markets[existingMarketIdx];
-          const prevPrice =
-            priorRec && priorRec.modalPrice > 0
-              ? priorRec.modalPrice
-              : Number(prevMarket.currentPrice || latestRec.modalPrice);
-
-          doc.markets[existingMarketIdx] = {
-            marketName: mBatch.market,
-            currentPrice: latestRec.modalPrice,
-            previousPrice: prevPrice,
-            minPrice: Math.min(Number(prevMarket.minPrice || batchMin), batchMin),
-            maxPrice: Math.max(Number(prevMarket.maxPrice || batchMax), batchMax),
-            updatedAt: latestRec.date,
-          };
-        } else {
-          doc.markets.push({
-            marketName: mBatch.market,
-            currentPrice: latestRec.modalPrice,
-            previousPrice: priorRec ? priorRec.modalPrice : latestRec.modalPrice,
-            minPrice: batchMin,
-            maxPrice: batchMax,
-            updatedAt: latestRec.date,
-          });
-        }
-
-        affectedMarkets.add(mBatch.market);
-      }
-
-      doc.history = [...historyMap.values()].sort((a, b) => a.date - b.date);
-      doc.markModified('markets');
-      doc.markModified('history');
-      await doc.save();
-
-      commoditiesUpdated += 1;
-      affectedCommodities.add(doc.name);
-    }
-
-    let retrainStatus = null;
-    if (String(req.query.retrain || '').toLowerCase() === 'true') {
-      try {
-        const mlRes = await axios.post(`${ML_BASE_URL}/train`, {}, { timeout: 30000 });
-        retrainStatus = mlRes.data;
-      } catch (mlErr) {
-        retrainStatus = { error: mlErr.message };
-      }
-    }
-
-    return res.status(200).json({
-      message: 'CSV import completed',
-      summary: {
-        totalRows: parsed.totalRows,
-        importedRows: parsed.validRows,
-        skippedRows: parsed.skippedRows,
-        commoditiesUpdated,
-        affectedCommodities: [...affectedCommodities].sort(),
-        affectedMarkets: [...affectedMarkets].sort(),
-        errors: parsed.errors,
-        retrain: retrainStatus,
-      },
-    });
-  } catch (err) {
-    return res.status(500).json({ message: 'Failed to import CSV', error: err.message });
-  }
-};
-
-module.exports = { importPriceCsv };
-</file>
-
 <file path="backend/middleware/adminMiddleware.js">
 const adminMiddleware = (req, res, next) => {
   if (!req.user || req.user.role !== 'admin') {
@@ -5801,43 +5996,6 @@ router.get('/', getCommodities);
 router.get('/:id', getCommodityById);
 
 module.exports = router;
-</file>
-
-<file path="backend/package.json">
-{
-  "name": "backend",
-  "version": "1.0.0",
-  "description": "",
-  "main": "server.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js",
-    "dev": "nodemon server.js"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
-  "dependencies": {
-    "axios": "^1.21.1",
-    "bcryptjs": "^3.0.3",
-    "cors": "^2.8.6",
-    "csv-parse": "^7.0.3",
-    "dotenv": "^18.0.10",
-    "express": "^5.3.0",
-    "express-rate-limit": "^8.7.5",
-    "helmet": "^8.3.0",
-    "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.13.1",
-    "multer": "^2.5.0",
-    "node-cron": "^4.6.0",
-    "nodemailer": "^10.6.1",
-    "zod": "^4.6.7"
-  },
-  "devDependencies": {
-    "nodemon": "^3.1.14"
-  }
-}
 </file>
 
 <file path="frontend/public/favicon.svg">
@@ -7215,6 +7373,104 @@ joblib>=1.4.0
 python-multipart>=0.0.9
 </file>
 
+<file path="backend/controllers/adminController.js">
+const axios = require('axios');
+const { parsePriceCsv } = require('../utils/parsePriceCsv');
+const { ingestPriceRecords } = require('../services/priceIngestionService');
+
+const ML_BASE_URL = process.env.ML_SERVICE_URL || 'http://localhost:8000';
+
+// POST /api/admin/import-csv
+const importPriceCsv = async (req, res) => {
+  try {
+    if (!req.file || !req.file.buffer) {
+      return res.status(400).json({ message: 'Please upload a .csv file under field name "file"' });
+    }
+
+    const parsed = parsePriceCsv(req.file.buffer);
+    if (parsed.totalRows === 0) {
+      return res.status(400).json({
+        message: 'CSV file is empty or has no data rows',
+        summary: {
+          totalRows: 0,
+          importedRows: 0,
+          skippedRows: 0,
+          commoditiesUpdated: 0,
+          affectedCommodities: [],
+          affectedMarkets: [],
+          errors: [],
+        },
+      });
+    }
+
+    if (parsed.groups.length === 0) {
+      return res.status(400).json({
+        message: 'No valid rows found in CSV',
+        summary: {
+          totalRows: parsed.totalRows,
+          importedRows: 0,
+          skippedRows: parsed.skippedRows,
+          commoditiesUpdated: 0,
+          affectedCommodities: [],
+          affectedMarkets: [],
+          errors: parsed.errors,
+        },
+      });
+    }
+
+    const flatRecords = [];
+    const affectedMarkets = new Set();
+
+    for (const grp of parsed.groups) {
+      affectedMarkets.add(grp.market);
+      for (const rec of grp.records) {
+        flatRecords.push({
+          date: rec.date,
+          commodity: grp.commodity,
+          category: grp.category,
+          unit: grp.unit,
+          market: grp.market,
+          modalPrice: rec.modalPrice,
+          minPrice: rec.minPrice,
+          maxPrice: rec.maxPrice,
+        });
+      }
+    }
+
+    const io = req.app.get('io');
+    const { updatedCommodities } = await ingestPriceRecords(flatRecords, { io });
+
+    let retrainStatus = null;
+    if (String(req.query.retrain || '').toLowerCase() === 'true') {
+      try {
+        const mlRes = await axios.post(`${ML_BASE_URL}/train`, {}, { timeout: 30000 });
+        retrainStatus = mlRes.data;
+      } catch (mlErr) {
+        retrainStatus = { error: mlErr.message };
+      }
+    }
+
+    return res.status(200).json({
+      message: 'CSV import completed',
+      summary: {
+        totalRows: parsed.totalRows,
+        importedRows: parsed.validRows,
+        skippedRows: parsed.skippedRows,
+        commoditiesUpdated: updatedCommodities.length,
+        affectedCommodities: updatedCommodities.map((c) => c.name).sort(),
+        affectedMarkets: [...affectedMarkets].sort(),
+        errors: parsed.errors,
+        retrain: retrainStatus,
+      },
+    });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to import CSV', error: err.message });
+  }
+};
+
+module.exports = { importPriceCsv };
+</file>
+
 <file path="backend/controllers/alertController.js">
 const mongoose = require('mongoose');
 const Alert = require('../models/Alert');
@@ -7851,6 +8107,44 @@ function parsePriceCsv(csvInput) {
 module.exports = { parsePriceCsv };
 </file>
 
+<file path="backend/package.json">
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "axios": "^1.21.1",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "csv-parse": "^7.0.3",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.1",
+    "multer": "^2.5.0",
+    "node-cron": "^4.6.0",
+    "nodemailer": "^10.6.1",
+    "socket.io": "^4.8.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
+</file>
+
 <file path="frontend/src/components/ui/Toast.jsx">
 import { createContext, useCallback, useContext, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
@@ -8165,107 +8459,6 @@ export default function ProtectedRoute({ children, requireAdmin = false }) {
   }
 
   return children;
-}
-</file>
-
-<file path="frontend/src/context/AuthContext.jsx">
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { authService } from '../services/authService';
-import { setUnauthorizedHandler } from '../services/api';
-import { useToast } from '../components/ui';
-
-const AuthContext = createContext(null);
-
-export function AuthProvider({ children }) {
-  const { toast } = useToast();
-  const [token, setToken] = useState(() => localStorage.getItem('token'));
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  const logout = useCallback(() => {
-    localStorage.removeItem('token');
-    setToken(null);
-    setUser(null);
-  }, []);
-
-  useEffect(() => {
-    setUnauthorizedHandler(() => {
-      logout();
-      toast({ message: 'Session expired or revoked. Please sign in again.', tone: 'error' });
-    });
-    return () => setUnauthorizedHandler(null);
-  }, [logout, toast]);
-
-  useEffect(() => {
-    let active = true;
-    async function loadUser() {
-      if (!token) {
-        if (active) {
-          setUser(null);
-          setLoading(false);
-        }
-        return;
-      }
-      try {
-        const data = await authService.getMe();
-        if (active) setUser(data.user);
-      } catch {
-        if (active) logout();
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-    loadUser();
-    return () => {
-      active = false;
-    };
-  }, [token, logout]);
-
-  const login = async (credentials) => {
-    const data = await authService.login(credentials);
-    localStorage.setItem('token', data.token);
-    setToken(data.token);
-    setUser(data.user);
-    return data.user;
-  };
-
-  const register = async (payload) => {
-    const data = await authService.register(payload);
-    localStorage.setItem('token', data.token);
-    setToken(data.token);
-    setUser(data.user);
-    return data.user;
-  };
-
-  const updateUser = useCallback((partialOrUser) => {
-    setUser((prev) => {
-      if (!prev) return partialOrUser;
-      if (typeof partialOrUser === 'function') return partialOrUser(prev);
-      return { ...prev, ...partialOrUser };
-    });
-  }, []);
-
-  const setSession = useCallback((newToken, newUser) => {
-    if (newToken) {
-      localStorage.setItem('token', newToken);
-      setToken(newToken);
-    }
-    if (newUser) {
-      setUser(newUser);
-    }
-  }, []);
-
-  return (
-    <AuthContext.Provider
-      value={{ user, token, loading, login, register, logout, updateUser, setSession }}
-    >
-      {children}
-    </AuthContext.Provider>
-  );
-}
-
-export function useAuth() {
-  return useContext(AuthContext);
 }
 </file>
 
@@ -8617,45 +8810,6 @@ export const forecastService = {
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
-  }
-}
-</file>
-
-<file path="frontend/package.json">
-{
-  "name": "frontend",
-  "private": true,
-  "version": "0.0.0",
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "lint": "eslint .",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "@fontsource-variable/inter": "^5.3.0",
-    "@fontsource/jetbrains-mono": "^5.3.0",
-    "axios": "^1.21.1",
-    "lucide-react": "^1.83.0",
-    "motion": "^14.14.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.7",
-    "recharts": "^3.11.2"
-  },
-  "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "@tailwindcss/vite": "^4.3.5",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.0",
-    "eslint": "^10.15.0",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-react-refresh": "^0.5.8",
-    "globals": "^17.14.0",
-    "tailwindcss": "^4.3.5",
-    "vite": "^8.4.0"
   }
 }
 </file>
@@ -10244,6 +10398,46 @@ export function downloadCsv(filename, rows = []) {
 }
 </file>
 
+<file path="frontend/package.json">
+{
+  "name": "frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "axios": "^1.21.1",
+    "lucide-react": "^1.83.0",
+    "motion": "^14.14.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7",
+    "recharts": "^3.11.2",
+    "socket.io-client": "^4.8.4"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "eslint": "^10.15.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.14.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.0"
+  }
+}
+</file>
+
 <file path="ml-service/app.py">
 from contextlib import asynccontextmanager
 import glob
@@ -10365,143 +10559,6 @@ ml-service/data/raw/*.csv
 ml-service/data/processed/*.csv
 agmarknet_*.csv
 dist/
-</file>
-
-<file path="backend/controllers/forecastController.js">
-const mongoose = require('mongoose');
-const Commodity = require('../models/Commodity');
-const { fetchPrediction } = require('../services/mlServiceClient');
-
-const buildFallbackForecast = (commodityName, market, horizon, history) => {
-  const prices = history.map((h) => Number(h.modal_price)).filter(Number.isFinite);
-  const currentPrice = prices.length ? prices[prices.length - 1] : 0;
-  const recent = prices.slice(-7);
-  const avg = recent.length
-    ? recent.reduce((sum, p) => sum + p, 0) / recent.length
-    : currentPrice;
-
-  const variance =
-    recent.length > 1
-      ? recent.reduce((sum, p) => sum + Math.pow(p - avg, 2), 0) / recent.length
-      : Math.pow(currentPrice * 0.03, 2);
-  const std = Math.sqrt(variance) || currentPrice * 0.03;
-
-  const lastDate = history.length
-    ? new Date(history[history.length - 1].date)
-    : new Date();
-
-  const forecast = Array.from({ length: horizon }, (_, idx) => {
-    const step = idx + 1;
-    const d = new Date(lastDate);
-    d.setDate(d.getDate() + step);
-    const band = 1.645 * std * Math.sqrt(1 + idx * 0.12);
-    return {
-      date: d.toISOString().slice(0, 10),
-      predictedPrice: Number(avg.toFixed(2)),
-      baselinePrice: Number(avg.toFixed(2)),
-      lowerBound: Number(Math.max(0, avg - band).toFixed(2)),
-      upperBound: Number((avg + band).toFixed(2)),
-    };
-  });
-
-  const endPrice = forecast[forecast.length - 1]?.predictedPrice ?? currentPrice;
-  const projectedDeltaPercent =
-    currentPrice > 0
-      ? Number((((endPrice - currentPrice) / currentPrice) * 100).toFixed(2))
-      : 0;
-
-  return {
-    commodity: commodityName,
-    market: market || 'Default',
-    horizon,
-    currentPrice: Number(currentPrice.toFixed(2)),
-    projectedEndPrice: Number(endPrice.toFixed(2)),
-    projectedDeltaPercent,
-    forecast,
-    keyDrivers: [
-      { feature: 'roll_mean_7', label: '7-day moving average baseline', importance: 60.0 },
-      { feature: 'lag_1', label: "Yesterday's modal price momentum", importance: 40.0 },
-    ],
-    anomaly: {
-      is_anomaly: false,
-      z_score: 0,
-      reason: 'Fallback moving-average mode (ML service offline)',
-    },
-    metrics: { rf_mae: null, rf_rmse: null, baseline_mae: null },
-    generatedAt: new Date().toISOString(),
-  };
-};
-
-// GET /api/forecasts/:commodityId?market=...&horizon=7
-const getCommodityForecast = async (req, res) => {
-  try {
-    const { commodityId } = req.params;
-    const { market = '', horizon = '7' } = req.query;
-
-    if (!mongoose.isValidObjectId(commodityId)) {
-      return res.status(400).json({ message: 'Invalid commodity ID' });
-    }
-
-    const commodity = await Commodity.findById(commodityId);
-    if (!commodity) {
-      return res.status(404).json({ message: 'Commodity not found' });
-    }
-
-    const selectedMarket =
-      market.trim() ||
-      (commodity.markets && commodity.markets[0] ? commodity.markets[0].marketName : '');
-
-    const filteredHistory = (commodity.history || [])
-      .filter((h) => !selectedMarket || h.marketName.toLowerCase() === selectedMarket.toLowerCase())
-      .sort((a, b) => new Date(a.date) - new Date(b.date))
-      .slice(-30)
-      .map((h) => ({
-        date: new Date(h.date).toISOString().slice(0, 10),
-        modal_price: Number(h.modalPrice),
-      }));
-
-    const parsedHorizon = Number(horizon) === 14 ? 14 : 7;
-
-    try {
-      const forecastData = await fetchPrediction({
-        commodity: commodity.name,
-        market: selectedMarket,
-        horizon: parsedHorizon,
-        history: filteredHistory,
-      });
-
-      return res.json({
-        commodityId: commodity._id,
-        ...forecastData,
-      });
-    } catch (mlErr) {
-      const status = mlErr.response?.status;
-      const detail = mlErr.response?.data?.detail;
-      console.warn(
-        `[forecast] Falling back for ${commodity.name} (${selectedMarket}) [status=${status || mlErr.code || 'err'}]:`,
-        detail || mlErr.message
-      );
-      const fallback = buildFallbackForecast(
-        commodity.name,
-        selectedMarket,
-        parsedHorizon,
-        filteredHistory
-      );
-      return res.json({
-        commodityId: commodity._id,
-        fallbackReason: detail || mlErr.message,
-        ...fallback,
-      });
-    }
-  } catch (err) {
-    return res.status(500).json({
-      message: 'Failed to generate forecast',
-      error: err.message,
-    });
-  }
-};
-
-module.exports = { getCommodityForecast };
 </file>
 
 <file path="frontend/src/components/Navbar.jsx">
@@ -11301,6 +11358,147 @@ export default function PriceChart({ history = [], forecast = [] }) {
       </div>
     </div>
   );
+}
+</file>
+
+<file path="frontend/src/context/AuthContext.jsx">
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { authService } from '../services/authService';
+import { setUnauthorizedHandler } from '../services/api';
+import { createAuthenticatedSocket } from '../services/socket';
+import { useToast } from '../components/ui';
+
+const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  const { toast } = useToast();
+  const [token, setToken] = useState(() => localStorage.getItem('token'));
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [socket, setSocket] = useState(null);
+
+  const logout = useCallback(() => {
+    localStorage.removeItem('token');
+    setToken(null);
+    setUser(null);
+  }, []);
+
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      logout();
+      toast({ message: 'Session expired or revoked. Please sign in again.', tone: 'error' });
+    });
+    return () => setUnauthorizedHandler(null);
+  }, [logout, toast]);
+
+  useEffect(() => {
+    let active = true;
+    async function loadUser() {
+      if (!token) {
+        if (active) {
+          setUser(null);
+          setLoading(false);
+        }
+        return;
+      }
+      try {
+        const data = await authService.getMe();
+        if (active) setUser(data.user);
+      } catch {
+        if (active) logout();
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    loadUser();
+    return () => {
+      active = false;
+    };
+  }, [token, logout]);
+
+  const userId = user?._id || null;
+
+  useEffect(() => {
+    if (!token || !userId) {
+      return undefined;
+    }
+
+    const nextSocket = createAuthenticatedSocket(token);
+
+    const handleConnect = () => {
+      setSocket(nextSocket);
+    };
+
+    const handleDisconnect = () => {
+      setSocket((prev) => (prev === nextSocket ? null : prev));
+    };
+
+    const handleNewNotification = ({ notification }) => {
+      if (!notification) return;
+      toast({
+        message: notification.title || 'New price alert triggered',
+        tone: 'info',
+      });
+    };
+
+    nextSocket.on('connect', handleConnect);
+    nextSocket.on('disconnect', handleDisconnect);
+    nextSocket.on('notification:new', handleNewNotification);
+
+    return () => {
+      nextSocket.off('connect', handleConnect);
+      nextSocket.off('disconnect', handleDisconnect);
+      nextSocket.off('notification:new', handleNewNotification);
+      nextSocket.disconnect();
+      setSocket((prev) => (prev === nextSocket ? null : prev));
+    };
+  }, [token, userId, toast]);
+
+  const login = async (credentials) => {
+    const data = await authService.login(credentials);
+    localStorage.setItem('token', data.token);
+    setToken(data.token);
+    setUser(data.user);
+    return data.user;
+  };
+
+  const register = async (payload) => {
+    const data = await authService.register(payload);
+    localStorage.setItem('token', data.token);
+    setToken(data.token);
+    setUser(data.user);
+    return data.user;
+  };
+
+  const updateUser = useCallback((partialOrUser) => {
+    setUser((prev) => {
+      if (!prev) return partialOrUser;
+      if (typeof partialOrUser === 'function') return partialOrUser(prev);
+      return { ...prev, ...partialOrUser };
+    });
+  }, []);
+
+  const setSession = useCallback((newToken, newUser) => {
+    if (newToken) {
+      localStorage.setItem('token', newToken);
+      setToken(newToken);
+    }
+    if (newUser) {
+      setUser(newUser);
+    }
+  }, []);
+
+  return (
+    <AuthContext.Provider
+      value={{ user, token, loading, socket, login, register, logout, updateUser, setSession }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  return useContext(AuthContext);
 }
 </file>
 
@@ -13576,6 +13774,146 @@ Add a `LICENSE` file to state how others may use this project (MIT is a common c
 Price data format is based on India's [AGMARKNET](https://agmarknet.gov.in/) mandi reports. Built with React, Express, FastAPI and scikit-learn.
 </file>
 
+<file path="backend/controllers/forecastController.js">
+const mongoose = require('mongoose');
+const Commodity = require('../models/Commodity');
+const { fetchPrediction } = require('../services/mlServiceClient');
+
+const buildFallbackForecast = (commodityName, market, horizon, history) => {
+  const prices = history.map((h) => Number(h.modal_price)).filter(Number.isFinite);
+  const currentPrice = prices.length ? prices[prices.length - 1] : 0;
+  const recent = prices.slice(-7);
+  const avg = recent.length
+    ? recent.reduce((sum, p) => sum + p, 0) / recent.length
+    : currentPrice;
+
+  const variance =
+    recent.length > 1
+      ? recent.reduce((sum, p) => sum + Math.pow(p - avg, 2), 0) / recent.length
+      : Math.pow(currentPrice * 0.03, 2);
+  const std = Math.sqrt(variance) || currentPrice * 0.03;
+
+  const lastDate = history.length
+    ? new Date(history[history.length - 1].date)
+    : new Date();
+
+  const forecast = Array.from({ length: horizon }, (_, idx) => {
+    const step = idx + 1;
+    const d = new Date(lastDate);
+    d.setDate(d.getDate() + step);
+    const band = 1.645 * std * Math.sqrt(1 + idx * 0.12);
+    return {
+      date: d.toISOString().slice(0, 10),
+      predictedPrice: Number(avg.toFixed(2)),
+      baselinePrice: Number(avg.toFixed(2)),
+      lowerBound: Number(Math.max(0, avg - band).toFixed(2)),
+      upperBound: Number((avg + band).toFixed(2)),
+    };
+  });
+
+  const endPrice = forecast[forecast.length - 1]?.predictedPrice ?? currentPrice;
+  const projectedDeltaPercent =
+    currentPrice > 0
+      ? Number((((endPrice - currentPrice) / currentPrice) * 100).toFixed(2))
+      : 0;
+
+  return {
+    commodity: commodityName,
+    market: market || 'Default',
+    horizon,
+    currentPrice: Number(currentPrice.toFixed(2)),
+    projectedEndPrice: Number(endPrice.toFixed(2)),
+    projectedDeltaPercent,
+    forecast,
+    keyDrivers: [
+      { feature: 'roll_mean_7', label: '7-day moving average baseline', importance: 60.0 },
+      { feature: 'lag_1', label: "Yesterday's modal price momentum", importance: 40.0 },
+    ],
+    anomaly: {
+      is_anomaly: false,
+      z_score: 0,
+      reason: 'Fallback moving-average mode (ML service offline)',
+    },
+    metrics: { rf_mae: null, rf_rmse: null, baseline_mae: null },
+    generatedAt: new Date().toISOString(),
+  };
+};
+
+// GET /api/forecasts/:commodityId?market=...&horizon=7
+const getCommodityForecast = async (req, res) => {
+  try {
+    const { commodityId } = req.params;
+    const { market = '', horizon = '7' } = req.query;
+
+    if (!mongoose.isValidObjectId(commodityId)) {
+      return res.status(400).json({ message: 'Invalid commodity ID' });
+    }
+
+    const commodity = await Commodity.findById(commodityId);
+    if (!commodity) {
+      return res.status(404).json({ message: 'Commodity not found' });
+    }
+
+    const resolvedMarket =
+      String(market || '').trim() ||
+      (commodity.markets && commodity.markets[0] ? commodity.markets[0].marketName : '');
+
+    const marketHistory = (commodity.history || [])
+      .filter(
+        (h) =>
+          !resolvedMarket ||
+          String(h.marketName || '').toLowerCase() === resolvedMarket.toLowerCase()
+      )
+      .sort((a, b) => new Date(a.date) - new Date(b.date))
+      .map((h) => ({
+        date: new Date(h.date).toISOString().slice(0, 10),
+        modal_price: Number(h.modalPrice),
+      }));
+
+    const parsedHorizon = Number(horizon) === 14 ? 14 : 7;
+
+    try {
+      const prediction = await fetchPrediction({
+        commodity: commodity.name,
+        market: resolvedMarket,
+        horizon: parsedHorizon,
+        history: marketHistory,
+      });
+
+      return res.json({
+        commodityId: commodity._id,
+        ...prediction,
+      });
+    } catch (mlErr) {
+      const status = mlErr.response?.status;
+      const detail = mlErr.response?.data?.detail;
+      console.warn(
+        `[forecast] Falling back for ${commodity.name} (${resolvedMarket}) [status=${status || mlErr.code || 'err'}]:`,
+        detail || mlErr.message
+      );
+      const fallback = buildFallbackForecast(
+        commodity.name,
+        resolvedMarket,
+        parsedHorizon,
+        marketHistory.slice(-30)
+      );
+      return res.json({
+        commodityId: commodity._id,
+        fallbackReason: detail || mlErr.message,
+        ...fallback,
+      });
+    }
+  } catch (err) {
+    return res.status(500).json({
+      message: 'Failed to generate forecast',
+      error: err.message,
+    });
+  }
+};
+
+module.exports = { getCommodityForecast };
+</file>
+
 <file path="frontend/src/pages/DashboardPage.jsx">
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -13622,7 +13960,7 @@ const SORT_OPTIONS = [
 ];
 
 export default function DashboardPage() {
-  const { user } = useAuth();
+  const { user, socket } = useAuth();
   const prefersReduced = useReducedMotion();
 
   const [commodities, setCommodities] = useState([]);
@@ -13698,6 +14036,69 @@ export default function DashboardPage() {
       active = false;
     };
   }, [debouncedSearch, selectedCategory, selectedMarket, reloadTick]);
+
+  useEffect(() => {
+    if (!socket) return;
+
+    const handlePricesUpdated = ({ commodities: updatedList }) => {
+      if (!Array.isArray(updatedList) || !updatedList.length) return;
+      const byId = new Map(updatedList.map((item) => [String(item._id), item]));
+
+      setCommodities((prev) =>
+        prev.map((item) => {
+          const fresh = byId.get(String(item._id));
+          if (!fresh) return item;
+
+          const targetMarket = String(item.activeMarket || item.market || '')
+            .trim()
+            .toLowerCase();
+          const matchedMarket =
+            targetMarket && Array.isArray(fresh.markets)
+              ? fresh.markets.find(
+                  (m) => String(m.marketName || '').trim().toLowerCase() === targetMarket
+                )
+              : null;
+
+          if (matchedMarket) {
+            const currentPrice = Number(matchedMarket.currentPrice);
+            const previousPrice =
+              Number(matchedMarket.previousPrice) > 0
+                ? Number(matchedMarket.previousPrice)
+                : currentPrice;
+            const deltaPercent =
+              previousPrice > 0
+                ? Number((((currentPrice - previousPrice) / previousPrice) * 100).toFixed(2))
+                : 0;
+
+            return {
+              ...item,
+              currentPrice,
+              previousPrice,
+              deltaPercent,
+              markets: fresh.markets,
+              updatedAt: fresh.updatedAt,
+            };
+          }
+
+          return {
+            ...item,
+            currentPrice: fresh.currentPrice,
+            previousPrice: fresh.previousPrice,
+            periodHigh: fresh.periodHigh,
+            periodLow: fresh.periodLow,
+            deltaPercent: fresh.deltaPercent,
+            markets: fresh.markets,
+            updatedAt: fresh.updatedAt,
+          };
+        })
+      );
+    };
+
+    socket.on('prices:updated', handlePricesUpdated);
+    return () => {
+      socket.off('prices:updated', handlePricesUpdated);
+    };
+  }, [socket]);
 
   const sortedCommodities = useMemo(() => {
     const list = [...commodities];
@@ -14115,19 +14516,26 @@ export default function DashboardPage() {
 </file>
 
 <file path="backend/server.js">
+const http = require('http');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const cron = require('node-cron');
 const dotenv = require('dotenv');
+const jwt = require('jsonwebtoken');
+const { Server } = require('socket.io');
+
 const connectDB = require('./config/db');
+const User = require('./models/User');
 const authRoutes = require('./routes/authRoutes');
 const commodityRoutes = require('./routes/commodityRoutes');
 const forecastRoutes = require('./routes/forecastRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const alertRoutes = require('./routes/alertRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
+const feedRoutes = require('./routes/feedRoutes');
 const { evaluateAllActiveAlerts } = require('./services/alertEvaluator');
+const { startLiveFeedScheduler } = require('./services/liveFeedService');
 
 dotenv.config();
 connectDB();
@@ -14145,15 +14553,17 @@ const allowedOrigins = [
   ...envOrigins,
 ];
 
+const corsOriginHandler = (origin, callback) => {
+  if (!origin || allowedOrigins.includes(origin)) {
+    return callback(null, true);
+  }
+  return callback(new Error('Not allowed by CORS'));
+};
+
 app.use(helmet());
 app.use(
   cors({
-    origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-      return callback(new Error('Not allowed by CORS'));
-    },
+    origin: corsOriginHandler,
     allowedHeaders: ['Content-Type', 'Authorization'],
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     credentials: true,
@@ -14171,6 +14581,7 @@ app.use('/api/forecasts', forecastRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/alerts', alertRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/feeds', feedRoutes);
 
 app.use('/api', (req, res) => {
   res.status(404).json({ message: 'Route not found' });
@@ -14184,12 +14595,58 @@ app.use((err, req, res, next) => {
   return res.status(status).json({ message });
 });
 
+const httpServer = http.createServer(app);
+const io = new Server(httpServer, {
+  cors: {
+    origin: corsOriginHandler,
+    methods: ['GET', 'POST'],
+    credentials: true,
+  },
+});
+
+io.use(async (socket, next) => {
+  try {
+    const token = socket.handshake.auth?.token;
+    if (!token) {
+      return next(new Error('Not authorized, token missing'));
+    }
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const user = await User.findById(decoded.id).select('_id tokenVersion');
+    if (!user) {
+      return next(new Error('User no longer exists'));
+    }
+
+    const userVersion = Number(user.tokenVersion || 0);
+    const tokenVersion = decoded.tokenVersion !== undefined ? Number(decoded.tokenVersion) : 0;
+    if (tokenVersion !== userVersion) {
+      return next(new Error('Session revoked'));
+    }
+
+    socket.userId = String(user._id);
+    return next();
+  } catch {
+    return next(new Error('Not authorized, invalid token'));
+  }
+});
+
+io.on('connection', (socket) => {
+  socket.join('prices');
+  if (socket.userId) {
+    socket.join(`user:${socket.userId}`);
+  }
+});
+
+app.set('io', io);
+
 cron.schedule('*/15 * * * *', () => {
   evaluateAllActiveAlerts();
 });
 
+startLiveFeedScheduler(io);
+
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Backend running on port ${PORT}`));
+httpServer.listen(PORT, () => console.log(`Backend running on port ${PORT}`));
 </file>
 
 <file path="frontend/src/pages/CommodityDetailPage.jsx">
