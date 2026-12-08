@@ -90,21 +90,30 @@ export function AuthProvider({ children }) {
     };
   }, [token, userId, toast]);
 
-  const login = async (credentials) => {
+  const login = useCallback(async (credentials, { requireAdmin = false } = {}) => {
     const data = await authService.login(credentials);
+
+    if (requireAdmin && data?.user?.role !== 'admin') {
+      const err = new Error(
+        'This account does not have admin access. Switch to User Dashboard to sign in.'
+      );
+      err.code = 'ADMIN_REQUIRED';
+      throw err;
+    }
+
     localStorage.setItem('token', data.token);
     setToken(data.token);
     setUser(data.user);
     return data.user;
-  };
+  }, []);
 
-  const register = async (payload) => {
+  const register = useCallback(async (payload) => {
     const data = await authService.register(payload);
     localStorage.setItem('token', data.token);
     setToken(data.token);
     setUser(data.user);
     return data.user;
-  };
+  }, []);
 
   const updateUser = useCallback((partialOrUser) => {
     setUser((prev) => {
@@ -126,7 +135,18 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, token, loading, socket, login, register, logout, updateUser, setSession }}
+      value={{
+        user,
+        token,
+        loading,
+        socket,
+        isAdmin: user?.role === 'admin',
+        login,
+        register,
+        logout,
+        updateUser,
+        setSession,
+      }}
     >
       {children}
     </AuthContext.Provider>

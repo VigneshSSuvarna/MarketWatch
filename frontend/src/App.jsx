@@ -109,25 +109,15 @@ export default function App() {
                   }
                 />
                 <Route
-                path="/admin/dashboard"
-                element={
-                  <ProtectedRoute requireAdmin>
-                    <AppLayout>
-                      <AdminDashboardPage />
-                    </AppLayout>
-                  </ProtectedRoute>
-                }
-/>
-<Route
-  path="/admin/dashboard"
-  element={
-    <ProtectedRoute requireAdmin>
-      <AppLayout>
-        <AdminDashboardPage />
-      </AppLayout>
-    </ProtectedRoute>
-  }
-/>
+                  path="/admin/dashboard"
+                  element={
+                    <ProtectedRoute requireAdmin>
+                      <AppLayout>
+                        <AdminDashboardPage />
+                      </AppLayout>
+                    </ProtectedRoute>
+                  }
+                />
                 <Route
                   path="/admin"
                   element={
