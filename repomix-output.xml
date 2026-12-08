@@ -10757,49 +10757,6 @@ agmarknet_*.csv
 dist/
 </file>
 
-<file path="backend/routes/adminRoutes.js">
-const express = require('express');
-const multer = require('multer');
-const { importPriceCsv } = require('../controllers/adminController');
-const { getAdminOverview } = require('../controllers/adminOverviewController');
-const authMiddleware = require('../middleware/authMiddleware');
-const adminMiddleware = require('../middleware/adminMiddleware');
-const { getAdminOverview, getAdminUsers } = require('../controllers/adminOverviewController');
-
-const router = express.Router();
-
-const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: 15 * 1024 * 1024 }, // 15 MB
-  fileFilter: (_req, file, cb) => {
-    const isCsv =
-      file.originalname.toLowerCase().endsWith('.csv') ||
-      ['text/csv', 'application/csv', 'application/vnd.ms-excel'].includes(file.mimetype);
-    if (!isCsv) {
-      return cb(new Error('Only .csv files are allowed'));
-    }
-    cb(null, true);
-  },
-});
-
-const handleCsvUpload = (req, res, next) => {
-  upload.single('file')(req, res, (err) => {
-    if (err) {
-      return res.status(400).json({ message: err.message || 'Invalid file upload' });
-    }
-    next();
-  });
-};
-
-router.get('/overview', authMiddleware, adminMiddleware, getAdminOverview);
-router.post('/import-csv', authMiddleware, adminMiddleware, handleCsvUpload, importPriceCsv);
-router.get('/overview', authMiddleware, adminMiddleware, getAdminOverview);
-router.get('/users', authMiddleware, adminMiddleware, getAdminUsers);
-router.post('/import-csv', authMiddleware, adminMiddleware, handleCsvUpload, importPriceCsv);
-
-module.exports = router;
-</file>
-
 <file path="frontend/src/components/Navbar.jsx">
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
@@ -11597,167 +11554,6 @@ export default function PriceChart({ history = [], forecast = [] }) {
       </div>
     </div>
   );
-}
-</file>
-
-<file path="frontend/src/context/AuthContext.jsx">
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { authService } from '../services/authService';
-import { setUnauthorizedHandler } from '../services/api';
-import { createAuthenticatedSocket } from '../services/socket';
-import { useToast } from '../components/ui';
-
-const AuthContext = createContext(null);
-
-export function AuthProvider({ children }) {
-  const { toast } = useToast();
-  const [token, setToken] = useState(() => localStorage.getItem('token'));
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [socket, setSocket] = useState(null);
-
-  const logout = useCallback(() => {
-    localStorage.removeItem('token');
-    setToken(null);
-    setUser(null);
-  }, []);
-
-  useEffect(() => {
-    setUnauthorizedHandler(() => {
-      logout();
-      toast({ message: 'Session expired or revoked. Please sign in again.', tone: 'error' });
-    });
-    return () => setUnauthorizedHandler(null);
-  }, [logout, toast]);
-
-  useEffect(() => {
-    let active = true;
-    async function loadUser() {
-      if (!token) {
-        if (active) {
-          setUser(null);
-          setLoading(false);
-        }
-        return;
-      }
-      try {
-        const data = await authService.getMe();
-        if (active) setUser(data.user);
-      } catch {
-        if (active) logout();
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-    loadUser();
-    return () => {
-      active = false;
-    };
-  }, [token, logout]);
-
-  const userId = user?._id || null;
-
-  useEffect(() => {
-    if (!token || !userId) {
-      return undefined;
-    }
-
-    const nextSocket = createAuthenticatedSocket(token);
-
-    const handleConnect = () => {
-      setSocket(nextSocket);
-    };
-
-    const handleDisconnect = () => {
-      setSocket((prev) => (prev === nextSocket ? null : prev));
-    };
-
-    const handleNewNotification = ({ notification }) => {
-      if (!notification) return;
-      toast({
-        message: notification.title || 'New price alert triggered',
-        tone: 'info',
-      });
-    };
-
-    nextSocket.on('connect', handleConnect);
-    nextSocket.on('disconnect', handleDisconnect);
-    nextSocket.on('notification:new', handleNewNotification);
-
-    return () => {
-      nextSocket.off('connect', handleConnect);
-      nextSocket.off('disconnect', handleDisconnect);
-      nextSocket.off('notification:new', handleNewNotification);
-      nextSocket.disconnect();
-      setSocket((prev) => (prev === nextSocket ? null : prev));
-    };
-  }, [token, userId, toast]);
-
-  const login = useCallback(async (credentials, { requireAdmin = false } = {}) => {
-    const data = await authService.login(credentials);
-
-    if (requireAdmin && data?.user?.role !== 'admin') {
-      const err = new Error(
-        'This account does not have admin access. Switch to User Dashboard to sign in.'
-      );
-      err.code = 'ADMIN_REQUIRED';
-      throw err;
-    }
-
-    localStorage.setItem('token', data.token);
-    setToken(data.token);
-    setUser(data.user);
-    return data.user;
-  }, []);
-
-  const register = useCallback(async (payload) => {
-    const data = await authService.register(payload);
-    localStorage.setItem('token', data.token);
-    setToken(data.token);
-    setUser(data.user);
-    return data.user;
-  }, []);
-
-  const updateUser = useCallback((partialOrUser) => {
-    setUser((prev) => {
-      if (!prev) return partialOrUser;
-      if (typeof partialOrUser === 'function') return partialOrUser(prev);
-      return { ...prev, ...partialOrUser };
-    });
-  }, []);
-
-  const setSession = useCallback((newToken, newUser) => {
-    if (newToken) {
-      localStorage.setItem('token', newToken);
-      setToken(newToken);
-    }
-    if (newUser) {
-      setUser(newUser);
-    }
-  }, []);
-
-  return (
-    <AuthContext.Provider
-      value={{
-        user,
-        token,
-        loading,
-        socket,
-        isAdmin: user?.role === 'admin',
-        login,
-        register,
-        logout,
-        updateUser,
-        setSession,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
-  );
-}
-
-export function useAuth() {
-  return useContext(AuthContext);
 }
 </file>
 
@@ -12810,238 +12606,6 @@ export default function AlertsPage() {
         )}
       </section>
     </div>
-  );
-}
-</file>
-
-<file path="frontend/src/pages/LoginPage.jsx">
-import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { motion, useReducedMotion } from 'motion/react';
-import { AlertTriangle, Mail, ShieldCheck, User } from 'lucide-react';
-import AuthShell from '../components/AuthShell';
-import { Button, Card, Input, PasswordInput, useToast } from '../components/ui';
-import { useAuth } from '../context/AuthContext';
-import { SPRINGS, errorShake } from '../lib/motion';
-
-const DASHBOARD_OPTIONS = [
-  {
-    value: 'user',
-    label: 'User Dashboard',
-    icon: User,
-    redirectTo: '/',
-  },
-  {
-    value: 'admin',
-    label: 'Admin Dashboard',
-    icon: ShieldCheck,
-    redirectTo: '/admin/dashboard', // Match the route for AdminDashboardPage in App.jsx
-  },
-];
-
-export default function LoginPage() {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const { login, logout } = useAuth();
-  const { toast } = useToast();
-  const prefersReduced = useReducedMotion();
-
-  const [selectedDashboard, setSelectedDashboard] = useState('user');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [fieldErrors, setFieldErrors] = useState({});
-  const [error, setError] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const [shakeKey, setShakeKey] = useState(0);
-
-  const isAdminPortal = selectedDashboard === 'admin';
-
-  const validate = () => {
-    const errs = {};
-    if (!email.trim() || !/\S+@\S+\.\S+/.test(email)) {
-      errs.email = 'Enter a valid email address.';
-    }
-    if (!password) {
-      errs.password = 'Password is required.';
-    }
-    setFieldErrors(errs);
-    if (Object.keys(errs).length > 0) {
-      setShakeKey((k) => k + 1);
-      return false;
-    }
-    return true;
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
-    if (!validate()) return;
-
-    setSubmitting(true);
-    try {
-      // Adjust arguments if your AuthContext.login expects (email, password) instead of an object
-      const res = await login({ email: email.trim(), password });
-      const loggedInUser = res?.user || res;
-
-      if (isAdminPortal) {
-        if (loggedInUser?.role !== 'admin') {
-          logout?.();
-          setError('This account does not have admin access. Switch to User Dashboard to sign in.');
-          setShakeKey((k) => k + 1);
-          return;
-        }
-        toast({ message: 'Signed in to Admin Dashboard', tone: 'success' });
-        navigate('/admin/dashboard', { replace: true });
-        return;
-      }
-
-      toast({ message: 'Signed in successfully', tone: 'success' });
-      const from = location.state?.from?.pathname;
-      const target = from && !from.startsWith('/admin') ? from : '/';
-      navigate(target, { replace: true });
-    } catch (err) {
-      setError(err.response?.data?.message || 'Invalid email or password.');
-      setShakeKey((k) => k + 1);
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  return (
-    <AuthShell
-      title={isAdminPortal ? 'Admin Sign In' : 'Welcome back'}
-      subtitle={
-        isAdminPortal
-          ? 'Sign in to manage users, live feeds, and mandi datasets.'
-          : 'Sign in to track daily mandi prices and ML forecasts.'
-      }
-    >
-      <Card padding="p-6 sm:p-7" className="text-left">
-        {/* User / Admin Dashboard Switcher */}
-        <div className="mb-5 space-y-1.5">
-          <span className="block text-xs font-medium uppercase tracking-wide text-ink-muted">
-            Select Dashboard
-          </span>
-          <div
-            role="tablist"
-            aria-label="Select login dashboard"
-            className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-surface-subtle p-1"
-          >
-            {DASHBOARD_OPTIONS.map((opt) => {
-              const Icon = opt.icon;
-              const active = selectedDashboard === opt.value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => {
-                    setSelectedDashboard(opt.value);
-                    setError('');
-                  }}
-                  className={`relative min-h-[40px] rounded-lg px-3 py-2 text-xs font-medium transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 ${
-                    active ? 'text-ink' : 'text-ink-muted hover:text-ink'
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="login-dashboard-pill"
-                      transition={prefersReduced ? { duration: 0 } : SPRINGS.snappy}
-                      aria-hidden="true"
-                      className="absolute inset-0 rounded-lg bg-surface border border-line shadow-sm"
-                    />
-                  )}
-                  <span className="relative z-10 inline-flex items-center gap-1.5">
-                    <Icon
-                      className={`w-3.5 h-3.5 ${active ? 'text-accent' : ''}`}
-                      aria-hidden="true"
-                    />
-                    {opt.label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {error && (
-          <motion.div
-            key={`err-${shakeKey}`}
-            animate={prefersReduced ? undefined : errorShake}
-            role="alert"
-            className="mb-5 rounded-xl border border-down/30 bg-down-soft px-3.5 py-2.5 text-xs text-down flex items-center gap-2.5"
-          >
-            <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>{error}</span>
-          </motion.div>
-        )}
-
-        <motion.form
-          key={shakeKey > 0 && Object.keys(fieldErrors).length > 0 ? `shake-${shakeKey}` : 'form'}
-          animate={
-            shakeKey > 0 && Object.keys(fieldErrors).length > 0 && !prefersReduced
-              ? errorShake
-              : undefined
-          }
-          onSubmit={handleSubmit}
-          noValidate
-          className="space-y-4"
-        >
-          <Input
-            label="Email"
-            type="email"
-            icon={Mail}
-            autoComplete="email"
-            required
-            placeholder={isAdminPortal ? 'admin@example.com' : 'you@example.com'}
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: '' }));
-            }}
-            error={fieldErrors.email}
-          />
-
-          <div className="space-y-1.5">
-            <PasswordInput
-              label="Password"
-              autoComplete="current-password"
-              required
-              placeholder="Enter your password"
-              value={password}
-              onChange={(e) => {
-                setPassword(e.target.value);
-                if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: '' }));
-              }}
-              error={fieldErrors.password}
-            />
-            <div className="flex justify-end">
-              <Link to="/forgot-password" className="text-xs text-accent hover:underline">
-                Forgot password?
-              </Link>
-            </div>
-          </div>
-
-          <Button type="submit" loading={submitting} size="lg" className="w-full">
-            {submitting
-              ? 'Signing in...'
-              : isAdminPortal
-                ? 'Sign In to Admin Dashboard'
-                : 'Sign In to User Dashboard'}
-          </Button>
-        </motion.form>
-
-        {!isAdminPortal && (
-          <p className="mt-5 text-xs text-ink-muted text-center">
-            Don&apos;t have an account?{' '}
-            <Link to="/register" className="text-accent font-medium hover:underline">
-              Create an account
-            </Link>
-          </p>
-        )}
-      </Card>
-    </AuthShell>
   );
 }
 </file>
@@ -14863,6 +14427,439 @@ const getCommodityForecast = async (req, res) => {
 module.exports = { getCommodityForecast };
 </file>
 
+<file path="backend/routes/adminRoutes.js">
+const express = require('express');
+const multer = require('multer');
+const { importPriceCsv } = require('../controllers/adminController');
+const { getAdminOverview, getAdminUsers } = require('../controllers/adminOverviewController');
+const authMiddleware = require('../middleware/authMiddleware');
+const adminMiddleware = require('../middleware/adminMiddleware');
+
+const router = express.Router();
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 15 * 1024 * 1024 }, // 15 MB
+  fileFilter: (_req, file, cb) => {
+    const isCsv =
+      file.originalname.toLowerCase().endsWith('.csv') ||
+      ['text/csv', 'application/csv', 'application/vnd.ms-excel'].includes(file.mimetype);
+    if (!isCsv) {
+      return cb(new Error('Only .csv files are allowed'));
+    }
+    cb(null, true);
+  },
+});
+
+const handleCsvUpload = (req, res, next) => {
+  upload.single('file')(req, res, (err) => {
+    if (err) {
+      return res.status(400).json({ message: err.message || 'Invalid file upload' });
+    }
+    next();
+  });
+};
+
+router.get('/overview', authMiddleware, adminMiddleware, getAdminOverview);
+router.get('/users', authMiddleware, adminMiddleware, getAdminUsers);
+router.post('/import-csv', authMiddleware, adminMiddleware, handleCsvUpload, importPriceCsv);
+
+module.exports = router;
+</file>
+
+<file path="frontend/src/context/AuthContext.jsx">
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { authService } from '../services/authService';
+import { setUnauthorizedHandler } from '../services/api';
+import { createAuthenticatedSocket } from '../services/socket';
+import { useToast } from '../components/ui';
+
+const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  const { toast } = useToast();
+  const [token, setToken] = useState(() => localStorage.getItem('token'));
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [socket, setSocket] = useState(null);
+
+  const logout = useCallback(() => {
+    localStorage.removeItem('token');
+    setToken(null);
+    setUser(null);
+  }, []);
+
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      logout();
+      toast({ message: 'Session expired or revoked. Please sign in again.', tone: 'error' });
+    });
+    return () => setUnauthorizedHandler(null);
+  }, [logout, toast]);
+
+  useEffect(() => {
+    let active = true;
+    async function loadUser() {
+      if (!token) {
+        if (active) {
+          setUser(null);
+          setLoading(false);
+        }
+        return;
+      }
+      try {
+        const data = await authService.getMe();
+        if (active) setUser(data.user);
+      } catch {
+        if (active) logout();
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    loadUser();
+    return () => {
+      active = false;
+    };
+  }, [token, logout]);
+
+  const userId = user?._id || null;
+
+  useEffect(() => {
+    if (!token || !userId) {
+      return undefined;
+    }
+
+    const nextSocket = createAuthenticatedSocket(token);
+
+    const handleConnect = () => {
+      setSocket(nextSocket);
+    };
+
+    const handleDisconnect = () => {
+      setSocket((prev) => (prev === nextSocket ? null : prev));
+    };
+
+    const handleNewNotification = ({ notification }) => {
+      if (!notification) return;
+      toast({
+        message: notification.title || 'New price alert triggered',
+        tone: 'info',
+      });
+    };
+
+    nextSocket.on('connect', handleConnect);
+    nextSocket.on('disconnect', handleDisconnect);
+    nextSocket.on('notification:new', handleNewNotification);
+
+    return () => {
+      nextSocket.off('connect', handleConnect);
+      nextSocket.off('disconnect', handleDisconnect);
+      nextSocket.off('notification:new', handleNewNotification);
+      nextSocket.disconnect();
+      setSocket((prev) => (prev === nextSocket ? null : prev));
+    };
+  }, [token, userId, toast]);
+
+  const login = useCallback(async (credentials, { requireAdmin = false } = {}) => {
+    const data = await authService.login(credentials);
+
+    if (requireAdmin && data?.user?.role !== 'admin') {
+      const err = new Error(
+        'This account does not have admin access. Switch to User Dashboard to sign in.'
+      );
+      err.code = 'ADMIN_REQUIRED';
+      throw err;
+    }
+
+    localStorage.setItem('token', data.token);
+    setToken(data.token);
+    setUser(data.user);
+    return data.user;
+  }, []);
+
+  const register = useCallback(async (payload) => {
+    const data = await authService.register(payload);
+    localStorage.setItem('token', data.token);
+    setToken(data.token);
+    setUser(data.user);
+    return data.user;
+  }, []);
+
+  const updateUser = useCallback((partialOrUser) => {
+    setUser((prev) => {
+      if (!prev) return partialOrUser;
+      if (typeof partialOrUser === 'function') return partialOrUser(prev);
+      return { ...prev, ...partialOrUser };
+    });
+  }, []);
+
+  const setSession = useCallback((newToken, newUser) => {
+    if (newToken) {
+      localStorage.setItem('token', newToken);
+      setToken(newToken);
+    }
+    if (newUser) {
+      setUser(newUser);
+    }
+  }, []);
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        token,
+        loading,
+        socket,
+        isAdmin: user?.role === 'admin',
+        login,
+        register,
+        logout,
+        updateUser,
+        setSession,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  return useContext(AuthContext);
+}
+</file>
+
+<file path="frontend/src/pages/LoginPage.jsx">
+import { useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { motion, useReducedMotion } from 'motion/react';
+import { AlertTriangle, Mail, ShieldCheck, User } from 'lucide-react';
+import AuthShell from '../components/AuthShell';
+import { Button, Card, Input, PasswordInput, useToast } from '../components/ui';
+import { useAuth } from '../context/AuthContext';
+import { SPRINGS, errorShake } from '../lib/motion';
+
+const DASHBOARD_OPTIONS = [
+  {
+    value: 'user',
+    label: 'User Dashboard',
+    icon: User,
+    redirectTo: '/',
+  },
+  {
+    value: 'admin',
+    label: 'Admin Dashboard',
+    icon: ShieldCheck,
+    redirectTo: '/admin/dashboard', // Match the route for AdminDashboardPage in App.jsx
+  },
+];
+
+export default function LoginPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { login, logout } = useAuth();
+  const { toast } = useToast();
+  const prefersReduced = useReducedMotion();
+
+  const [selectedDashboard, setSelectedDashboard] = useState('user');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [shakeKey, setShakeKey] = useState(0);
+
+  const isAdminPortal = selectedDashboard === 'admin';
+
+  const validate = () => {
+    const errs = {};
+    if (!email.trim() || !/\S+@\S+\.\S+/.test(email)) {
+      errs.email = 'Enter a valid email address.';
+    }
+    if (!password) {
+      errs.password = 'Password is required.';
+    }
+    setFieldErrors(errs);
+    if (Object.keys(errs).length > 0) {
+      setShakeKey((k) => k + 1);
+      return false;
+    }
+    return true;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    if (!validate()) return;
+
+    setSubmitting(true);
+    try {
+      // Adjust arguments if your AuthContext.login expects (email, password) instead of an object
+      const res = await login({ email: email.trim(), password });
+      const loggedInUser = res?.user || res;
+
+      if (isAdminPortal) {
+        if (loggedInUser?.role !== 'admin') {
+          logout?.();
+          setError('This account does not have admin access. Switch to User Dashboard to sign in.');
+          setShakeKey((k) => k + 1);
+          return;
+        }
+        toast({ message: 'Signed in to Admin Dashboard', tone: 'success' });
+        navigate('/admin/dashboard', { replace: true });
+        return;
+      }
+
+      toast({ message: 'Signed in successfully', tone: 'success' });
+      const from = location.state?.from?.pathname;
+      const target = from && !from.startsWith('/admin') ? from : '/';
+      navigate(target, { replace: true });
+    } catch (err) {
+      setError(err.response?.data?.message || 'Invalid email or password.');
+      setShakeKey((k) => k + 1);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <AuthShell
+      title={isAdminPortal ? 'Admin Sign In' : 'Welcome back'}
+      subtitle={
+        isAdminPortal
+          ? 'Sign in to manage users, live feeds, and mandi datasets.'
+          : 'Sign in to track daily mandi prices and ML forecasts.'
+      }
+    >
+      <Card padding="p-6 sm:p-7" className="text-left">
+        {/* User / Admin Dashboard Switcher */}
+        <div className="mb-5 space-y-1.5">
+          <span className="block text-xs font-medium uppercase tracking-wide text-ink-muted">
+            Select Dashboard
+          </span>
+          <div
+            role="tablist"
+            aria-label="Select login dashboard"
+            className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-surface-subtle p-1"
+          >
+            {DASHBOARD_OPTIONS.map((opt) => {
+              const Icon = opt.icon;
+              const active = selectedDashboard === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    setSelectedDashboard(opt.value);
+                    setError('');
+                  }}
+                  className={`relative min-h-[40px] rounded-lg px-3 py-2 text-xs font-medium transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 ${
+                    active ? 'text-ink' : 'text-ink-muted hover:text-ink'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="login-dashboard-pill"
+                      transition={prefersReduced ? { duration: 0 } : SPRINGS.snappy}
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-lg bg-surface border border-line shadow-sm"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    <Icon
+                      className={`w-3.5 h-3.5 ${active ? 'text-accent' : ''}`}
+                      aria-hidden="true"
+                    />
+                    {opt.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {error && (
+          <motion.div
+            key={`err-${shakeKey}`}
+            animate={prefersReduced ? undefined : errorShake}
+            role="alert"
+            className="mb-5 rounded-xl border border-down/30 bg-down-soft px-3.5 py-2.5 text-xs text-down flex items-center gap-2.5"
+          >
+            <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{error}</span>
+          </motion.div>
+        )}
+
+        <motion.form
+          key={shakeKey > 0 && Object.keys(fieldErrors).length > 0 ? `shake-${shakeKey}` : 'form'}
+          animate={
+            shakeKey > 0 && Object.keys(fieldErrors).length > 0 && !prefersReduced
+              ? errorShake
+              : undefined
+          }
+          onSubmit={handleSubmit}
+          noValidate
+          className="space-y-4"
+        >
+          <Input
+            label="Email"
+            type="email"
+            icon={Mail}
+            autoComplete="email"
+            required
+            placeholder={isAdminPortal ? 'admin@example.com' : 'you@example.com'}
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: '' }));
+            }}
+            error={fieldErrors.email}
+          />
+
+          <div className="space-y-1.5">
+            <PasswordInput
+              label="Password"
+              autoComplete="current-password"
+              required
+              placeholder="Enter your password"
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: '' }));
+              }}
+              error={fieldErrors.password}
+            />
+            <div className="flex justify-end">
+              <Link to="/forgot-password" className="text-xs text-accent hover:underline">
+                Forgot password?
+              </Link>
+            </div>
+          </div>
+
+          <Button type="submit" loading={submitting} size="lg" className="w-full">
+            {submitting
+              ? 'Signing in...'
+              : isAdminPortal
+                ? 'Sign In to Admin Dashboard'
+                : 'Sign In to User Dashboard'}
+          </Button>
+        </motion.form>
+
+        {!isAdminPortal && (
+          <p className="mt-5 text-xs text-ink-muted text-center">
+            Don&apos;t have an account?{' '}
+            <Link to="/register" className="text-accent font-medium hover:underline">
+              Create an account
+            </Link>
+          </p>
+        )}
+      </Card>
+    </AuthShell>
+  );
+}
+</file>
+
 <file path="frontend/src/pages/DashboardPage.jsx">
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -15598,150 +15595,6 @@ const PORT = process.env.PORT || 5000;
 httpServer.listen(PORT, () => console.log(`Backend running on port ${PORT}`));
 </file>
 
-<file path="frontend/src/App.jsx">
-import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import { MotionConfig } from 'motion/react';
-import { AuthProvider } from './context/AuthContext';
-import { ThemeProvider } from './context/ThemeContext';
-import { ToastProvider, StatCardSkeleton, Skeleton } from './components/ui';
-import { RouteProgress, Stagger, Reveal } from './components/motion';
-import ProtectedRoute from './components/ProtectedRoute';
-import AppLayout from './layouts/AppLayout';
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
-import ForgotPasswordPage from './pages/ForgotPasswordPage';
-import ResetPasswordPage from './pages/ResetPasswordPage';
-import DashboardPage from './pages/DashboardPage';
-import ProfilePage from './pages/ProfilePage';
-import AlertsPage from './pages/AlertsPage';
-import NotificationsPage from './pages/NotificationsPage';
-import NotFoundPage from './pages/NotFoundPage';
-import AdminDashboardPage from './pages/AdminDashboardPage';
-
-const CommodityDetailPage = lazy(() => import('./pages/CommodityDetailPage'));
-const AdminPage = lazy(() => import('./pages/AdminPage'));
-
-function PageFallback() {
-  return (
-    <>
-      <RouteProgress />
-      <Stagger className="space-y-6" stagger={0.05}>
-        <Reveal className="space-y-2">
-          <Skeleton className="h-4 w-28" />
-          <Skeleton className="h-8 w-64" />
-        </Reveal>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Reveal><StatCardSkeleton /></Reveal>
-          <Reveal><StatCardSkeleton /></Reveal>
-          <Reveal><StatCardSkeleton /></Reveal>
-          <Reveal><StatCardSkeleton /></Reveal>
-        </div>
-        <Reveal>
-          <Skeleton className="h-80 w-full rounded-card" />
-        </Reveal>
-      </Stagger>
-    </>
-  );
-}
-
-export default function App() {
-  return (
-    <MotionConfig reducedMotion="user">
-      <ThemeProvider>
-        <ToastProvider>
-          <AuthProvider>
-            <BrowserRouter>
-              <Routes>
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/register" element={<RegisterPage />} />
-                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-                <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
-                <Route
-                  path="/"
-                  element={
-                    <ProtectedRoute>
-                      <AppLayout>
-                        <DashboardPage />
-                      </AppLayout>
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/commodities/:id"
-                  element={
-                    <ProtectedRoute>
-                      <AppLayout>
-                        <Suspense fallback={<PageFallback />}>
-                          <CommodityDetailPage />
-                        </Suspense>
-                      </AppLayout>
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/alerts"
-                  element={
-                    <ProtectedRoute>
-                      <AppLayout>
-                        <AlertsPage />
-                      </AppLayout>
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/notifications"
-                  element={
-                    <ProtectedRoute>
-                      <AppLayout>
-                        <NotificationsPage />
-                      </AppLayout>
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/profile"
-                  element={
-                    <ProtectedRoute>
-                      <AppLayout>
-                        <ProfilePage />
-                      </AppLayout>
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/admin/dashboard"
-                  element={
-                    <ProtectedRoute requireAdmin>
-                      <AppLayout>
-                        <AdminDashboardPage />
-                      </AppLayout>
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/admin"
-                  element={
-                    <ProtectedRoute requireAdmin>
-                      <AppLayout>
-                        <Suspense fallback={<PageFallback />}>
-                          <AdminPage />
-                        </Suspense>
-                      </AppLayout>
-                    </ProtectedRoute>
-                  }
-                />
-                <Route path="*" element={<NotFoundPage />} />
-              </Routes>
-            </BrowserRouter>
-          </AuthProvider>
-        </ToastProvider>
-      </ThemeProvider>
-    </MotionConfig>
-  );
-}
-</file>
-
 <file path="frontend/src/pages/CommodityDetailPage.jsx">
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -16470,6 +16323,150 @@ export default function CommodityDetailPage() {
         horizon={horizon}
       />
     </div>
+  );
+}
+</file>
+
+<file path="frontend/src/App.jsx">
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { MotionConfig } from 'motion/react';
+import { AuthProvider } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
+import { ToastProvider, StatCardSkeleton, Skeleton } from './components/ui';
+import { RouteProgress, Stagger, Reveal } from './components/motion';
+import ProtectedRoute from './components/ProtectedRoute';
+import AppLayout from './layouts/AppLayout';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
+import ResetPasswordPage from './pages/ResetPasswordPage';
+import DashboardPage from './pages/DashboardPage';
+import ProfilePage from './pages/ProfilePage';
+import AlertsPage from './pages/AlertsPage';
+import NotificationsPage from './pages/NotificationsPage';
+import NotFoundPage from './pages/NotFoundPage';
+import AdminDashboardPage from './pages/AdminDashboardPage';
+
+const CommodityDetailPage = lazy(() => import('./pages/CommodityDetailPage'));
+const AdminPage = lazy(() => import('./pages/AdminPage'));
+
+function PageFallback() {
+  return (
+    <>
+      <RouteProgress />
+      <Stagger className="space-y-6" stagger={0.05}>
+        <Reveal className="space-y-2">
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="h-8 w-64" />
+        </Reveal>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <Reveal><StatCardSkeleton /></Reveal>
+          <Reveal><StatCardSkeleton /></Reveal>
+          <Reveal><StatCardSkeleton /></Reveal>
+          <Reveal><StatCardSkeleton /></Reveal>
+        </div>
+        <Reveal>
+          <Skeleton className="h-80 w-full rounded-card" />
+        </Reveal>
+      </Stagger>
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <BrowserRouter>
+              <Routes>
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
+                <Route
+                  path="/"
+                  element={
+                    <ProtectedRoute>
+                      <AppLayout>
+                        <DashboardPage />
+                      </AppLayout>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/commodities/:id"
+                  element={
+                    <ProtectedRoute>
+                      <AppLayout>
+                        <Suspense fallback={<PageFallback />}>
+                          <CommodityDetailPage />
+                        </Suspense>
+                      </AppLayout>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/alerts"
+                  element={
+                    <ProtectedRoute>
+                      <AppLayout>
+                        <AlertsPage />
+                      </AppLayout>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/notifications"
+                  element={
+                    <ProtectedRoute>
+                      <AppLayout>
+                        <NotificationsPage />
+                      </AppLayout>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/profile"
+                  element={
+                    <ProtectedRoute>
+                      <AppLayout>
+                        <ProfilePage />
+                      </AppLayout>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/admin/dashboard"
+                  element={
+                    <ProtectedRoute requireAdmin>
+                      <AppLayout>
+                        <AdminDashboardPage />
+                      </AppLayout>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/admin"
+                  element={
+                    <ProtectedRoute requireAdmin>
+                      <AppLayout>
+                        <Suspense fallback={<PageFallback />}>
+                          <AdminPage />
+                        </Suspense>
+                      </AppLayout>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route path="*" element={<NotFoundPage />} />
+              </Routes>
+            </BrowserRouter>
+          </AuthProvider>
+        </ToastProvider>
+      </ThemeProvider>
+    </MotionConfig>
   );
 }
 </file>
