@@ -18,7 +18,6 @@ const notificationRoutes = require('./routes/notificationRoutes');
 const feedRoutes = require('./routes/feedRoutes');
 const { evaluateAllActiveAlerts } = require('./services/alertEvaluator');
 const { startLiveFeedScheduler } = require('./services/liveFeedService');
-const adminRoutes = require('./routes/adminRoutes');
 
 dotenv.config();
 connectDB();
@@ -130,5 +129,3 @@ startLiveFeedScheduler(io);
 
 const PORT = process.env.PORT || 5000;
 httpServer.listen(PORT, () => console.log(`Backend running on port ${PORT}`));
-
-app.use('/api/admin', adminRoutes);
