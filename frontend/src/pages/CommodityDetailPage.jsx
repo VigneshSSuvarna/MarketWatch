@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
@@ -44,7 +44,7 @@ const RANGE_DAYS = {
 
 export default function CommodityDetailPage() {
   const { id } = useParams();
-  const { user } = useAuth();
+  const { user, socket } = useAuth();
   const prefersReduced = useReducedMotion();
   const [commodity, setCommodity] = useState(null);
   const [selectedMarket, setSelectedMarket] = useState('');
@@ -59,6 +59,7 @@ export default function CommodityDetailPage() {
   const [error, setError] = useState('');
   const [dismissedKey, setDismissedKey] = useState('');
   const [reloadTick, setReloadTick] = useState(0);
+  const [liveSyncTick, setLiveSyncTick] = useState(0);
 
   const [marketSort, setMarketSort] = useState({ key: 'currentPrice', dir: 'asc' });
   const anomalyKey = `${selectedMarket}-${horizon}`;
@@ -106,6 +107,82 @@ export default function CommodityDetailPage() {
     };
   }, [id, hasValidId, reloadTick, user?.preferences?.defaultMarket]);
 
+  useEffect(() => {
+    if (!socket || !hasValidId) return;
+
+    const handlePricesUpdated = ({ commodities: updatedList, timestamp }) => {
+      if (!Array.isArray(updatedList) || !updatedList.length) return;
+      const fresh = updatedList.find((c) => String(c._id) === String(id));
+      if (!fresh) return;
+
+      let touchedSelectedMarket = false;
+
+      setCommodity((prev) => {
+        if (!prev) return prev;
+
+        const targetMarket = String(selectedMarket || prev.activeMarket || '')
+          .trim()
+          .toLowerCase();
+        const nextMarkets = Array.isArray(fresh.markets) ? fresh.markets : prev.markets || [];
+        const matched =
+          targetMarket &&
+          nextMarkets.find(
+            (m) => String(m.marketName || '').trim().toLowerCase() === targetMarket
+          );
+
+        if (matched) {
+          touchedSelectedMarket = true;
+        }
+
+        const nextHistory = Array.isArray(prev.history) ? [...prev.history] : [];
+        if (matched) {
+          const pointDate = matched.updatedAt || fresh.updatedAt || timestamp || new Date().toISOString();
+          const dayKey = new Date(pointDate).toISOString().slice(0, 10);
+          const entry = {
+            date: pointDate,
+            marketName: matched.marketName,
+            modalPrice: Number(matched.currentPrice),
+            minPrice: Number(matched.minPrice ?? matched.currentPrice),
+            maxPrice: Number(matched.maxPrice ?? matched.currentPrice),
+          };
+          const existingIdx = nextHistory.findIndex(
+            (h) =>
+              String(h.marketName || '').trim().toLowerCase() ===
+                String(matched.marketName || '').trim().toLowerCase() &&
+              new Date(h.date).toISOString().slice(0, 10) === dayKey
+          );
+          if (existingIdx >= 0) {
+            nextHistory[existingIdx] = entry;
+          } else {
+            nextHistory.push(entry);
+          }
+          nextHistory.sort((a, b) => new Date(a.date) - new Date(b.date));
+        }
+
+        return {
+          ...prev,
+          currentPrice: matched ? Number(matched.currentPrice) : Number(fresh.currentPrice),
+          previousPrice: matched ? Number(matched.previousPrice) : Number(fresh.previousPrice),
+          periodHigh: fresh.periodHigh ?? prev.periodHigh,
+          periodLow: fresh.periodLow ?? prev.periodLow,
+          deltaPercent: fresh.deltaPercent ?? prev.deltaPercent,
+          markets: nextMarkets,
+          history: nextHistory,
+          updatedAt: fresh.updatedAt || timestamp || prev.updatedAt,
+        };
+      });
+
+      if (touchedSelectedMarket) {
+        setLiveSyncTick((t) => t + 1);
+      }
+    };
+
+    socket.on('prices:updated', handlePricesUpdated);
+    return () => {
+      socket.off('prices:updated', handlePricesUpdated);
+    };
+  }, [socket, hasValidId, id, selectedMarket]);
+
   const activeSummary = useMemo(() => {
     if (!commodity) return null;
     const markets = Array.isArray(commodity.markets) ? commodity.markets : [];
@@ -132,10 +209,9 @@ export default function CommodityDetailPage() {
     return { currentPrice, deltaPercent };
   }, [commodity, selectedMarket]);
 
-  useEffect(() => {
-    if (!hasValidId || !commodity || !selectedMarket) return;
-    let active = true;
-    async function loadForecast() {
+  const loadForecast = useCallback(
+    async (isCancelled = () => false) => {
+      if (!hasValidId || !commodity || !selectedMarket) return;
       setForecastLoading(true);
       setForecastError('');
       try {
@@ -143,21 +219,27 @@ export default function CommodityDetailPage() {
           market: selectedMarket,
           horizon,
         });
-        if (active) setForecastData(data);
+        if (!isCancelled()) setForecastData(data);
       } catch (err) {
-        if (active) {
+        if (!isCancelled()) {
           setForecastData(null);
           setForecastError(err.response?.data?.error || 'Forecast unavailable for this market');
         }
       } finally {
-        if (active) setForecastLoading(false);
+        if (!isCancelled()) setForecastLoading(false);
       }
-    }
-    loadForecast();
+    },
+    [hasValidId, commodity, selectedMarket, horizon, id]
+  );
+
+  useEffect(() => {
+    if (!hasValidId || !commodity || !selectedMarket) return;
+    let active = true;
+    loadForecast(() => !active);
     return () => {
       active = false;
     };
-  }, [id, hasValidId, commodity, selectedMarket, horizon]);
+  }, [hasValidId, commodity, selectedMarket, horizon, liveSyncTick, loadForecast]);
 
   const filteredHistory = useMemo(() => {
     if (!commodity?.history) return [];
