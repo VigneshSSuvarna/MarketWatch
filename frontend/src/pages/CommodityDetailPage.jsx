@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
@@ -136,7 +136,8 @@ export default function CommodityDetailPage() {
 
         const nextHistory = Array.isArray(prev.history) ? [...prev.history] : [];
         if (matched) {
-          const pointDate = matched.updatedAt || fresh.updatedAt || timestamp || new Date().toISOString();
+          const pointDate =
+            matched.updatedAt || fresh.updatedAt || timestamp || new Date().toISOString();
           const dayKey = new Date(pointDate).toISOString().slice(0, 10);
           const entry = {
             date: pointDate,
@@ -209,9 +210,11 @@ export default function CommodityDetailPage() {
     return { currentPrice, deltaPercent };
   }, [commodity, selectedMarket]);
 
-  const loadForecast = useCallback(
-    async (isCancelled = () => false) => {
-      if (!hasValidId || !commodity || !selectedMarket) return;
+  useEffect(() => {
+    if (!hasValidId || !commodity || !selectedMarket) return;
+    let ignore = false;
+
+    async function runForecast() {
       setForecastLoading(true);
       setForecastError('');
       try {
@@ -219,27 +222,26 @@ export default function CommodityDetailPage() {
           market: selectedMarket,
           horizon,
         });
-        if (!isCancelled()) setForecastData(data);
+        if (!ignore) {
+          setForecastData(data);
+        }
       } catch (err) {
-        if (!isCancelled()) {
+        if (!ignore) {
           setForecastData(null);
           setForecastError(err.response?.data?.error || 'Forecast unavailable for this market');
         }
       } finally {
-        if (!isCancelled()) setForecastLoading(false);
+        if (!ignore) {
+          setForecastLoading(false);
+        }
       }
-    },
-    [hasValidId, commodity, selectedMarket, horizon, id]
-  );
+    }
 
-  useEffect(() => {
-    if (!hasValidId || !commodity || !selectedMarket) return;
-    let active = true;
-    loadForecast(() => !active);
+    runForecast();
     return () => {
-      active = false;
+      ignore = true;
     };
-  }, [hasValidId, commodity, selectedMarket, horizon, liveSyncTick, loadForecast]);
+  }, [id, hasValidId, commodity, selectedMarket, horizon, liveSyncTick]);
 
   const filteredHistory = useMemo(() => {
     if (!commodity?.history) return [];

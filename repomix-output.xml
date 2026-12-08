@@ -14649,8 +14649,141 @@ const PORT = process.env.PORT || 5000;
 httpServer.listen(PORT, () => console.log(`Backend running on port ${PORT}`));
 </file>
 
+<file path="frontend/src/App.jsx">
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { MotionConfig } from 'motion/react';
+import { AuthProvider } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
+import { ToastProvider, StatCardSkeleton, Skeleton } from './components/ui';
+import { RouteProgress, Stagger, Reveal } from './components/motion';
+import ProtectedRoute from './components/ProtectedRoute';
+import AppLayout from './layouts/AppLayout';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
+import ResetPasswordPage from './pages/ResetPasswordPage';
+import DashboardPage from './pages/DashboardPage';
+import ProfilePage from './pages/ProfilePage';
+import AlertsPage from './pages/AlertsPage';
+import NotificationsPage from './pages/NotificationsPage';
+import NotFoundPage from './pages/NotFoundPage';
+
+const CommodityDetailPage = lazy(() => import('./pages/CommodityDetailPage'));
+const AdminPage = lazy(() => import('./pages/AdminPage'));
+
+function PageFallback() {
+  return (
+    <>
+      <RouteProgress />
+      <Stagger className="space-y-6" stagger={0.05}>
+        <Reveal className="space-y-2">
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="h-8 w-64" />
+        </Reveal>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <Reveal><StatCardSkeleton /></Reveal>
+          <Reveal><StatCardSkeleton /></Reveal>
+          <Reveal><StatCardSkeleton /></Reveal>
+          <Reveal><StatCardSkeleton /></Reveal>
+        </div>
+        <Reveal>
+          <Skeleton className="h-80 w-full rounded-card" />
+        </Reveal>
+      </Stagger>
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <BrowserRouter>
+              <Routes>
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
+                <Route
+                  path="/"
+                  element={
+                    <ProtectedRoute>
+                      <AppLayout>
+                        <DashboardPage />
+                      </AppLayout>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/commodities/:id"
+                  element={
+                    <ProtectedRoute>
+                      <AppLayout>
+                        <Suspense fallback={<PageFallback />}>
+                          <CommodityDetailPage />
+                        </Suspense>
+                      </AppLayout>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/alerts"
+                  element={
+                    <ProtectedRoute>
+                      <AppLayout>
+                        <AlertsPage />
+                      </AppLayout>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/notifications"
+                  element={
+                    <ProtectedRoute>
+                      <AppLayout>
+                        <NotificationsPage />
+                      </AppLayout>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/profile"
+                  element={
+                    <ProtectedRoute>
+                      <AppLayout>
+                        <ProfilePage />
+                      </AppLayout>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/admin"
+                  element={
+                    <ProtectedRoute requireAdmin>
+                      <AppLayout>
+                        <Suspense fallback={<PageFallback />}>
+                          <AdminPage />
+                        </Suspense>
+                      </AppLayout>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route path="*" element={<NotFoundPage />} />
+              </Routes>
+            </BrowserRouter>
+          </AuthProvider>
+        </ToastProvider>
+      </ThemeProvider>
+    </MotionConfig>
+  );
+}
+</file>
+
 <file path="frontend/src/pages/CommodityDetailPage.jsx">
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
@@ -14696,7 +14829,7 @@ const RANGE_DAYS = {
 
 export default function CommodityDetailPage() {
   const { id } = useParams();
-  const { user } = useAuth();
+  const { user, socket } = useAuth();
   const prefersReduced = useReducedMotion();
   const [commodity, setCommodity] = useState(null);
   const [selectedMarket, setSelectedMarket] = useState('');
@@ -14711,6 +14844,7 @@ export default function CommodityDetailPage() {
   const [error, setError] = useState('');
   const [dismissedKey, setDismissedKey] = useState('');
   const [reloadTick, setReloadTick] = useState(0);
+  const [liveSyncTick, setLiveSyncTick] = useState(0);
 
   const [marketSort, setMarketSort] = useState({ key: 'currentPrice', dir: 'asc' });
   const anomalyKey = `${selectedMarket}-${horizon}`;
@@ -14758,6 +14892,82 @@ export default function CommodityDetailPage() {
     };
   }, [id, hasValidId, reloadTick, user?.preferences?.defaultMarket]);
 
+  useEffect(() => {
+    if (!socket || !hasValidId) return;
+
+    const handlePricesUpdated = ({ commodities: updatedList, timestamp }) => {
+      if (!Array.isArray(updatedList) || !updatedList.length) return;
+      const fresh = updatedList.find((c) => String(c._id) === String(id));
+      if (!fresh) return;
+
+      let touchedSelectedMarket = false;
+
+      setCommodity((prev) => {
+        if (!prev) return prev;
+
+        const targetMarket = String(selectedMarket || prev.activeMarket || '')
+          .trim()
+          .toLowerCase();
+        const nextMarkets = Array.isArray(fresh.markets) ? fresh.markets : prev.markets || [];
+        const matched =
+          targetMarket &&
+          nextMarkets.find(
+            (m) => String(m.marketName || '').trim().toLowerCase() === targetMarket
+          );
+
+        if (matched) {
+          touchedSelectedMarket = true;
+        }
+
+        const nextHistory = Array.isArray(prev.history) ? [...prev.history] : [];
+        if (matched) {
+          const pointDate = matched.updatedAt || fresh.updatedAt || timestamp || new Date().toISOString();
+          const dayKey = new Date(pointDate).toISOString().slice(0, 10);
+          const entry = {
+            date: pointDate,
+            marketName: matched.marketName,
+            modalPrice: Number(matched.currentPrice),
+            minPrice: Number(matched.minPrice ?? matched.currentPrice),
+            maxPrice: Number(matched.maxPrice ?? matched.currentPrice),
+          };
+          const existingIdx = nextHistory.findIndex(
+            (h) =>
+              String(h.marketName || '').trim().toLowerCase() ===
+                String(matched.marketName || '').trim().toLowerCase() &&
+              new Date(h.date).toISOString().slice(0, 10) === dayKey
+          );
+          if (existingIdx >= 0) {
+            nextHistory[existingIdx] = entry;
+          } else {
+            nextHistory.push(entry);
+          }
+          nextHistory.sort((a, b) => new Date(a.date) - new Date(b.date));
+        }
+
+        return {
+          ...prev,
+          currentPrice: matched ? Number(matched.currentPrice) : Number(fresh.currentPrice),
+          previousPrice: matched ? Number(matched.previousPrice) : Number(fresh.previousPrice),
+          periodHigh: fresh.periodHigh ?? prev.periodHigh,
+          periodLow: fresh.periodLow ?? prev.periodLow,
+          deltaPercent: fresh.deltaPercent ?? prev.deltaPercent,
+          markets: nextMarkets,
+          history: nextHistory,
+          updatedAt: fresh.updatedAt || timestamp || prev.updatedAt,
+        };
+      });
+
+      if (touchedSelectedMarket) {
+        setLiveSyncTick((t) => t + 1);
+      }
+    };
+
+    socket.on('prices:updated', handlePricesUpdated);
+    return () => {
+      socket.off('prices:updated', handlePricesUpdated);
+    };
+  }, [socket, hasValidId, id, selectedMarket]);
+
   const activeSummary = useMemo(() => {
     if (!commodity) return null;
     const markets = Array.isArray(commodity.markets) ? commodity.markets : [];
@@ -14784,10 +14994,9 @@ export default function CommodityDetailPage() {
     return { currentPrice, deltaPercent };
   }, [commodity, selectedMarket]);
 
-  useEffect(() => {
-    if (!hasValidId || !commodity || !selectedMarket) return;
-    let active = true;
-    async function loadForecast() {
+  const loadForecast = useCallback(
+    async (isCancelled = () => false) => {
+      if (!hasValidId || !commodity || !selectedMarket) return;
       setForecastLoading(true);
       setForecastError('');
       try {
@@ -14795,21 +15004,27 @@ export default function CommodityDetailPage() {
           market: selectedMarket,
           horizon,
         });
-        if (active) setForecastData(data);
+        if (!isCancelled()) setForecastData(data);
       } catch (err) {
-        if (active) {
+        if (!isCancelled()) {
           setForecastData(null);
           setForecastError(err.response?.data?.error || 'Forecast unavailable for this market');
         }
       } finally {
-        if (active) setForecastLoading(false);
+        if (!isCancelled()) setForecastLoading(false);
       }
-    }
-    loadForecast();
+    },
+    [hasValidId, commodity, selectedMarket, horizon, id]
+  );
+
+  useEffect(() => {
+    if (!hasValidId || !commodity || !selectedMarket) return;
+    let active = true;
+    loadForecast(() => !active);
     return () => {
       active = false;
     };
-  }, [id, hasValidId, commodity, selectedMarket, horizon]);
+  }, [hasValidId, commodity, selectedMarket, horizon, liveSyncTick, loadForecast]);
 
   const filteredHistory = useMemo(() => {
     if (!commodity?.history) return [];
@@ -15293,139 +15508,6 @@ export default function CommodityDetailPage() {
         horizon={horizon}
       />
     </div>
-  );
-}
-</file>
-
-<file path="frontend/src/App.jsx">
-import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import { MotionConfig } from 'motion/react';
-import { AuthProvider } from './context/AuthContext';
-import { ThemeProvider } from './context/ThemeContext';
-import { ToastProvider, StatCardSkeleton, Skeleton } from './components/ui';
-import { RouteProgress, Stagger, Reveal } from './components/motion';
-import ProtectedRoute from './components/ProtectedRoute';
-import AppLayout from './layouts/AppLayout';
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
-import ForgotPasswordPage from './pages/ForgotPasswordPage';
-import ResetPasswordPage from './pages/ResetPasswordPage';
-import DashboardPage from './pages/DashboardPage';
-import ProfilePage from './pages/ProfilePage';
-import AlertsPage from './pages/AlertsPage';
-import NotificationsPage from './pages/NotificationsPage';
-import NotFoundPage from './pages/NotFoundPage';
-
-const CommodityDetailPage = lazy(() => import('./pages/CommodityDetailPage'));
-const AdminPage = lazy(() => import('./pages/AdminPage'));
-
-function PageFallback() {
-  return (
-    <>
-      <RouteProgress />
-      <Stagger className="space-y-6" stagger={0.05}>
-        <Reveal className="space-y-2">
-          <Skeleton className="h-4 w-28" />
-          <Skeleton className="h-8 w-64" />
-        </Reveal>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Reveal><StatCardSkeleton /></Reveal>
-          <Reveal><StatCardSkeleton /></Reveal>
-          <Reveal><StatCardSkeleton /></Reveal>
-          <Reveal><StatCardSkeleton /></Reveal>
-        </div>
-        <Reveal>
-          <Skeleton className="h-80 w-full rounded-card" />
-        </Reveal>
-      </Stagger>
-    </>
-  );
-}
-
-export default function App() {
-  return (
-    <MotionConfig reducedMotion="user">
-      <ThemeProvider>
-        <ToastProvider>
-          <AuthProvider>
-            <BrowserRouter>
-              <Routes>
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/register" element={<RegisterPage />} />
-                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-                <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
-                <Route
-                  path="/"
-                  element={
-                    <ProtectedRoute>
-                      <AppLayout>
-                        <DashboardPage />
-                      </AppLayout>
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/commodities/:id"
-                  element={
-                    <ProtectedRoute>
-                      <AppLayout>
-                        <Suspense fallback={<PageFallback />}>
-                          <CommodityDetailPage />
-                        </Suspense>
-                      </AppLayout>
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/alerts"
-                  element={
-                    <ProtectedRoute>
-                      <AppLayout>
-                        <AlertsPage />
-                      </AppLayout>
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/notifications"
-                  element={
-                    <ProtectedRoute>
-                      <AppLayout>
-                        <NotificationsPage />
-                      </AppLayout>
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/profile"
-                  element={
-                    <ProtectedRoute>
-                      <AppLayout>
-                        <ProfilePage />
-                      </AppLayout>
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/admin"
-                  element={
-                    <ProtectedRoute requireAdmin>
-                      <AppLayout>
-                        <Suspense fallback={<PageFallback />}>
-                          <AdminPage />
-                        </Suspense>
-                      </AppLayout>
-                    </ProtectedRoute>
-                  }
-                />
-                <Route path="*" element={<NotFoundPage />} />
-              </Routes>
-            </BrowserRouter>
-          </AuthProvider>
-        </ToastProvider>
-      </ThemeProvider>
-    </MotionConfig>
   );
 }
 </file>
