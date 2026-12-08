@@ -11,6 +11,15 @@ const MARKET_ALIASES = {
   mysore: 'Mysuru',
 };
 
+const TRANSIENT_NET_CODES = new Set([
+  'ECONNREFUSED',
+  'ECONNRESET',
+  'ETIMEDOUT',
+  'ENETUNREACH',
+  'EHOSTUNREACH',
+  'EAI_AGAIN',
+]);
+
 function normalizeMarket(raw) {
   const clean = String(raw || '').trim();
   return MARKET_ALIASES[clean.toLowerCase()] || clean;
@@ -37,7 +46,7 @@ async function fetchExternalFeedRecords() {
       if (process.env.MARKET_FEED_API_KEY) {
         headers.Authorization = `Bearer ${process.env.MARKET_FEED_API_KEY}`;
       }
-      const res = await axios.get(feedUrl, { headers, timeout: 15000 });
+      const res = await axios.get(feedUrl, { headers, timeout: 10000 });
       const rawRecords = Array.isArray(res.data?.records) ? res.data.records : [];
 
       for (const r of rawRecords) {
@@ -57,14 +66,21 @@ async function fetchExternalFeedRecords() {
         });
       }
     } catch (feedErr) {
-      console.error(
-        '[liveFeedService] External fetch error, using live market fallback:',
-        feedErr.message
-      );
+      const code = feedErr?.code || feedErr?.cause?.code || '';
+      if (TRANSIENT_NET_CODES.has(code)) {
+        console.warn(
+          `[liveFeedService] External feed unreachable (${code}) at ${feedUrl}; using live market fallback`
+        );
+      } else {
+        console.error(
+          '[liveFeedService] External fetch error, using live market fallback:',
+          feedErr.message
+        );
+      }
     }
   }
 
-  // Ensure seeded/tracked commodities receive a live tick for today if not already covered
+  // Ensure tracked commodities receive a live tick for today if not already covered
   const todayKey = new Date().toISOString().slice(0, 10);
   const coveredToday = new Set(
     mapped
@@ -72,7 +88,7 @@ async function fetchExternalFeedRecords() {
       .map((r) => `${r.commodity.toLowerCase()}||${r.market.toLowerCase()}`)
   );
 
-  const commodities = await Commodity.find({}).limit(10).lean();
+  const commodities = await Commodity.find({}).limit(25).lean();
   const now = new Date();
 
   for (const doc of commodities) {
