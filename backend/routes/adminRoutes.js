@@ -3,6 +3,7 @@ const multer = require('multer');
 const { importPriceCsv } = require('../controllers/adminController');
 const authMiddleware = require('../middleware/authMiddleware');
 const adminMiddleware = require('../middleware/adminMiddleware');
+const { getAdminOverview } = require('../controllers/adminOverviewController');
 
 const router = express.Router();
 
@@ -20,6 +21,7 @@ const upload = multer({
   },
 });
 
+
 const handleCsvUpload = (req, res, next) => {
   upload.single('file')(req, res, (err) => {
     if (err) {
@@ -30,5 +32,6 @@ const handleCsvUpload = (req, res, next) => {
 };
 
 router.post('/import-csv', authMiddleware, adminMiddleware, handleCsvUpload, importPriceCsv);
+router.get('/overview', authMiddleware, adminMiddleware, getAdminOverview);
 
 module.exports = router;
