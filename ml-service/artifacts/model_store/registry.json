@@ -1,14 +1,534 @@
 {
   "models": {
+    "bengal_gram__bengaluru": {
+      "commodity": "Bengal Gram",
+      "market": "Bengaluru",
+      "artifact": "bengal_gram__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 46.01,
+        "rf_rmse": 72.69,
+        "baseline_mae": 92.74,
+        "baseline_rmse": 113.34,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bengal_gram__chennai": {
+      "commodity": "Bengal Gram",
+      "market": "Chennai",
+      "artifact": "bengal_gram__chennai.pkl",
+      "metrics": {
+        "rf_mae": 47.11,
+        "rf_rmse": 69.91,
+        "baseline_mae": 100.27,
+        "baseline_rmse": 122.16,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bengal_gram__hyderabad": {
+      "commodity": "Bengal Gram",
+      "market": "Hyderabad",
+      "artifact": "bengal_gram__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 36.74,
+        "rf_rmse": 50.69,
+        "baseline_mae": 108.89,
+        "baseline_rmse": 137.2,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bengal_gram__mysuru": {
+      "commodity": "Bengal Gram",
+      "market": "Mysuru",
+      "artifact": "bengal_gram__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 25.3,
+        "rf_rmse": 44.13,
+        "baseline_mae": 88.34,
+        "baseline_rmse": 115.57,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bhindi__bengaluru": {
+      "commodity": "Bhindi",
+      "market": "Bengaluru",
+      "artifact": "bhindi__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 18.55,
+        "rf_rmse": 25.92,
+        "baseline_mae": 25.1,
+        "baseline_rmse": 34.93,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bhindi__chennai": {
+      "commodity": "Bhindi",
+      "market": "Chennai",
+      "artifact": "bhindi__chennai.pkl",
+      "metrics": {
+        "rf_mae": 18.51,
+        "rf_rmse": 25.35,
+        "baseline_mae": 32.66,
+        "baseline_rmse": 41.89,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bhindi__hyderabad": {
+      "commodity": "Bhindi",
+      "market": "Hyderabad",
+      "artifact": "bhindi__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 25.05,
+        "rf_rmse": 31.55,
+        "baseline_mae": 37.97,
+        "baseline_rmse": 45.41,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bhindi__mysuru": {
+      "commodity": "Bhindi",
+      "market": "Mysuru",
+      "artifact": "bhindi__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 23.92,
+        "rf_rmse": 36.93,
+        "baseline_mae": 30.65,
+        "baseline_rmse": 43.33,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bitter_gourd__bengaluru": {
+      "commodity": "Bitter Gourd",
+      "market": "Bengaluru",
+      "artifact": "bitter_gourd__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 39.35,
+        "rf_rmse": 56.2,
+        "baseline_mae": 40.72,
+        "baseline_rmse": 57.72,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bitter_gourd__chennai": {
+      "commodity": "Bitter Gourd",
+      "market": "Chennai",
+      "artifact": "bitter_gourd__chennai.pkl",
+      "metrics": {
+        "rf_mae": 34.36,
+        "rf_rmse": 46.38,
+        "baseline_mae": 67.4,
+        "baseline_rmse": 81.75,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bitter_gourd__hyderabad": {
+      "commodity": "Bitter Gourd",
+      "market": "Hyderabad",
+      "artifact": "bitter_gourd__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 30.84,
+        "rf_rmse": 41.53,
+        "baseline_mae": 31.98,
+        "baseline_rmse": 46.47,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bitter_gourd__mysuru": {
+      "commodity": "Bitter Gourd",
+      "market": "Mysuru",
+      "artifact": "bitter_gourd__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 27.82,
+        "rf_rmse": 33.35,
+        "baseline_mae": 55.68,
+        "baseline_rmse": 66.96,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bottle_gourd__bengaluru": {
+      "commodity": "Bottle Gourd",
+      "market": "Bengaluru",
+      "artifact": "bottle_gourd__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 12.92,
+        "rf_rmse": 15.55,
+        "baseline_mae": 19.91,
+        "baseline_rmse": 23.91,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bottle_gourd__chennai": {
+      "commodity": "Bottle Gourd",
+      "market": "Chennai",
+      "artifact": "bottle_gourd__chennai.pkl",
+      "metrics": {
+        "rf_mae": 15.89,
+        "rf_rmse": 25.3,
+        "baseline_mae": 19.57,
+        "baseline_rmse": 28.9,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bottle_gourd__hyderabad": {
+      "commodity": "Bottle Gourd",
+      "market": "Hyderabad",
+      "artifact": "bottle_gourd__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 17.67,
+        "rf_rmse": 24.65,
+        "baseline_mae": 22.02,
+        "baseline_rmse": 27.51,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bottle_gourd__mysuru": {
+      "commodity": "Bottle Gourd",
+      "market": "Mysuru",
+      "artifact": "bottle_gourd__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 16.26,
+        "rf_rmse": 21.19,
+        "baseline_mae": 18.19,
+        "baseline_rmse": 23.63,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "brinjal__bengaluru": {
+      "commodity": "Brinjal",
+      "market": "Bengaluru",
+      "artifact": "brinjal__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 24.64,
+        "rf_rmse": 32.77,
+        "baseline_mae": 31.4,
+        "baseline_rmse": 38.29,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "brinjal__chennai": {
+      "commodity": "Brinjal",
+      "market": "Chennai",
+      "artifact": "brinjal__chennai.pkl",
+      "metrics": {
+        "rf_mae": 36.29,
+        "rf_rmse": 41.33,
+        "baseline_mae": 38.57,
+        "baseline_rmse": 47.33,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "brinjal__hyderabad": {
+      "commodity": "Brinjal",
+      "market": "Hyderabad",
+      "artifact": "brinjal__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 17.85,
+        "rf_rmse": 23.64,
+        "baseline_mae": 38.26,
+        "baseline_rmse": 47.19,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "brinjal__mysuru": {
+      "commodity": "Brinjal",
+      "market": "Mysuru",
+      "artifact": "brinjal__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 25.79,
+        "rf_rmse": 34.45,
+        "baseline_mae": 44.28,
+        "baseline_rmse": 53.36,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "cabbage__bengaluru": {
+      "commodity": "Cabbage",
+      "market": "Bengaluru",
+      "artifact": "cabbage__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 17.74,
+        "rf_rmse": 24.46,
+        "baseline_mae": 22.83,
+        "baseline_rmse": 28.76,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "cabbage__chennai": {
+      "commodity": "Cabbage",
+      "market": "Chennai",
+      "artifact": "cabbage__chennai.pkl",
+      "metrics": {
+        "rf_mae": 9.26,
+        "rf_rmse": 16.69,
+        "baseline_mae": 26.72,
+        "baseline_rmse": 32.45,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "cabbage__hyderabad": {
+      "commodity": "Cabbage",
+      "market": "Hyderabad",
+      "artifact": "cabbage__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 22.43,
+        "rf_rmse": 26.43,
+        "baseline_mae": 32.96,
+        "baseline_rmse": 40.92,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "cabbage__mysuru": {
+      "commodity": "Cabbage",
+      "market": "Mysuru",
+      "artifact": "cabbage__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 8.88,
+        "rf_rmse": 13.09,
+        "baseline_mae": 27.44,
+        "baseline_rmse": 33.65,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "carrot__bengaluru": {
+      "commodity": "Carrot",
+      "market": "Bengaluru",
+      "artifact": "carrot__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 29.06,
+        "rf_rmse": 38.05,
+        "baseline_mae": 33.48,
+        "baseline_rmse": 44.71,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "carrot__chennai": {
+      "commodity": "Carrot",
+      "market": "Chennai",
+      "artifact": "carrot__chennai.pkl",
+      "metrics": {
+        "rf_mae": 65.98,
+        "rf_rmse": 74.84,
+        "baseline_mae": 49.64,
+        "baseline_rmse": 62.18,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "carrot__hyderabad": {
+      "commodity": "Carrot",
+      "market": "Hyderabad",
+      "artifact": "carrot__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 22.65,
+        "rf_rmse": 31.82,
+        "baseline_mae": 34.44,
+        "baseline_rmse": 44.28,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "carrot__mysuru": {
+      "commodity": "Carrot",
+      "market": "Mysuru",
+      "artifact": "carrot__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 27.85,
+        "rf_rmse": 33.63,
+        "baseline_mae": 33.37,
+        "baseline_rmse": 42.34,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "cauliflower__bengaluru": {
+      "commodity": "Cauliflower",
+      "market": "Bengaluru",
+      "artifact": "cauliflower__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 25.79,
+        "rf_rmse": 31.18,
+        "baseline_mae": 32.85,
+        "baseline_rmse": 39.15,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "cauliflower__chennai": {
+      "commodity": "Cauliflower",
+      "market": "Chennai",
+      "artifact": "cauliflower__chennai.pkl",
+      "metrics": {
+        "rf_mae": 12.87,
+        "rf_rmse": 16.07,
+        "baseline_mae": 14.36,
+        "baseline_rmse": 20.22,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "cauliflower__hyderabad": {
+      "commodity": "Cauliflower",
+      "market": "Hyderabad",
+      "artifact": "cauliflower__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 12.42,
+        "rf_rmse": 17.84,
+        "baseline_mae": 32.1,
+        "baseline_rmse": 37.57,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "cauliflower__mysuru": {
+      "commodity": "Cauliflower",
+      "market": "Mysuru",
+      "artifact": "cauliflower__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 25.62,
+        "rf_rmse": 28.07,
+        "baseline_mae": 20.64,
+        "baseline_rmse": 25.5,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "green_chilli__bengaluru": {
+      "commodity": "Green Chilli",
+      "market": "Bengaluru",
+      "artifact": "green_chilli__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 37.74,
+        "rf_rmse": 53.25,
+        "baseline_mae": 33.36,
+        "baseline_rmse": 49.64,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "green_chilli__chennai": {
+      "commodity": "Green Chilli",
+      "market": "Chennai",
+      "artifact": "green_chilli__chennai.pkl",
+      "metrics": {
+        "rf_mae": 39.51,
+        "rf_rmse": 52.31,
+        "baseline_mae": 46.8,
+        "baseline_rmse": 62.48,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "green_chilli__hyderabad": {
+      "commodity": "Green Chilli",
+      "market": "Hyderabad",
+      "artifact": "green_chilli__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 32.02,
+        "rf_rmse": 51.04,
+        "baseline_mae": 57.76,
+        "baseline_rmse": 71.78,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "green_chilli__mysuru": {
+      "commodity": "Green Chilli",
+      "market": "Mysuru",
+      "artifact": "green_chilli__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 19.57,
+        "rf_rmse": 24.76,
+        "baseline_mae": 55.96,
+        "baseline_rmse": 69.47,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "maize__bengaluru": {
+      "commodity": "Maize",
+      "market": "Bengaluru",
+      "artifact": "maize__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 23.66,
+        "rf_rmse": 31.5,
+        "baseline_mae": 28.32,
+        "baseline_rmse": 35.77,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "maize__chennai": {
+      "commodity": "Maize",
+      "market": "Chennai",
+      "artifact": "maize__chennai.pkl",
+      "metrics": {
+        "rf_mae": 18.32,
+        "rf_rmse": 24.96,
+        "baseline_mae": 40.65,
+        "baseline_rmse": 52.63,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "maize__hyderabad": {
+      "commodity": "Maize",
+      "market": "Hyderabad",
+      "artifact": "maize__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 19.27,
+        "rf_rmse": 24.19,
+        "baseline_mae": 15.56,
+        "baseline_rmse": 23.04,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "maize__mysuru": {
+      "commodity": "Maize",
+      "market": "Mysuru",
+      "artifact": "maize__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 16.26,
+        "rf_rmse": 25.97,
+        "baseline_mae": 22.71,
+        "baseline_rmse": 31.39,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
     "onion__bengaluru": {
       "commodity": "Onion",
       "market": "Bengaluru",
       "artifact": "onion__bengaluru.pkl",
       "metrics": {
-        "rf_mae": 54.02,
-        "rf_rmse": 74.07,
-        "baseline_mae": 132.34,
-        "baseline_rmse": 160.28,
+        "rf_mae": 58.88,
+        "rf_rmse": 76.88,
+        "baseline_mae": 127.23,
+        "baseline_rmse": 143.53,
         "train_rows": 310,
         "test_rows": 14
       }
@@ -18,10 +538,10 @@
       "market": "Chennai",
       "artifact": "onion__chennai.pkl",
       "metrics": {
-        "rf_mae": 45.5,
-        "rf_rmse": 64.17,
-        "baseline_mae": 142.67,
-        "baseline_rmse": 164.04,
+        "rf_mae": 43.41,
+        "rf_rmse": 58.61,
+        "baseline_mae": 128.02,
+        "baseline_rmse": 148.43,
         "train_rows": 310,
         "test_rows": 14
       }
@@ -31,10 +551,10 @@
       "market": "Hyderabad",
       "artifact": "onion__hyderabad.pkl",
       "metrics": {
-        "rf_mae": 60.63,
-        "rf_rmse": 85.04,
-        "baseline_mae": 145.69,
-        "baseline_rmse": 160.82,
+        "rf_mae": 70.71,
+        "rf_rmse": 115.99,
+        "baseline_mae": 118.06,
+        "baseline_rmse": 153.79,
         "train_rows": 310,
         "test_rows": 14
       }
@@ -44,10 +564,10 @@
       "market": "Mysuru",
       "artifact": "onion__mysuru.pkl",
       "metrics": {
-        "rf_mae": 35.08,
-        "rf_rmse": 75.58,
-        "baseline_mae": 122.64,
-        "baseline_rmse": 144.93,
+        "rf_mae": 57.39,
+        "rf_rmse": 87.06,
+        "baseline_mae": 106.28,
+        "baseline_rmse": 137.11,
         "train_rows": 310,
         "test_rows": 14
       }
@@ -57,10 +577,10 @@
       "market": "Bengaluru",
       "artifact": "potato__bengaluru.pkl",
       "metrics": {
-        "rf_mae": 38.28,
-        "rf_rmse": 46.86,
-        "baseline_mae": 102.78,
-        "baseline_rmse": 113.89,
+        "rf_mae": 16.63,
+        "rf_rmse": 23.79,
+        "baseline_mae": 73.03,
+        "baseline_rmse": 79.12,
         "train_rows": 310,
         "test_rows": 14
       }
@@ -70,10 +590,10 @@
       "market": "Chennai",
       "artifact": "potato__chennai.pkl",
       "metrics": {
-        "rf_mae": 37.8,
-        "rf_rmse": 59.62,
-        "baseline_mae": 107.11,
-        "baseline_rmse": 121.33,
+        "rf_mae": 44.68,
+        "rf_rmse": 58.08,
+        "baseline_mae": 84.08,
+        "baseline_rmse": 97.93,
         "train_rows": 310,
         "test_rows": 14
       }
@@ -83,10 +603,10 @@
       "market": "Hyderabad",
       "artifact": "potato__hyderabad.pkl",
       "metrics": {
-        "rf_mae": 46.39,
-        "rf_rmse": 58.75,
-        "baseline_mae": 111.18,
-        "baseline_rmse": 125.96,
+        "rf_mae": 43.33,
+        "rf_rmse": 66.47,
+        "baseline_mae": 80.85,
+        "baseline_rmse": 92.87,
         "train_rows": 310,
         "test_rows": 14
       }
@@ -96,11 +616,167 @@
       "market": "Mysuru",
       "artifact": "potato__mysuru.pkl",
       "metrics": {
-        "rf_mae": 30.36,
-        "rf_rmse": 52.23,
-        "baseline_mae": 76.75,
-        "baseline_rmse": 93.44,
+        "rf_mae": 27.73,
+        "rf_rmse": 34.16,
+        "baseline_mae": 67.03,
+        "baseline_rmse": 81.77,
         "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "pumpkin__bengaluru": {
+      "commodity": "Pumpkin",
+      "market": "Bengaluru",
+      "artifact": "pumpkin__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 12.59,
+        "rf_rmse": 18.18,
+        "baseline_mae": 24.6,
+        "baseline_rmse": 31.53,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "pumpkin__chennai": {
+      "commodity": "Pumpkin",
+      "market": "Chennai",
+      "artifact": "pumpkin__chennai.pkl",
+      "metrics": {
+        "rf_mae": 12.61,
+        "rf_rmse": 18.6,
+        "baseline_mae": 16.38,
+        "baseline_rmse": 20.61,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "pumpkin__hyderabad": {
+      "commodity": "Pumpkin",
+      "market": "Hyderabad",
+      "artifact": "pumpkin__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 9.15,
+        "rf_rmse": 17.69,
+        "baseline_mae": 19.0,
+        "baseline_rmse": 25.15,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "pumpkin__mysuru": {
+      "commodity": "Pumpkin",
+      "market": "Mysuru",
+      "artifact": "pumpkin__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 11.9,
+        "rf_rmse": 21.38,
+        "baseline_mae": 20.05,
+        "baseline_rmse": 26.8,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "radish__bengaluru": {
+      "commodity": "Radish",
+      "market": "Bengaluru",
+      "artifact": "radish__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 12.19,
+        "rf_rmse": 20.15,
+        "baseline_mae": 14.78,
+        "baseline_rmse": 21.72,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "radish__chennai": {
+      "commodity": "Radish",
+      "market": "Chennai",
+      "artifact": "radish__chennai.pkl",
+      "metrics": {
+        "rf_mae": 23.1,
+        "rf_rmse": 26.32,
+        "baseline_mae": 31.84,
+        "baseline_rmse": 40.36,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "radish__hyderabad": {
+      "commodity": "Radish",
+      "market": "Hyderabad",
+      "artifact": "radish__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 11.99,
+        "rf_rmse": 15.03,
+        "baseline_mae": 16.25,
+        "baseline_rmse": 22.16,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "radish__mysuru": {
+      "commodity": "Radish",
+      "market": "Mysuru",
+      "artifact": "radish__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 9.24,
+        "rf_rmse": 16.8,
+        "baseline_mae": 31.24,
+        "baseline_rmse": 40.31,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "ragi__bengaluru": {
+      "commodity": "Ragi",
+      "market": "Bengaluru",
+      "artifact": "ragi__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 22.13,
+        "rf_rmse": 31.11,
+        "baseline_mae": 45.89,
+        "baseline_rmse": 58.22,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "ragi__chennai": {
+      "commodity": "Ragi",
+      "market": "Chennai",
+      "artifact": "ragi__chennai.pkl",
+      "metrics": {
+        "rf_mae": 14.59,
+        "rf_rmse": 26.42,
+        "baseline_mae": 47.72,
+        "baseline_rmse": 59.3,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "ragi__hyderabad": {
+      "commodity": "Ragi",
+      "market": "Hyderabad",
+      "artifact": "ragi__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 31.91,
+        "rf_rmse": 43.29,
+        "baseline_mae": 57.17,
+        "baseline_rmse": 69.12,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "ragi__mysuru": {
+      "commodity": "Ragi",
+      "market": "Mysuru",
+      "artifact": "ragi__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 41.25,
+        "rf_rmse": 58.86,
+        "baseline_mae": 36.09,
+        "baseline_rmse": 49.41,
+        "train_rows": 307,
         "test_rows": 14
       }
     },
@@ -109,10 +785,10 @@
       "market": "Bengaluru",
       "artifact": "rice__bengaluru.pkl",
       "metrics": {
-        "rf_mae": 54.16,
-        "rf_rmse": 74.32,
-        "baseline_mae": 140.14,
-        "baseline_rmse": 156.34,
+        "rf_mae": 48.16,
+        "rf_rmse": 59.27,
+        "baseline_mae": 118.71,
+        "baseline_rmse": 133.34,
         "train_rows": 310,
         "test_rows": 14
       }
@@ -122,10 +798,10 @@
       "market": "Chennai",
       "artifact": "rice__chennai.pkl",
       "metrics": {
-        "rf_mae": 39.38,
-        "rf_rmse": 68.62,
-        "baseline_mae": 125.87,
-        "baseline_rmse": 143.36,
+        "rf_mae": 44.29,
+        "rf_rmse": 61.39,
+        "baseline_mae": 105.95,
+        "baseline_rmse": 114.63,
         "train_rows": 310,
         "test_rows": 14
       }
@@ -135,10 +811,10 @@
       "market": "Hyderabad",
       "artifact": "rice__hyderabad.pkl",
       "metrics": {
-        "rf_mae": 35.39,
-        "rf_rmse": 66.73,
-        "baseline_mae": 117.36,
-        "baseline_rmse": 141.05,
+        "rf_mae": 61.85,
+        "rf_rmse": 82.28,
+        "baseline_mae": 89.52,
+        "baseline_rmse": 114.17,
         "train_rows": 310,
         "test_rows": 14
       }
@@ -148,10 +824,10 @@
       "market": "Mysuru",
       "artifact": "rice__mysuru.pkl",
       "metrics": {
-        "rf_mae": 43.16,
-        "rf_rmse": 56.11,
-        "baseline_mae": 114.59,
-        "baseline_rmse": 133.34,
+        "rf_mae": 73.23,
+        "rf_rmse": 107.22,
+        "baseline_mae": 104.1,
+        "baseline_rmse": 139.15,
         "train_rows": 310,
         "test_rows": 14
       }
@@ -161,10 +837,10 @@
       "market": "Bengaluru",
       "artifact": "tomato__bengaluru.pkl",
       "metrics": {
-        "rf_mae": 63.54,
-        "rf_rmse": 89.59,
-        "baseline_mae": 181.51,
-        "baseline_rmse": 201.74,
+        "rf_mae": 71.09,
+        "rf_rmse": 96.03,
+        "baseline_mae": 137.47,
+        "baseline_rmse": 161.21,
         "train_rows": 310,
         "test_rows": 14
       }
@@ -174,10 +850,10 @@
       "market": "Chennai",
       "artifact": "tomato__chennai.pkl",
       "metrics": {
-        "rf_mae": 87.61,
-        "rf_rmse": 113.14,
-        "baseline_mae": 179.39,
-        "baseline_rmse": 213.8,
+        "rf_mae": 51.83,
+        "rf_rmse": 78.8,
+        "baseline_mae": 158.6,
+        "baseline_rmse": 190.88,
         "train_rows": 310,
         "test_rows": 14
       }
@@ -187,10 +863,10 @@
       "market": "Hyderabad",
       "artifact": "tomato__hyderabad.pkl",
       "metrics": {
-        "rf_mae": 62.22,
-        "rf_rmse": 90.81,
-        "baseline_mae": 170.94,
-        "baseline_rmse": 195.05,
+        "rf_mae": 84.3,
+        "rf_rmse": 123.75,
+        "baseline_mae": 149.58,
+        "baseline_rmse": 171.3,
         "train_rows": 310,
         "test_rows": 14
       }
@@ -200,10 +876,10 @@
       "market": "Mysuru",
       "artifact": "tomato__mysuru.pkl",
       "metrics": {
-        "rf_mae": 60.56,
-        "rf_rmse": 88.98,
-        "baseline_mae": 160.37,
-        "baseline_rmse": 194.14,
+        "rf_mae": 37.15,
+        "rf_rmse": 59.78,
+        "baseline_mae": 128.78,
+        "baseline_rmse": 146.13,
         "train_rows": 310,
         "test_rows": 14
       }
@@ -213,10 +889,10 @@
       "market": "Bengaluru",
       "artifact": "wheat__bengaluru.pkl",
       "metrics": {
-        "rf_mae": 20.94,
-        "rf_rmse": 37.57,
-        "baseline_mae": 75.38,
-        "baseline_rmse": 85.25,
+        "rf_mae": 32.58,
+        "rf_rmse": 42.58,
+        "baseline_mae": 57.69,
+        "baseline_rmse": 63.14,
         "train_rows": 310,
         "test_rows": 14
       }
@@ -226,10 +902,10 @@
       "market": "Chennai",
       "artifact": "wheat__chennai.pkl",
       "metrics": {
-        "rf_mae": 24.78,
-        "rf_rmse": 48.51,
-        "baseline_mae": 81.76,
-        "baseline_rmse": 99.4,
+        "rf_mae": 36.33,
+        "rf_rmse": 50.34,
+        "baseline_mae": 58.08,
+        "baseline_rmse": 65.97,
         "train_rows": 310,
         "test_rows": 14
       }
@@ -239,10 +915,10 @@
       "market": "Hyderabad",
       "artifact": "wheat__hyderabad.pkl",
       "metrics": {
-        "rf_mae": 32.34,
-        "rf_rmse": 55.62,
-        "baseline_mae": 97.08,
-        "baseline_rmse": 110.29,
+        "rf_mae": 55.48,
+        "rf_rmse": 86.84,
+        "baseline_mae": 88.87,
+        "baseline_rmse": 118.75,
         "train_rows": 310,
         "test_rows": 14
       }
@@ -252,10 +928,10 @@
       "market": "Mysuru",
       "artifact": "wheat__mysuru.pkl",
       "metrics": {
-        "rf_mae": 30.19,
-        "rf_rmse": 39.79,
-        "baseline_mae": 76.82,
-        "baseline_rmse": 88.8,
+        "rf_mae": 44.99,
+        "rf_rmse": 62.75,
+        "baseline_mae": 66.78,
+        "baseline_rmse": 87.93,
         "train_rows": 310,
         "test_rows": 14
       }
