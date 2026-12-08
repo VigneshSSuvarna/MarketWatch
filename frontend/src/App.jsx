@@ -16,6 +16,7 @@ import ProfilePage from './pages/ProfilePage';
 import AlertsPage from './pages/AlertsPage';
 import NotificationsPage from './pages/NotificationsPage';
 import NotFoundPage from './pages/NotFoundPage';
+import AdminDashboardPage from './pages/AdminDashboardPage';
 
 const CommodityDetailPage = lazy(() => import('./pages/CommodityDetailPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
@@ -107,6 +108,26 @@ export default function App() {
                     </ProtectedRoute>
                   }
                 />
+                <Route
+                path="/admin/dashboard"
+                element={
+                  <ProtectedRoute requireAdmin>
+                    <AppLayout>
+                      <AdminDashboardPage />
+                    </AppLayout>
+                  </ProtectedRoute>
+                }
+/>
+<Route
+  path="/admin/dashboard"
+  element={
+    <ProtectedRoute requireAdmin>
+      <AppLayout>
+        <AdminDashboardPage />
+      </AppLayout>
+    </ProtectedRoute>
+  }
+/>
                 <Route
                   path="/admin"
                   element={

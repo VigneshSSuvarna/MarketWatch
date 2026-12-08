@@ -4,6 +4,7 @@ const { importPriceCsv } = require('../controllers/adminController');
 const { getAdminOverview } = require('../controllers/adminOverviewController');
 const authMiddleware = require('../middleware/authMiddleware');
 const adminMiddleware = require('../middleware/adminMiddleware');
+const { getAdminOverview, getAdminUsers } = require('../controllers/adminOverviewController');
 
 const router = express.Router();
 
@@ -31,6 +32,9 @@ const handleCsvUpload = (req, res, next) => {
 };
 
 router.get('/overview', authMiddleware, adminMiddleware, getAdminOverview);
+router.post('/import-csv', authMiddleware, adminMiddleware, handleCsvUpload, importPriceCsv);
+router.get('/overview', authMiddleware, adminMiddleware, getAdminOverview);
+router.get('/users', authMiddleware, adminMiddleware, getAdminUsers);
 router.post('/import-csv', authMiddleware, adminMiddleware, handleCsvUpload, importPriceCsv);
 
 module.exports = router;
