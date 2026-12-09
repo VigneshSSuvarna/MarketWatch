@@ -109,6 +109,16 @@ def get_metrics():
 
 
 @app.post("/predict")
+
+@app.api_route("/health", methods=["GET", "HEAD"])
+def health():
+    pkl_count = len(list(MODEL_STORE_DIR.glob("*.pkl")))
+    return {
+        "status": "ok",
+        "service": "marketwatch-ml",
+        "modelsLoaded": pkl_count,
+    }
+
 def predict(payload: PredictRequest):
     try:
         hist_dicts = [h.model_dump() for h in payload.history] if payload.history else None
@@ -123,3 +133,5 @@ def predict(payload: PredictRequest):
         raise HTTPException(status_code=404, detail=str(exc))
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc))
+
+    
