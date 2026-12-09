@@ -193,7 +193,6 @@ ml-service/
   app.py
   requirements.txt
 .gitignore
-new_18_crops_mandi.csv
 README.md
 </directory_structure>
 
@@ -3242,273 +3241,6 @@ If you are developing a production application, we recommend using TypeScript wi
 
 </file>
 
-<file path="ml-service/artifacts/model_store/registry.json">
-{
-  "models": {
-    "onion__bengaluru": {
-      "commodity": "Onion",
-      "market": "Bengaluru",
-      "artifact": "onion__bengaluru.pkl",
-      "metrics": {
-        "rf_mae": 54.02,
-        "rf_rmse": 74.07,
-        "baseline_mae": 132.34,
-        "baseline_rmse": 160.28,
-        "train_rows": 310,
-        "test_rows": 14
-      }
-    },
-    "onion__chennai": {
-      "commodity": "Onion",
-      "market": "Chennai",
-      "artifact": "onion__chennai.pkl",
-      "metrics": {
-        "rf_mae": 45.5,
-        "rf_rmse": 64.17,
-        "baseline_mae": 142.67,
-        "baseline_rmse": 164.04,
-        "train_rows": 310,
-        "test_rows": 14
-      }
-    },
-    "onion__hyderabad": {
-      "commodity": "Onion",
-      "market": "Hyderabad",
-      "artifact": "onion__hyderabad.pkl",
-      "metrics": {
-        "rf_mae": 60.63,
-        "rf_rmse": 85.04,
-        "baseline_mae": 145.69,
-        "baseline_rmse": 160.82,
-        "train_rows": 310,
-        "test_rows": 14
-      }
-    },
-    "onion__mysuru": {
-      "commodity": "Onion",
-      "market": "Mysuru",
-      "artifact": "onion__mysuru.pkl",
-      "metrics": {
-        "rf_mae": 35.08,
-        "rf_rmse": 75.58,
-        "baseline_mae": 122.64,
-        "baseline_rmse": 144.93,
-        "train_rows": 310,
-        "test_rows": 14
-      }
-    },
-    "potato__bengaluru": {
-      "commodity": "Potato",
-      "market": "Bengaluru",
-      "artifact": "potato__bengaluru.pkl",
-      "metrics": {
-        "rf_mae": 38.28,
-        "rf_rmse": 46.86,
-        "baseline_mae": 102.78,
-        "baseline_rmse": 113.89,
-        "train_rows": 310,
-        "test_rows": 14
-      }
-    },
-    "potato__chennai": {
-      "commodity": "Potato",
-      "market": "Chennai",
-      "artifact": "potato__chennai.pkl",
-      "metrics": {
-        "rf_mae": 37.8,
-        "rf_rmse": 59.62,
-        "baseline_mae": 107.11,
-        "baseline_rmse": 121.33,
-        "train_rows": 310,
-        "test_rows": 14
-      }
-    },
-    "potato__hyderabad": {
-      "commodity": "Potato",
-      "market": "Hyderabad",
-      "artifact": "potato__hyderabad.pkl",
-      "metrics": {
-        "rf_mae": 46.39,
-        "rf_rmse": 58.75,
-        "baseline_mae": 111.18,
-        "baseline_rmse": 125.96,
-        "train_rows": 310,
-        "test_rows": 14
-      }
-    },
-    "potato__mysuru": {
-      "commodity": "Potato",
-      "market": "Mysuru",
-      "artifact": "potato__mysuru.pkl",
-      "metrics": {
-        "rf_mae": 30.36,
-        "rf_rmse": 52.23,
-        "baseline_mae": 76.75,
-        "baseline_rmse": 93.44,
-        "train_rows": 310,
-        "test_rows": 14
-      }
-    },
-    "rice__bengaluru": {
-      "commodity": "Rice",
-      "market": "Bengaluru",
-      "artifact": "rice__bengaluru.pkl",
-      "metrics": {
-        "rf_mae": 54.16,
-        "rf_rmse": 74.32,
-        "baseline_mae": 140.14,
-        "baseline_rmse": 156.34,
-        "train_rows": 310,
-        "test_rows": 14
-      }
-    },
-    "rice__chennai": {
-      "commodity": "Rice",
-      "market": "Chennai",
-      "artifact": "rice__chennai.pkl",
-      "metrics": {
-        "rf_mae": 39.38,
-        "rf_rmse": 68.62,
-        "baseline_mae": 125.87,
-        "baseline_rmse": 143.36,
-        "train_rows": 310,
-        "test_rows": 14
-      }
-    },
-    "rice__hyderabad": {
-      "commodity": "Rice",
-      "market": "Hyderabad",
-      "artifact": "rice__hyderabad.pkl",
-      "metrics": {
-        "rf_mae": 35.39,
-        "rf_rmse": 66.73,
-        "baseline_mae": 117.36,
-        "baseline_rmse": 141.05,
-        "train_rows": 310,
-        "test_rows": 14
-      }
-    },
-    "rice__mysuru": {
-      "commodity": "Rice",
-      "market": "Mysuru",
-      "artifact": "rice__mysuru.pkl",
-      "metrics": {
-        "rf_mae": 43.16,
-        "rf_rmse": 56.11,
-        "baseline_mae": 114.59,
-        "baseline_rmse": 133.34,
-        "train_rows": 310,
-        "test_rows": 14
-      }
-    },
-    "tomato__bengaluru": {
-      "commodity": "Tomato",
-      "market": "Bengaluru",
-      "artifact": "tomato__bengaluru.pkl",
-      "metrics": {
-        "rf_mae": 63.54,
-        "rf_rmse": 89.59,
-        "baseline_mae": 181.51,
-        "baseline_rmse": 201.74,
-        "train_rows": 310,
-        "test_rows": 14
-      }
-    },
-    "tomato__chennai": {
-      "commodity": "Tomato",
-      "market": "Chennai",
-      "artifact": "tomato__chennai.pkl",
-      "metrics": {
-        "rf_mae": 87.61,
-        "rf_rmse": 113.14,
-        "baseline_mae": 179.39,
-        "baseline_rmse": 213.8,
-        "train_rows": 310,
-        "test_rows": 14
-      }
-    },
-    "tomato__hyderabad": {
-      "commodity": "Tomato",
-      "market": "Hyderabad",
-      "artifact": "tomato__hyderabad.pkl",
-      "metrics": {
-        "rf_mae": 62.22,
-        "rf_rmse": 90.81,
-        "baseline_mae": 170.94,
-        "baseline_rmse": 195.05,
-        "train_rows": 310,
-        "test_rows": 14
-      }
-    },
-    "tomato__mysuru": {
-      "commodity": "Tomato",
-      "market": "Mysuru",
-      "artifact": "tomato__mysuru.pkl",
-      "metrics": {
-        "rf_mae": 60.56,
-        "rf_rmse": 88.98,
-        "baseline_mae": 160.37,
-        "baseline_rmse": 194.14,
-        "train_rows": 310,
-        "test_rows": 14
-      }
-    },
-    "wheat__bengaluru": {
-      "commodity": "Wheat",
-      "market": "Bengaluru",
-      "artifact": "wheat__bengaluru.pkl",
-      "metrics": {
-        "rf_mae": 20.94,
-        "rf_rmse": 37.57,
-        "baseline_mae": 75.38,
-        "baseline_rmse": 85.25,
-        "train_rows": 310,
-        "test_rows": 14
-      }
-    },
-    "wheat__chennai": {
-      "commodity": "Wheat",
-      "market": "Chennai",
-      "artifact": "wheat__chennai.pkl",
-      "metrics": {
-        "rf_mae": 24.78,
-        "rf_rmse": 48.51,
-        "baseline_mae": 81.76,
-        "baseline_rmse": 99.4,
-        "train_rows": 310,
-        "test_rows": 14
-      }
-    },
-    "wheat__hyderabad": {
-      "commodity": "Wheat",
-      "market": "Hyderabad",
-      "artifact": "wheat__hyderabad.pkl",
-      "metrics": {
-        "rf_mae": 32.34,
-        "rf_rmse": 55.62,
-        "baseline_mae": 97.08,
-        "baseline_rmse": 110.29,
-        "train_rows": 310,
-        "test_rows": 14
-      }
-    },
-    "wheat__mysuru": {
-      "commodity": "Wheat",
-      "market": "Mysuru",
-      "artifact": "wheat__mysuru.pkl",
-      "metrics": {
-        "rf_mae": 30.19,
-        "rf_rmse": 39.79,
-        "baseline_mae": 76.82,
-        "baseline_rmse": 88.8,
-        "train_rows": 310,
-        "test_rows": 14
-      }
-    }
-  }
-}
-</file>
-
 <file path="ml-service/data/processed/.gitkeep">
 
 </file>
@@ -5921,2170 +5653,6 @@ date,commodity,market,min_price,max_price,modal_price
 2026-11-28,Wheat,Hyderabad,2573.78,3021.4,2797.59
 </file>
 
-<file path="new_18_crops_mandi.csv">
-date,commodity,category,unit,market,min_price,max_price,modal_price
-2026-11-09,Tomato,Vegetables,Quintal,Bengaluru,1852.71,2305.6,2058.57
-2026-11-10,Tomato,Vegetables,Quintal,Bengaluru,1828.87,2275.93,2032.08
-2026-11-11,Tomato,Vegetables,Quintal,Bengaluru,1852.38,2305.18,2058.2
-2026-11-12,Tomato,Vegetables,Quintal,Bengaluru,1858.2,2312.43,2064.67
-2026-11-13,Tomato,Vegetables,Quintal,Bengaluru,1893.9,2356.85,2104.33
-2026-11-14,Tomato,Vegetables,Quintal,Bengaluru,1896.12,2359.62,2106.8
-2026-11-15,Tomato,Vegetables,Quintal,Bengaluru,1911.54,2378.8,2123.93
-2026-11-16,Tomato,Vegetables,Quintal,Bengaluru,1868.26,2324.94,2075.84
-2026-11-17,Tomato,Vegetables,Quintal,Bengaluru,1885.82,2346.79,2095.35
-2026-11-18,Tomato,Vegetables,Quintal,Bengaluru,1860.91,2315.8,2067.68
-2026-11-19,Tomato,Vegetables,Quintal,Bengaluru,1866.1,2322.26,2073.45
-2026-11-20,Tomato,Vegetables,Quintal,Bengaluru,1874.91,2333.22,2083.23
-2026-11-21,Tomato,Vegetables,Quintal,Bengaluru,1839.89,2289.64,2044.32
-2026-11-22,Tomato,Vegetables,Quintal,Bengaluru,1839.86,2289.6,2044.29
-2026-11-23,Tomato,Vegetables,Quintal,Bengaluru,1854.7,2308.07,2060.78
-2026-11-24,Tomato,Vegetables,Quintal,Bengaluru,1838.7,2288.16,2043.0
-2026-11-25,Tomato,Vegetables,Quintal,Bengaluru,1810.97,2253.65,2012.19
-2026-11-26,Tomato,Vegetables,Quintal,Bengaluru,1822.54,2268.04,2025.04
-2026-11-27,Tomato,Vegetables,Quintal,Bengaluru,1827.22,2273.87,2030.24
-2026-11-28,Tomato,Vegetables,Quintal,Bengaluru,1776.99,2211.36,1974.43
-2026-11-29,Tomato,Vegetables,Quintal,Bengaluru,1817.45,2261.72,2019.39
-2026-11-30,Tomato,Vegetables,Quintal,Bengaluru,1809.89,2252.31,2010.99
-2026-12-01,Tomato,Vegetables,Quintal,Bengaluru,1790.75,2228.49,1989.72
-2026-12-02,Tomato,Vegetables,Quintal,Bengaluru,1783.42,2219.37,1981.58
-2026-12-03,Tomato,Vegetables,Quintal,Bengaluru,1832.8,2280.81,2036.44
-2026-12-04,Tomato,Vegetables,Quintal,Bengaluru,1805.27,2246.56,2005.86
-2026-12-05,Tomato,Vegetables,Quintal,Bengaluru,1800.13,2240.16,2000.14
-2026-12-06,Tomato,Vegetables,Quintal,Bengaluru,1809.79,2252.19,2010.88
-2026-12-07,Tomato,Vegetables,Quintal,Bengaluru,1861.42,2316.44,2068.25
-2026-12-08,Tomato,Vegetables,Quintal,Bengaluru,1858.15,2312.36,2064.61
-2026-11-09,Tomato,Vegetables,Quintal,Mysuru,1768.9,2201.29,1965.44
-2026-11-10,Tomato,Vegetables,Quintal,Mysuru,1774.49,2208.25,1971.65
-2026-11-11,Tomato,Vegetables,Quintal,Mysuru,1773.49,2207.02,1970.55
-2026-11-12,Tomato,Vegetables,Quintal,Mysuru,1804.73,2245.88,2005.25
-2026-11-13,Tomato,Vegetables,Quintal,Mysuru,1780.38,2215.58,1978.2
-2026-11-14,Tomato,Vegetables,Quintal,Mysuru,1794.75,2233.47,1994.17
-2026-11-15,Tomato,Vegetables,Quintal,Mysuru,1812.66,2255.76,2014.07
-2026-11-16,Tomato,Vegetables,Quintal,Mysuru,1802.8,2243.48,2003.11
-2026-11-17,Tomato,Vegetables,Quintal,Mysuru,1814.65,2258.23,2016.28
-2026-11-18,Tomato,Vegetables,Quintal,Mysuru,1796.66,2235.84,1996.29
-2026-11-19,Tomato,Vegetables,Quintal,Mysuru,1798.35,2237.95,1998.17
-2026-11-20,Tomato,Vegetables,Quintal,Mysuru,1757.0,2186.49,1952.22
-2026-11-21,Tomato,Vegetables,Quintal,Mysuru,1758.48,2188.33,1953.87
-2026-11-22,Tomato,Vegetables,Quintal,Mysuru,1752.63,2181.05,1947.37
-2026-11-23,Tomato,Vegetables,Quintal,Mysuru,1731.99,2155.36,1924.43
-2026-11-24,Tomato,Vegetables,Quintal,Mysuru,1730.35,2153.32,1922.61
-2026-11-25,Tomato,Vegetables,Quintal,Mysuru,1714.14,2133.15,1904.6
-2026-11-26,Tomato,Vegetables,Quintal,Mysuru,1715.04,2134.27,1905.6
-2026-11-27,Tomato,Vegetables,Quintal,Mysuru,1726.72,2148.81,1918.58
-2026-11-28,Tomato,Vegetables,Quintal,Mysuru,1706.99,2124.25,1896.65
-2026-11-29,Tomato,Vegetables,Quintal,Mysuru,1703.67,2120.13,1892.97
-2026-11-30,Tomato,Vegetables,Quintal,Mysuru,1693.7,2107.72,1881.89
-2026-12-01,Tomato,Vegetables,Quintal,Mysuru,1697.36,2112.26,1885.95
-2026-12-02,Tomato,Vegetables,Quintal,Mysuru,1735.33,2159.52,1928.14
-2026-12-03,Tomato,Vegetables,Quintal,Mysuru,1724.89,2146.54,1916.55
-2026-12-04,Tomato,Vegetables,Quintal,Mysuru,1729.34,2152.07,1921.49
-2026-12-05,Tomato,Vegetables,Quintal,Mysuru,1714.24,2133.28,1904.71
-2026-12-06,Tomato,Vegetables,Quintal,Mysuru,1752.55,2180.95,1947.28
-2026-12-07,Tomato,Vegetables,Quintal,Mysuru,1732.38,2155.85,1924.87
-2026-12-08,Tomato,Vegetables,Quintal,Mysuru,1753.44,2182.06,1948.27
-2026-11-09,Tomato,Vegetables,Quintal,Chennai,1946.98,2422.91,2163.31
-2026-11-10,Tomato,Vegetables,Quintal,Chennai,1937.43,2411.02,2152.7
-2026-11-11,Tomato,Vegetables,Quintal,Chennai,1942.7,2417.59,2158.56
-2026-11-12,Tomato,Vegetables,Quintal,Chennai,1959.09,2437.98,2176.77
-2026-11-13,Tomato,Vegetables,Quintal,Chennai,1975.78,2458.75,2195.31
-2026-11-14,Tomato,Vegetables,Quintal,Chennai,1977.68,2461.11,2197.42
-2026-11-15,Tomato,Vegetables,Quintal,Chennai,1949.82,2426.45,2166.47
-2026-11-16,Tomato,Vegetables,Quintal,Chennai,1939.83,2414.01,2155.37
-2026-11-17,Tomato,Vegetables,Quintal,Chennai,1955.12,2433.04,2172.36
-2026-11-18,Tomato,Vegetables,Quintal,Chennai,1949.05,2425.48,2165.61
-2026-11-19,Tomato,Vegetables,Quintal,Chennai,1940.31,2414.61,2155.9
-2026-11-20,Tomato,Vegetables,Quintal,Chennai,1975.1,2457.9,2194.55
-2026-11-21,Tomato,Vegetables,Quintal,Chennai,1962.4,2442.1,2180.45
-2026-11-22,Tomato,Vegetables,Quintal,Chennai,1920.12,2389.49,2133.47
-2026-11-23,Tomato,Vegetables,Quintal,Chennai,1929.21,2400.8,2143.57
-2026-11-24,Tomato,Vegetables,Quintal,Chennai,1903.65,2368.99,2115.17
-2026-11-25,Tomato,Vegetables,Quintal,Chennai,1923.37,2393.53,2137.08
-2026-11-26,Tomato,Vegetables,Quintal,Chennai,1887.93,2349.42,2097.7
-2026-11-27,Tomato,Vegetables,Quintal,Chennai,1868.96,2325.81,2076.62
-2026-11-28,Tomato,Vegetables,Quintal,Chennai,1861.89,2317.02,2068.77
-2026-11-29,Tomato,Vegetables,Quintal,Chennai,1876.08,2334.67,2084.53
-2026-11-30,Tomato,Vegetables,Quintal,Chennai,1857.22,2311.21,2063.58
-2026-12-01,Tomato,Vegetables,Quintal,Chennai,1876.45,2335.13,2084.94
-2026-12-02,Tomato,Vegetables,Quintal,Chennai,1897.5,2361.33,2108.33
-2026-12-03,Tomato,Vegetables,Quintal,Chennai,1874.0,2332.09,2082.22
-2026-12-04,Tomato,Vegetables,Quintal,Chennai,1870.74,2328.03,2078.6
-2026-12-05,Tomato,Vegetables,Quintal,Chennai,1924.22,2394.58,2138.02
-2026-12-06,Tomato,Vegetables,Quintal,Chennai,1905.95,2371.85,2117.72
-2026-12-07,Tomato,Vegetables,Quintal,Chennai,1892.33,2354.9,2102.59
-2026-12-08,Tomato,Vegetables,Quintal,Chennai,1900.43,2364.98,2111.59
-2026-11-09,Tomato,Vegetables,Quintal,Hyderabad,1786.92,2223.73,1985.47
-2026-11-10,Tomato,Vegetables,Quintal,Hyderabad,1824.98,2271.08,2027.75
-2026-11-11,Tomato,Vegetables,Quintal,Hyderabad,1843.38,2293.98,2048.2
-2026-11-12,Tomato,Vegetables,Quintal,Hyderabad,1831.83,2279.61,2035.37
-2026-11-13,Tomato,Vegetables,Quintal,Hyderabad,1819.52,2264.29,2021.69
-2026-11-14,Tomato,Vegetables,Quintal,Hyderabad,1842.19,2292.51,2046.88
-2026-11-15,Tomato,Vegetables,Quintal,Hyderabad,1878.95,2338.25,2087.72
-2026-11-16,Tomato,Vegetables,Quintal,Hyderabad,1854.87,2308.29,2060.97
-2026-11-17,Tomato,Vegetables,Quintal,Hyderabad,1877.89,2336.92,2086.54
-2026-11-18,Tomato,Vegetables,Quintal,Hyderabad,1868.77,2325.58,2076.41
-2026-11-19,Tomato,Vegetables,Quintal,Hyderabad,1817.55,2261.84,2019.5
-2026-11-20,Tomato,Vegetables,Quintal,Hyderabad,1849.1,2301.1,2054.55
-2026-11-21,Tomato,Vegetables,Quintal,Hyderabad,1838.63,2288.07,2042.92
-2026-11-22,Tomato,Vegetables,Quintal,Hyderabad,1821.41,2266.64,2023.79
-2026-11-23,Tomato,Vegetables,Quintal,Hyderabad,1796.83,2236.06,1996.48
-2026-11-24,Tomato,Vegetables,Quintal,Hyderabad,1807.13,2248.87,2007.92
-2026-11-25,Tomato,Vegetables,Quintal,Hyderabad,1768.85,2201.24,1965.39
-2026-11-26,Tomato,Vegetables,Quintal,Hyderabad,1777.71,2212.26,1975.23
-2026-11-27,Tomato,Vegetables,Quintal,Hyderabad,1771.38,2204.38,1968.2
-2026-11-28,Tomato,Vegetables,Quintal,Hyderabad,1792.84,2231.08,1992.04
-2026-11-29,Tomato,Vegetables,Quintal,Hyderabad,1784.9,2221.21,1983.22
-2026-11-30,Tomato,Vegetables,Quintal,Hyderabad,1750.11,2177.92,1944.57
-2026-12-01,Tomato,Vegetables,Quintal,Hyderabad,1763.63,2194.74,1959.59
-2026-12-02,Tomato,Vegetables,Quintal,Hyderabad,1749.01,2176.55,1943.35
-2026-12-03,Tomato,Vegetables,Quintal,Hyderabad,1793.72,2232.18,1993.02
-2026-12-04,Tomato,Vegetables,Quintal,Hyderabad,1798.14,2237.68,1997.93
-2026-12-05,Tomato,Vegetables,Quintal,Hyderabad,1775.29,2209.24,1972.54
-2026-12-06,Tomato,Vegetables,Quintal,Hyderabad,1803.01,2243.74,2003.34
-2026-12-07,Tomato,Vegetables,Quintal,Hyderabad,1811.26,2254.01,2012.51
-2026-12-08,Tomato,Vegetables,Quintal,Hyderabad,1796.53,2235.68,1996.14
-2026-11-09,Potato,Vegetables,Quintal,Bengaluru,1542.05,1919.0,1713.39
-2026-11-10,Potato,Vegetables,Quintal,Bengaluru,1540.24,1916.75,1711.38
-2026-11-11,Potato,Vegetables,Quintal,Bengaluru,1559.23,1940.38,1732.48
-2026-11-12,Potato,Vegetables,Quintal,Bengaluru,1555.05,1935.17,1727.83
-2026-11-13,Potato,Vegetables,Quintal,Bengaluru,1536.77,1912.42,1707.52
-2026-11-14,Potato,Vegetables,Quintal,Bengaluru,1556.21,1936.61,1729.12
-2026-11-15,Potato,Vegetables,Quintal,Bengaluru,1545.12,1922.82,1716.8
-2026-11-16,Potato,Vegetables,Quintal,Bengaluru,1587.94,1976.11,1764.38
-2026-11-17,Potato,Vegetables,Quintal,Bengaluru,1584.82,1972.22,1760.91
-2026-11-18,Potato,Vegetables,Quintal,Bengaluru,1580.0,1966.23,1755.56
-2026-11-19,Potato,Vegetables,Quintal,Bengaluru,1551.58,1930.86,1723.98
-2026-11-20,Potato,Vegetables,Quintal,Bengaluru,1534.27,1909.31,1704.74
-2026-11-21,Potato,Vegetables,Quintal,Bengaluru,1564.84,1947.36,1738.71
-2026-11-22,Potato,Vegetables,Quintal,Bengaluru,1560.08,1941.43,1733.42
-2026-11-23,Potato,Vegetables,Quintal,Bengaluru,1512.14,1881.78,1680.16
-2026-11-24,Potato,Vegetables,Quintal,Bengaluru,1522.07,1894.13,1691.19
-2026-11-25,Potato,Vegetables,Quintal,Bengaluru,1494.84,1860.24,1660.93
-2026-11-26,Potato,Vegetables,Quintal,Bengaluru,1519.24,1890.6,1688.04
-2026-11-27,Potato,Vegetables,Quintal,Bengaluru,1513.25,1883.16,1681.39
-2026-11-28,Potato,Vegetables,Quintal,Bengaluru,1479.19,1840.78,1643.55
-2026-11-29,Potato,Vegetables,Quintal,Bengaluru,1491.98,1856.69,1657.76
-2026-11-30,Potato,Vegetables,Quintal,Bengaluru,1494.07,1859.29,1660.08
-2026-12-01,Potato,Vegetables,Quintal,Bengaluru,1481.56,1843.72,1646.18
-2026-12-02,Potato,Vegetables,Quintal,Bengaluru,1511.85,1881.41,1679.83
-2026-12-03,Potato,Vegetables,Quintal,Bengaluru,1495.36,1860.89,1661.51
-2026-12-04,Potato,Vegetables,Quintal,Bengaluru,1491.33,1855.87,1657.03
-2026-12-05,Potato,Vegetables,Quintal,Bengaluru,1513.29,1883.2,1681.43
-2026-12-06,Potato,Vegetables,Quintal,Bengaluru,1529.87,1903.83,1699.85
-2026-12-07,Potato,Vegetables,Quintal,Bengaluru,1513.95,1884.03,1682.17
-2026-12-08,Potato,Vegetables,Quintal,Bengaluru,1527.5,1900.89,1697.22
-2026-11-09,Potato,Vegetables,Quintal,Mysuru,1475.09,1835.67,1638.99
-2026-11-10,Potato,Vegetables,Quintal,Mysuru,1468.04,1826.9,1631.16
-2026-11-11,Potato,Vegetables,Quintal,Mysuru,1466.42,1824.88,1629.36
-2026-11-12,Potato,Vegetables,Quintal,Mysuru,1476.74,1837.72,1640.82
-2026-11-13,Potato,Vegetables,Quintal,Mysuru,1465.18,1823.34,1627.98
-2026-11-14,Potato,Vegetables,Quintal,Mysuru,1474.07,1834.39,1637.85
-2026-11-15,Potato,Vegetables,Quintal,Mysuru,1481.76,1843.97,1646.4
-2026-11-16,Potato,Vegetables,Quintal,Mysuru,1493.69,1858.81,1659.65
-2026-11-17,Potato,Vegetables,Quintal,Mysuru,1477.3,1838.41,1641.44
-2026-11-18,Potato,Vegetables,Quintal,Mysuru,1474.34,1834.74,1638.16
-2026-11-19,Potato,Vegetables,Quintal,Mysuru,1463.69,1821.48,1626.32
-2026-11-20,Potato,Vegetables,Quintal,Mysuru,1482.54,1844.94,1647.27
-2026-11-21,Potato,Vegetables,Quintal,Mysuru,1458.3,1814.77,1620.33
-2026-11-22,Potato,Vegetables,Quintal,Mysuru,1480.27,1842.11,1644.74
-2026-11-23,Potato,Vegetables,Quintal,Mysuru,1470.29,1829.69,1633.65
-2026-11-24,Potato,Vegetables,Quintal,Mysuru,1427.86,1776.89,1586.51
-2026-11-25,Potato,Vegetables,Quintal,Mysuru,1427.46,1776.4,1586.07
-2026-11-26,Potato,Vegetables,Quintal,Mysuru,1439.28,1791.1,1599.2
-2026-11-27,Potato,Vegetables,Quintal,Mysuru,1413.54,1759.07,1570.6
-2026-11-28,Potato,Vegetables,Quintal,Mysuru,1405.4,1748.95,1561.56
-2026-11-29,Potato,Vegetables,Quintal,Mysuru,1437.45,1788.83,1597.17
-2026-11-30,Potato,Vegetables,Quintal,Mysuru,1420.3,1767.48,1578.11
-2026-12-01,Potato,Vegetables,Quintal,Mysuru,1416.54,1762.8,1573.93
-2026-12-02,Potato,Vegetables,Quintal,Mysuru,1432.42,1782.57,1591.58
-2026-12-03,Potato,Vegetables,Quintal,Mysuru,1437.35,1788.71,1597.06
-2026-12-04,Potato,Vegetables,Quintal,Mysuru,1415.84,1761.93,1573.15
-2026-12-05,Potato,Vegetables,Quintal,Mysuru,1418.33,1765.03,1575.92
-2026-12-06,Potato,Vegetables,Quintal,Mysuru,1440.34,1792.43,1600.38
-2026-12-07,Potato,Vegetables,Quintal,Mysuru,1447.96,1801.9,1608.84
-2026-12-08,Potato,Vegetables,Quintal,Mysuru,1457.9,1814.28,1619.89
-2026-11-09,Potato,Vegetables,Quintal,Chennai,1602.14,1993.77,1780.15
-2026-11-10,Potato,Vegetables,Quintal,Chennai,1608.25,2001.37,1786.94
-2026-11-11,Potato,Vegetables,Quintal,Chennai,1631.41,2030.2,1812.68
-2026-11-12,Potato,Vegetables,Quintal,Chennai,1596.63,1986.91,1774.03
-2026-11-13,Potato,Vegetables,Quintal,Chennai,1617.44,2012.81,1797.15
-2026-11-14,Potato,Vegetables,Quintal,Chennai,1619.18,2014.98,1799.09
-2026-11-15,Potato,Vegetables,Quintal,Chennai,1647.13,2049.76,1830.14
-2026-11-16,Potato,Vegetables,Quintal,Chennai,1618.97,2014.72,1798.86
-2026-11-17,Potato,Vegetables,Quintal,Chennai,1615.35,2010.21,1794.83
-2026-11-18,Potato,Vegetables,Quintal,Chennai,1624.92,2022.13,1805.47
-2026-11-19,Potato,Vegetables,Quintal,Chennai,1619.11,2014.89,1799.01
-2026-11-20,Potato,Vegetables,Quintal,Chennai,1606.17,1998.79,1784.63
-2026-11-21,Potato,Vegetables,Quintal,Chennai,1597.45,1987.93,1774.94
-2026-11-22,Potato,Vegetables,Quintal,Chennai,1621.35,2017.68,1801.5
-2026-11-23,Potato,Vegetables,Quintal,Chennai,1589.7,1978.29,1766.33
-2026-11-24,Potato,Vegetables,Quintal,Chennai,1600.87,1992.19,1778.74
-2026-11-25,Potato,Vegetables,Quintal,Chennai,1577.6,1963.24,1752.89
-2026-11-26,Potato,Vegetables,Quintal,Chennai,1546.11,1924.05,1717.9
-2026-11-27,Potato,Vegetables,Quintal,Chennai,1584.93,1972.35,1761.03
-2026-11-28,Potato,Vegetables,Quintal,Chennai,1572.15,1956.45,1746.83
-2026-11-29,Potato,Vegetables,Quintal,Chennai,1575.23,1960.28,1750.25
-2026-11-30,Potato,Vegetables,Quintal,Chennai,1571.81,1956.04,1746.46
-2026-12-01,Potato,Vegetables,Quintal,Chennai,1568.68,1952.14,1742.98
-2026-12-02,Potato,Vegetables,Quintal,Chennai,1538.61,1914.72,1709.57
-2026-12-03,Potato,Vegetables,Quintal,Chennai,1558.16,1939.04,1731.29
-2026-12-04,Potato,Vegetables,Quintal,Chennai,1551.08,1930.23,1723.42
-2026-12-05,Potato,Vegetables,Quintal,Chennai,1567.21,1950.31,1741.35
-2026-12-06,Potato,Vegetables,Quintal,Chennai,1559.02,1940.11,1732.24
-2026-12-07,Potato,Vegetables,Quintal,Chennai,1583.0,1969.96,1758.89
-2026-12-08,Potato,Vegetables,Quintal,Chennai,1620.76,2016.94,1800.84
-2026-11-09,Potato,Vegetables,Quintal,Hyderabad,1488.83,1852.77,1654.26
-2026-11-10,Potato,Vegetables,Quintal,Hyderabad,1520.44,1892.11,1689.38
-2026-11-11,Potato,Vegetables,Quintal,Hyderabad,1513.49,1883.46,1681.66
-2026-11-12,Potato,Vegetables,Quintal,Hyderabad,1519.12,1890.46,1687.91
-2026-11-13,Potato,Vegetables,Quintal,Hyderabad,1549.07,1927.73,1721.19
-2026-11-14,Potato,Vegetables,Quintal,Hyderabad,1555.28,1935.46,1728.09
-2026-11-15,Potato,Vegetables,Quintal,Hyderabad,1538.34,1914.38,1709.27
-2026-11-16,Potato,Vegetables,Quintal,Hyderabad,1546.7,1924.79,1718.56
-2026-11-17,Potato,Vegetables,Quintal,Hyderabad,1520.56,1892.25,1689.51
-2026-11-18,Potato,Vegetables,Quintal,Hyderabad,1524.34,1896.96,1693.71
-2026-11-19,Potato,Vegetables,Quintal,Hyderabad,1550.3,1929.26,1722.55
-2026-11-20,Potato,Vegetables,Quintal,Hyderabad,1527.03,1900.3,1696.7
-2026-11-21,Potato,Vegetables,Quintal,Hyderabad,1518.44,1889.61,1687.15
-2026-11-22,Potato,Vegetables,Quintal,Hyderabad,1519.93,1891.47,1688.81
-2026-11-23,Potato,Vegetables,Quintal,Hyderabad,1480.63,1842.56,1645.14
-2026-11-24,Potato,Vegetables,Quintal,Hyderabad,1496.04,1861.74,1662.27
-2026-11-25,Potato,Vegetables,Quintal,Hyderabad,1484.45,1847.32,1649.39
-2026-11-26,Potato,Vegetables,Quintal,Hyderabad,1492.99,1857.95,1658.88
-2026-11-27,Potato,Vegetables,Quintal,Hyderabad,1455.62,1811.44,1617.36
-2026-11-28,Potato,Vegetables,Quintal,Hyderabad,1487.05,1850.55,1652.28
-2026-11-29,Potato,Vegetables,Quintal,Hyderabad,1444.37,1797.43,1604.85
-2026-11-30,Potato,Vegetables,Quintal,Hyderabad,1447.82,1801.73,1608.69
-2026-12-01,Potato,Vegetables,Quintal,Hyderabad,1466.78,1825.32,1629.75
-2026-12-02,Potato,Vegetables,Quintal,Hyderabad,1472.73,1832.73,1636.37
-2026-12-03,Potato,Vegetables,Quintal,Hyderabad,1457.0,1813.16,1618.89
-2026-12-04,Potato,Vegetables,Quintal,Hyderabad,1457.37,1813.62,1619.3
-2026-12-05,Potato,Vegetables,Quintal,Hyderabad,1498.81,1865.18,1665.34
-2026-12-06,Potato,Vegetables,Quintal,Hyderabad,1477.51,1838.68,1641.68
-2026-12-07,Potato,Vegetables,Quintal,Hyderabad,1501.37,1868.37,1668.19
-2026-12-08,Potato,Vegetables,Quintal,Hyderabad,1510.79,1880.09,1678.65
-2026-11-09,Onion,Vegetables,Quintal,Bengaluru,1571.18,1955.25,1745.76
-2026-11-10,Onion,Vegetables,Quintal,Bengaluru,1587.64,1975.72,1764.04
-2026-11-11,Onion,Vegetables,Quintal,Bengaluru,1593.01,1982.41,1770.01
-2026-11-12,Onion,Vegetables,Quintal,Bengaluru,1619.89,2015.87,1799.88
-2026-11-13,Onion,Vegetables,Quintal,Bengaluru,1591.6,1980.65,1768.44
-2026-11-14,Onion,Vegetables,Quintal,Bengaluru,1620.5,2016.63,1800.56
-2026-11-15,Onion,Vegetables,Quintal,Bengaluru,1600.92,1992.26,1778.8
-2026-11-16,Onion,Vegetables,Quintal,Bengaluru,1609.44,2002.86,1788.27
-2026-11-17,Onion,Vegetables,Quintal,Bengaluru,1621.65,2018.05,1801.83
-2026-11-18,Onion,Vegetables,Quintal,Bengaluru,1601.35,1992.79,1779.28
-2026-11-19,Onion,Vegetables,Quintal,Bengaluru,1597.63,1988.16,1775.14
-2026-11-20,Onion,Vegetables,Quintal,Bengaluru,1612.18,2006.27,1791.31
-2026-11-21,Onion,Vegetables,Quintal,Bengaluru,1572.8,1957.27,1747.56
-2026-11-22,Onion,Vegetables,Quintal,Bengaluru,1582.88,1969.8,1758.75
-2026-11-23,Onion,Vegetables,Quintal,Bengaluru,1599.75,1990.8,1777.5
-2026-11-24,Onion,Vegetables,Quintal,Bengaluru,1590.94,1979.84,1767.71
-2026-11-25,Onion,Vegetables,Quintal,Bengaluru,1539.0,1915.2,1710.0
-2026-11-26,Onion,Vegetables,Quintal,Bengaluru,1538.06,1914.02,1708.95
-2026-11-27,Onion,Vegetables,Quintal,Bengaluru,1534.1,1909.11,1704.56
-2026-11-28,Onion,Vegetables,Quintal,Bengaluru,1560.74,1942.25,1734.15
-2026-11-29,Onion,Vegetables,Quintal,Bengaluru,1555.03,1935.15,1727.81
-2026-11-30,Onion,Vegetables,Quintal,Bengaluru,1553.59,1933.36,1726.21
-2026-12-01,Onion,Vegetables,Quintal,Bengaluru,1530.07,1904.09,1700.08
-2026-12-02,Onion,Vegetables,Quintal,Bengaluru,1522.54,1894.72,1691.71
-2026-12-03,Onion,Vegetables,Quintal,Bengaluru,1558.75,1939.77,1731.94
-2026-12-04,Onion,Vegetables,Quintal,Bengaluru,1558.43,1939.38,1731.59
-2026-12-05,Onion,Vegetables,Quintal,Bengaluru,1561.21,1942.84,1734.68
-2026-12-06,Onion,Vegetables,Quintal,Bengaluru,1587.02,1974.96,1763.36
-2026-12-07,Onion,Vegetables,Quintal,Bengaluru,1579.88,1966.07,1755.42
-2026-12-08,Onion,Vegetables,Quintal,Bengaluru,1558.07,1938.93,1731.19
-2026-11-09,Onion,Vegetables,Quintal,Mysuru,1510.49,1879.72,1678.32
-2026-11-10,Onion,Vegetables,Quintal,Mysuru,1495.49,1861.05,1661.65
-2026-11-11,Onion,Vegetables,Quintal,Mysuru,1519.67,1891.14,1688.52
-2026-11-12,Onion,Vegetables,Quintal,Mysuru,1539.08,1915.3,1710.09
-2026-11-13,Onion,Vegetables,Quintal,Mysuru,1508.88,1877.71,1676.53
-2026-11-14,Onion,Vegetables,Quintal,Mysuru,1512.51,1882.24,1680.57
-2026-11-15,Onion,Vegetables,Quintal,Mysuru,1514.97,1885.3,1683.3
-2026-11-16,Onion,Vegetables,Quintal,Mysuru,1536.04,1911.52,1706.71
-2026-11-17,Onion,Vegetables,Quintal,Mysuru,1522.64,1894.84,1691.82
-2026-11-18,Onion,Vegetables,Quintal,Mysuru,1534.97,1910.18,1705.52
-2026-11-19,Onion,Vegetables,Quintal,Mysuru,1535.76,1911.17,1706.4
-2026-11-20,Onion,Vegetables,Quintal,Mysuru,1506.96,1875.33,1674.4
-2026-11-21,Onion,Vegetables,Quintal,Mysuru,1519.38,1890.78,1688.2
-2026-11-22,Onion,Vegetables,Quintal,Mysuru,1495.01,1860.45,1661.12
-2026-11-23,Onion,Vegetables,Quintal,Mysuru,1496.87,1862.77,1663.19
-2026-11-24,Onion,Vegetables,Quintal,Mysuru,1507.32,1875.78,1674.8
-2026-11-25,Onion,Vegetables,Quintal,Mysuru,1496.74,1862.6,1663.04
-2026-11-26,Onion,Vegetables,Quintal,Mysuru,1455.72,1811.57,1617.47
-2026-11-27,Onion,Vegetables,Quintal,Mysuru,1464.51,1822.5,1627.23
-2026-11-28,Onion,Vegetables,Quintal,Mysuru,1453.22,1808.45,1614.69
-2026-11-29,Onion,Vegetables,Quintal,Mysuru,1437.89,1789.38,1597.66
-2026-11-30,Onion,Vegetables,Quintal,Mysuru,1471.05,1830.64,1634.5
-2026-12-01,Onion,Vegetables,Quintal,Mysuru,1465.58,1823.83,1628.42
-2026-12-02,Onion,Vegetables,Quintal,Mysuru,1451.1,1805.81,1612.33
-2026-12-03,Onion,Vegetables,Quintal,Mysuru,1476.66,1837.62,1640.73
-2026-12-04,Onion,Vegetables,Quintal,Mysuru,1473.69,1833.92,1637.43
-2026-12-05,Onion,Vegetables,Quintal,Mysuru,1474.89,1835.42,1638.77
-2026-12-06,Onion,Vegetables,Quintal,Mysuru,1463.79,1821.6,1626.43
-2026-12-07,Onion,Vegetables,Quintal,Mysuru,1474.9,1835.43,1638.78
-2026-12-08,Onion,Vegetables,Quintal,Mysuru,1519.45,1890.87,1688.28
-2026-11-09,Onion,Vegetables,Quintal,Chennai,1657.85,2063.1,1842.05
-2026-11-10,Onion,Vegetables,Quintal,Chennai,1649.27,2052.42,1832.52
-2026-11-11,Onion,Vegetables,Quintal,Chennai,1672.05,2080.77,1857.83
-2026-11-12,Onion,Vegetables,Quintal,Chennai,1667.38,2074.96,1852.64
-2026-11-13,Onion,Vegetables,Quintal,Chennai,1652.5,2056.44,1836.11
-2026-11-14,Onion,Vegetables,Quintal,Chennai,1656.4,2061.29,1840.44
-2026-11-15,Onion,Vegetables,Quintal,Chennai,1668.38,2076.2,1853.75
-2026-11-16,Onion,Vegetables,Quintal,Chennai,1698.55,2113.75,1887.28
-2026-11-17,Onion,Vegetables,Quintal,Chennai,1692.63,2106.38,1880.7
-2026-11-18,Onion,Vegetables,Quintal,Chennai,1692.96,2106.8,1881.07
-2026-11-19,Onion,Vegetables,Quintal,Chennai,1690.16,2103.32,1877.96
-2026-11-20,Onion,Vegetables,Quintal,Chennai,1650.04,2053.39,1833.38
-2026-11-21,Onion,Vegetables,Quintal,Chennai,1644.42,2046.39,1827.13
-2026-11-22,Onion,Vegetables,Quintal,Chennai,1628.72,2026.85,1809.69
-2026-11-23,Onion,Vegetables,Quintal,Chennai,1653.01,2057.08,1836.68
-2026-11-24,Onion,Vegetables,Quintal,Chennai,1649.07,2052.18,1832.3
-2026-11-25,Onion,Vegetables,Quintal,Chennai,1616.93,2012.18,1796.59
-2026-11-26,Onion,Vegetables,Quintal,Chennai,1619.6,2015.51,1799.56
-2026-11-27,Onion,Vegetables,Quintal,Chennai,1590.03,1978.7,1766.7
-2026-11-28,Onion,Vegetables,Quintal,Chennai,1623.0,2019.73,1803.33
-2026-11-29,Onion,Vegetables,Quintal,Chennai,1616.43,2011.55,1796.03
-2026-11-30,Onion,Vegetables,Quintal,Chennai,1620.49,2016.62,1800.55
-2026-12-01,Onion,Vegetables,Quintal,Chennai,1612.96,2007.24,1792.18
-2026-12-02,Onion,Vegetables,Quintal,Chennai,1619.0,2014.76,1798.89
-2026-12-03,Onion,Vegetables,Quintal,Chennai,1581.35,1967.9,1757.05
-2026-12-04,Onion,Vegetables,Quintal,Chennai,1622.39,2018.97,1802.65
-2026-12-05,Onion,Vegetables,Quintal,Chennai,1609.93,2003.47,1788.81
-2026-12-06,Onion,Vegetables,Quintal,Chennai,1647.73,2050.51,1830.81
-2026-12-07,Onion,Vegetables,Quintal,Chennai,1650.36,2053.78,1833.73
-2026-12-08,Onion,Vegetables,Quintal,Chennai,1662.46,2068.84,1847.18
-2026-11-09,Onion,Vegetables,Quintal,Hyderabad,1557.89,1938.71,1730.99
-2026-11-10,Onion,Vegetables,Quintal,Hyderabad,1541.21,1917.94,1712.45
-2026-11-11,Onion,Vegetables,Quintal,Hyderabad,1573.4,1958.01,1748.22
-2026-11-12,Onion,Vegetables,Quintal,Hyderabad,1549.21,1927.91,1721.35
-2026-11-13,Onion,Vegetables,Quintal,Hyderabad,1590.69,1979.52,1767.43
-2026-11-14,Onion,Vegetables,Quintal,Hyderabad,1594.68,1984.49,1771.87
-2026-11-15,Onion,Vegetables,Quintal,Hyderabad,1568.15,1951.48,1742.39
-2026-11-16,Onion,Vegetables,Quintal,Hyderabad,1596.74,1987.06,1774.16
-2026-11-17,Onion,Vegetables,Quintal,Hyderabad,1579.43,1965.51,1754.92
-2026-11-18,Onion,Vegetables,Quintal,Hyderabad,1569.56,1953.24,1743.96
-2026-11-19,Onion,Vegetables,Quintal,Hyderabad,1587.86,1976.0,1764.29
-2026-11-20,Onion,Vegetables,Quintal,Hyderabad,1555.66,1935.93,1728.51
-2026-11-21,Onion,Vegetables,Quintal,Hyderabad,1539.09,1915.31,1710.1
-2026-11-22,Onion,Vegetables,Quintal,Hyderabad,1538.94,1915.12,1709.93
-2026-11-23,Onion,Vegetables,Quintal,Hyderabad,1536.72,1912.37,1707.47
-2026-11-24,Onion,Vegetables,Quintal,Hyderabad,1553.02,1932.65,1725.58
-2026-11-25,Onion,Vegetables,Quintal,Hyderabad,1549.6,1928.39,1721.78
-2026-11-26,Onion,Vegetables,Quintal,Hyderabad,1510.34,1879.54,1678.16
-2026-11-27,Onion,Vegetables,Quintal,Hyderabad,1520.85,1892.61,1689.83
-2026-11-28,Onion,Vegetables,Quintal,Hyderabad,1504.81,1872.65,1672.01
-2026-11-29,Onion,Vegetables,Quintal,Hyderabad,1528.57,1902.22,1698.41
-2026-11-30,Onion,Vegetables,Quintal,Hyderabad,1506.63,1874.91,1674.03
-2026-12-01,Onion,Vegetables,Quintal,Hyderabad,1525.85,1898.84,1695.39
-2026-12-02,Onion,Vegetables,Quintal,Hyderabad,1490.13,1854.38,1655.7
-2026-12-03,Onion,Vegetables,Quintal,Hyderabad,1533.9,1908.85,1704.33
-2026-12-04,Onion,Vegetables,Quintal,Hyderabad,1502.96,1870.34,1669.95
-2026-12-05,Onion,Vegetables,Quintal,Hyderabad,1546.24,1924.2,1718.04
-2026-12-06,Onion,Vegetables,Quintal,Hyderabad,1521.86,1893.86,1690.95
-2026-12-07,Onion,Vegetables,Quintal,Hyderabad,1523.02,1895.31,1692.24
-2026-12-08,Onion,Vegetables,Quintal,Hyderabad,1546.67,1924.74,1718.52
-2026-11-09,Rice,Grains,Quintal,Bengaluru,3669.99,4567.1,4077.77
-2026-11-10,Rice,Grains,Quintal,Bengaluru,3644.71,4535.64,4049.68
-2026-11-11,Rice,Grains,Quintal,Bengaluru,3695.8,4599.21,4106.44
-2026-11-12,Rice,Grains,Quintal,Bengaluru,3702.6,4607.68,4114.0
-2026-11-13,Rice,Grains,Quintal,Bengaluru,3703.19,4608.42,4114.66
-2026-11-14,Rice,Grains,Quintal,Bengaluru,3735.04,4648.04,4150.04
-2026-11-15,Rice,Grains,Quintal,Bengaluru,3706.75,4612.84,4118.61
-2026-11-16,Rice,Grains,Quintal,Bengaluru,3758.95,4677.8,4176.61
-2026-11-17,Rice,Grains,Quintal,Bengaluru,3679.69,4579.16,4088.54
-2026-11-18,Rice,Grains,Quintal,Bengaluru,3774.39,4697.02,4193.77
-2026-11-19,Rice,Grains,Quintal,Bengaluru,3721.67,4631.41,4135.19
-2026-11-20,Rice,Grains,Quintal,Bengaluru,3727.5,4638.67,4141.67
-2026-11-21,Rice,Grains,Quintal,Bengaluru,3713.13,4620.78,4125.7
-2026-11-22,Rice,Grains,Quintal,Bengaluru,3686.45,4587.58,4096.05
-2026-11-23,Rice,Grains,Quintal,Bengaluru,3632.93,4520.98,4036.59
-2026-11-24,Rice,Grains,Quintal,Bengaluru,3580.61,4455.88,3978.46
-2026-11-25,Rice,Grains,Quintal,Bengaluru,3626.31,4512.74,4029.23
-2026-11-26,Rice,Grains,Quintal,Bengaluru,3572.29,4445.52,3969.21
-2026-11-27,Rice,Grains,Quintal,Bengaluru,3555.68,4424.85,3950.76
-2026-11-28,Rice,Grains,Quintal,Bengaluru,3602.66,4483.32,4002.96
-2026-11-29,Rice,Grains,Quintal,Bengaluru,3581.15,4456.55,3979.06
-2026-11-30,Rice,Grains,Quintal,Bengaluru,3532.13,4395.54,3924.59
-2026-12-01,Rice,Grains,Quintal,Bengaluru,3534.43,4398.41,3927.15
-2026-12-02,Rice,Grains,Quintal,Bengaluru,3551.0,4419.03,3945.56
-2026-12-03,Rice,Grains,Quintal,Bengaluru,3560.21,4430.48,3955.79
-2026-12-04,Rice,Grains,Quintal,Bengaluru,3562.05,4432.77,3957.83
-2026-12-05,Rice,Grains,Quintal,Bengaluru,3560.12,4430.37,3955.69
-2026-12-06,Rice,Grains,Quintal,Bengaluru,3610.84,4493.48,4012.04
-2026-12-07,Rice,Grains,Quintal,Bengaluru,3687.61,4589.02,4097.34
-2026-12-08,Rice,Grains,Quintal,Bengaluru,3679.02,4578.34,4087.8
-2026-11-09,Rice,Grains,Quintal,Mysuru,3504.59,4361.27,3893.99
-2026-11-10,Rice,Grains,Quintal,Mysuru,3493.83,4347.87,3882.03
-2026-11-11,Rice,Grains,Quintal,Mysuru,3479.29,4329.79,3865.88
-2026-11-12,Rice,Grains,Quintal,Mysuru,3521.26,4382.01,3912.51
-2026-11-13,Rice,Grains,Quintal,Mysuru,3478.06,4328.25,3864.51
-2026-11-14,Rice,Grains,Quintal,Mysuru,3518.2,4378.2,3909.11
-2026-11-15,Rice,Grains,Quintal,Mysuru,3539.61,4404.85,3932.9
-2026-11-16,Rice,Grains,Quintal,Mysuru,3557.62,4427.26,3952.91
-2026-11-17,Rice,Grains,Quintal,Mysuru,3563.54,4434.63,3959.49
-2026-11-18,Rice,Grains,Quintal,Mysuru,3537.83,4402.63,3930.92
-2026-11-19,Rice,Grains,Quintal,Mysuru,3525.58,4387.39,3917.31
-2026-11-20,Rice,Grains,Quintal,Mysuru,3488.59,4341.36,3876.21
-2026-11-21,Rice,Grains,Quintal,Mysuru,3499.55,4355.0,3888.39
-2026-11-22,Rice,Grains,Quintal,Mysuru,3526.07,4388.0,3917.86
-2026-11-23,Rice,Grains,Quintal,Mysuru,3496.14,4350.75,3884.6
-2026-11-24,Rice,Grains,Quintal,Mysuru,3411.94,4245.96,3791.04
-2026-11-25,Rice,Grains,Quintal,Mysuru,3384.79,4212.19,3760.88
-2026-11-26,Rice,Grains,Quintal,Mysuru,3412.93,4247.2,3792.14
-2026-11-27,Rice,Grains,Quintal,Mysuru,3411.05,4244.86,3790.05
-2026-11-28,Rice,Grains,Quintal,Mysuru,3369.25,4192.84,3743.61
-2026-11-29,Rice,Grains,Quintal,Mysuru,3412.35,4246.48,3791.5
-2026-11-30,Rice,Grains,Quintal,Mysuru,3402.36,4234.05,3780.4
-2026-12-01,Rice,Grains,Quintal,Mysuru,3395.47,4225.48,3772.75
-2026-12-02,Rice,Grains,Quintal,Mysuru,3354.36,4174.32,3727.07
-2026-12-03,Rice,Grains,Quintal,Mysuru,3361.09,4182.68,3734.54
-2026-12-04,Rice,Grains,Quintal,Mysuru,3355.77,4176.07,3728.63
-2026-12-05,Rice,Grains,Quintal,Mysuru,3394.33,4224.06,3771.48
-2026-12-06,Rice,Grains,Quintal,Mysuru,3435.97,4275.88,3817.75
-2026-12-07,Rice,Grains,Quintal,Mysuru,3493.81,4347.85,3882.01
-2026-12-08,Rice,Grains,Quintal,Mysuru,3432.28,4271.28,3813.64
-2026-11-09,Rice,Grains,Quintal,Chennai,3781.07,4705.33,4201.19
-2026-11-10,Rice,Grains,Quintal,Chennai,3826.45,4761.8,4251.61
-2026-11-11,Rice,Grains,Quintal,Chennai,3796.79,4724.9,4218.66
-2026-11-12,Rice,Grains,Quintal,Chennai,3871.74,4818.16,4301.93
-2026-11-13,Rice,Grains,Quintal,Chennai,3863.74,4808.2,4293.04
-2026-11-14,Rice,Grains,Quintal,Chennai,3846.62,4786.9,4274.02
-2026-11-15,Rice,Grains,Quintal,Chennai,3900.65,4854.15,4334.06
-2026-11-16,Rice,Grains,Quintal,Chennai,3829.33,4765.39,4254.81
-2026-11-17,Rice,Grains,Quintal,Chennai,3912.08,4868.37,4346.76
-2026-11-18,Rice,Grains,Quintal,Chennai,3907.68,4862.89,4341.87
-2026-11-19,Rice,Grains,Quintal,Chennai,3821.43,4755.55,4246.03
-2026-11-20,Rice,Grains,Quintal,Chennai,3843.13,4782.57,4270.15
-2026-11-21,Rice,Grains,Quintal,Chennai,3797.28,4725.5,4219.2
-2026-11-22,Rice,Grains,Quintal,Chennai,3866.58,4811.74,4296.2
-2026-11-23,Rice,Grains,Quintal,Chennai,3795.73,4723.58,4217.48
-2026-11-24,Rice,Grains,Quintal,Chennai,3721.59,4631.31,4135.1
-2026-11-25,Rice,Grains,Quintal,Chennai,3724.15,4634.5,4137.95
-2026-11-26,Rice,Grains,Quintal,Chennai,3774.11,4696.66,4193.45
-2026-11-27,Rice,Grains,Quintal,Chennai,3714.13,4622.03,4126.81
-2026-11-28,Rice,Grains,Quintal,Chennai,3741.47,4656.05,4157.19
-2026-11-29,Rice,Grains,Quintal,Chennai,3718.47,4627.43,4131.63
-2026-11-30,Rice,Grains,Quintal,Chennai,3751.61,4668.68,4168.46
-2026-12-01,Rice,Grains,Quintal,Chennai,3708.36,4614.85,4120.4
-2026-12-02,Rice,Grains,Quintal,Chennai,3754.65,4672.45,4171.83
-2026-12-03,Rice,Grains,Quintal,Chennai,3758.24,4676.92,4175.82
-2026-12-04,Rice,Grains,Quintal,Chennai,3740.58,4654.94,4156.2
-2026-12-05,Rice,Grains,Quintal,Chennai,3769.85,4691.37,4188.72
-2026-12-06,Rice,Grains,Quintal,Chennai,3764.86,4685.16,4183.18
-2026-12-07,Rice,Grains,Quintal,Chennai,3822.62,4757.04,4247.36
-2026-12-08,Rice,Grains,Quintal,Chennai,3811.46,4743.16,4234.96
-2026-11-09,Rice,Grains,Quintal,Hyderabad,3614.67,4498.26,4016.3
-2026-11-10,Rice,Grains,Quintal,Hyderabad,3617.89,4502.27,4019.88
-2026-11-11,Rice,Grains,Quintal,Hyderabad,3607.79,4489.69,4008.65
-2026-11-12,Rice,Grains,Quintal,Hyderabad,3601.51,4481.88,4001.68
-2026-11-13,Rice,Grains,Quintal,Hyderabad,3614.35,4497.85,4015.94
-2026-11-14,Rice,Grains,Quintal,Hyderabad,3666.89,4563.24,4074.32
-2026-11-15,Rice,Grains,Quintal,Hyderabad,3687.38,4588.74,4097.09
-2026-11-16,Rice,Grains,Quintal,Hyderabad,3663.68,4559.24,4070.75
-2026-11-17,Rice,Grains,Quintal,Hyderabad,3673.08,4570.94,4081.2
-2026-11-18,Rice,Grains,Quintal,Hyderabad,3629.15,4516.28,4032.39
-2026-11-19,Rice,Grains,Quintal,Hyderabad,3597.84,4477.31,3997.6
-2026-11-20,Rice,Grains,Quintal,Hyderabad,3606.47,4488.05,4007.19
-2026-11-21,Rice,Grains,Quintal,Hyderabad,3588.47,4465.65,3987.19
-2026-11-22,Rice,Grains,Quintal,Hyderabad,3575.11,4449.02,3972.34
-2026-11-23,Rice,Grains,Quintal,Hyderabad,3579.12,4454.02,3976.8
-2026-11-24,Rice,Grains,Quintal,Hyderabad,3516.33,4375.87,3907.03
-2026-11-25,Rice,Grains,Quintal,Hyderabad,3507.38,4364.74,3897.09
-2026-11-26,Rice,Grains,Quintal,Hyderabad,3539.83,4405.12,3933.14
-2026-11-27,Rice,Grains,Quintal,Hyderabad,3526.63,4388.7,3918.48
-2026-11-28,Rice,Grains,Quintal,Hyderabad,3446.61,4289.12,3829.57
-2026-11-29,Rice,Grains,Quintal,Hyderabad,3476.08,4325.79,3862.31
-2026-11-30,Rice,Grains,Quintal,Hyderabad,3487.45,4339.94,3874.95
-2026-12-01,Rice,Grains,Quintal,Hyderabad,3475.16,4324.64,3861.29
-2026-12-02,Rice,Grains,Quintal,Hyderabad,3458.39,4303.77,3842.65
-2026-12-03,Rice,Grains,Quintal,Hyderabad,3490.91,4344.24,3878.79
-2026-12-04,Rice,Grains,Quintal,Hyderabad,3556.09,4425.36,3951.21
-2026-12-05,Rice,Grains,Quintal,Hyderabad,3537.87,4402.69,3930.97
-2026-12-06,Rice,Grains,Quintal,Hyderabad,3568.1,4440.31,3964.56
-2026-12-07,Rice,Grains,Quintal,Hyderabad,3604.89,4486.08,4005.43
-2026-12-08,Rice,Grains,Quintal,Hyderabad,3614.9,4498.55,4016.56
-2026-11-09,Wheat,Grains,Quintal,Bengaluru,2493.02,3102.42,2770.02
-2026-11-10,Wheat,Grains,Quintal,Bengaluru,2478.7,3084.6,2754.11
-2026-11-11,Wheat,Grains,Quintal,Bengaluru,2517.77,3133.22,2797.52
-2026-11-12,Wheat,Grains,Quintal,Bengaluru,2559.71,3185.41,2844.12
-2026-11-13,Wheat,Grains,Quintal,Bengaluru,2577.1,3207.05,2863.44
-2026-11-14,Wheat,Grains,Quintal,Bengaluru,2592.09,3225.71,2880.1
-2026-11-15,Wheat,Grains,Quintal,Bengaluru,2556.72,3181.7,2840.8
-2026-11-16,Wheat,Grains,Quintal,Bengaluru,2583.12,3214.55,2870.13
-2026-11-17,Wheat,Grains,Quintal,Bengaluru,2566.67,3194.08,2851.86
-2026-11-18,Wheat,Grains,Quintal,Bengaluru,2566.63,3194.03,2851.81
-2026-11-19,Wheat,Grains,Quintal,Bengaluru,2530.76,3149.4,2811.96
-2026-11-20,Wheat,Grains,Quintal,Bengaluru,2521.1,3137.37,2801.22
-2026-11-21,Wheat,Grains,Quintal,Bengaluru,2525.79,3143.2,2806.43
-2026-11-22,Wheat,Grains,Quintal,Bengaluru,2482.29,3089.07,2758.1
-2026-11-23,Wheat,Grains,Quintal,Bengaluru,2491.61,3100.66,2768.45
-2026-11-24,Wheat,Grains,Quintal,Bengaluru,2503.53,3115.5,2781.7
-2026-11-25,Wheat,Grains,Quintal,Bengaluru,2469.65,3073.35,2744.06
-2026-11-26,Wheat,Grains,Quintal,Bengaluru,2439.69,3036.06,2710.77
-2026-11-27,Wheat,Grains,Quintal,Bengaluru,2452.21,3051.64,2724.68
-2026-11-28,Wheat,Grains,Quintal,Bengaluru,2418.87,3010.15,2687.63
-2026-11-29,Wheat,Grains,Quintal,Bengaluru,2450.86,3049.96,2723.18
-2026-11-30,Wheat,Grains,Quintal,Bengaluru,2404.01,2991.65,2671.12
-2026-12-01,Wheat,Grains,Quintal,Bengaluru,2432.47,3027.07,2702.74
-2026-12-02,Wheat,Grains,Quintal,Bengaluru,2449.19,3047.88,2721.32
-2026-12-03,Wheat,Grains,Quintal,Bengaluru,2415.63,3006.11,2684.03
-2026-12-04,Wheat,Grains,Quintal,Bengaluru,2471.11,3075.16,2745.68
-2026-12-05,Wheat,Grains,Quintal,Bengaluru,2444.37,3041.89,2715.97
-2026-12-06,Wheat,Grains,Quintal,Bengaluru,2481.65,3088.28,2757.39
-2026-12-07,Wheat,Grains,Quintal,Bengaluru,2464.43,3066.85,2738.26
-2026-12-08,Wheat,Grains,Quintal,Bengaluru,2502.97,3114.81,2781.08
-2026-11-09,Wheat,Grains,Quintal,Mysuru,2356.34,2932.33,2618.15
-2026-11-10,Wheat,Grains,Quintal,Mysuru,2377.65,2958.85,2641.83
-2026-11-11,Wheat,Grains,Quintal,Mysuru,2421.08,3012.9,2690.09
-2026-11-12,Wheat,Grains,Quintal,Mysuru,2405.03,2992.92,2672.25
-2026-11-13,Wheat,Grains,Quintal,Mysuru,2441.01,3037.7,2712.23
-2026-11-14,Wheat,Grains,Quintal,Mysuru,2453.82,3053.65,2726.47
-2026-11-15,Wheat,Grains,Quintal,Mysuru,2416.99,3007.8,2685.54
-2026-11-16,Wheat,Grains,Quintal,Mysuru,2406.5,2994.76,2673.89
-2026-11-17,Wheat,Grains,Quintal,Mysuru,2400.79,2987.64,2667.54
-2026-11-18,Wheat,Grains,Quintal,Mysuru,2433.74,3028.66,2704.16
-2026-11-19,Wheat,Grains,Quintal,Mysuru,2459.8,3061.08,2733.11
-2026-11-20,Wheat,Grains,Quintal,Mysuru,2404.35,2992.08,2671.5
-2026-11-21,Wheat,Grains,Quintal,Mysuru,2414.78,3005.06,2683.09
-2026-11-22,Wheat,Grains,Quintal,Mysuru,2411.81,3001.36,2679.79
-2026-11-23,Wheat,Grains,Quintal,Mysuru,2389.54,2973.64,2655.04
-2026-11-24,Wheat,Grains,Quintal,Mysuru,2383.7,2966.39,2648.56
-2026-11-25,Wheat,Grains,Quintal,Mysuru,2385.05,2968.07,2650.06
-2026-11-26,Wheat,Grains,Quintal,Mysuru,2320.15,2887.3,2577.95
-2026-11-27,Wheat,Grains,Quintal,Mysuru,2297.73,2859.39,2553.03
-2026-11-28,Wheat,Grains,Quintal,Mysuru,2299.69,2861.84,2555.21
-2026-11-29,Wheat,Grains,Quintal,Mysuru,2292.95,2853.45,2547.72
-2026-11-30,Wheat,Grains,Quintal,Mysuru,2329.62,2899.09,2588.47
-2026-12-01,Wheat,Grains,Quintal,Mysuru,2322.96,2890.8,2581.07
-2026-12-02,Wheat,Grains,Quintal,Mysuru,2302.03,2864.75,2557.81
-2026-12-03,Wheat,Grains,Quintal,Mysuru,2342.79,2915.47,2603.1
-2026-12-04,Wheat,Grains,Quintal,Mysuru,2356.41,2932.42,2618.23
-2026-12-05,Wheat,Grains,Quintal,Mysuru,2324.44,2892.64,2582.71
-2026-12-06,Wheat,Grains,Quintal,Mysuru,2367.95,2946.78,2631.05
-2026-12-07,Wheat,Grains,Quintal,Mysuru,2390.96,2975.41,2656.62
-2026-12-08,Wheat,Grains,Quintal,Mysuru,2358.95,2935.59,2621.06
-2026-11-09,Wheat,Grains,Quintal,Chennai,2627.0,3269.16,2918.89
-2026-11-10,Wheat,Grains,Quintal,Chennai,2652.7,3301.13,2947.44
-2026-11-11,Wheat,Grains,Quintal,Chennai,2599.46,3234.88,2888.29
-2026-11-12,Wheat,Grains,Quintal,Chennai,2605.28,3242.13,2894.76
-2026-11-13,Wheat,Grains,Quintal,Chennai,2637.91,3282.73,2931.01
-2026-11-14,Wheat,Grains,Quintal,Chennai,2674.22,3327.92,2971.36
-2026-11-15,Wheat,Grains,Quintal,Chennai,2701.07,3361.33,3001.19
-2026-11-16,Wheat,Grains,Quintal,Chennai,2659.06,3309.05,2954.51
-2026-11-17,Wheat,Grains,Quintal,Chennai,2682.53,3338.26,2980.59
-2026-11-18,Wheat,Grains,Quintal,Chennai,2628.14,3270.57,2920.15
-2026-11-19,Wheat,Grains,Quintal,Chennai,2668.69,3321.04,2965.21
-2026-11-20,Wheat,Grains,Quintal,Chennai,2653.78,3302.48,2948.64
-2026-11-21,Wheat,Grains,Quintal,Chennai,2600.75,3236.49,2889.72
-2026-11-22,Wheat,Grains,Quintal,Chennai,2639.62,3284.86,2932.91
-2026-11-23,Wheat,Grains,Quintal,Chennai,2631.41,3274.64,2923.79
-2026-11-24,Wheat,Grains,Quintal,Chennai,2597.53,3232.48,2886.14
-2026-11-25,Wheat,Grains,Quintal,Chennai,2546.33,3168.77,2829.26
-2026-11-26,Wheat,Grains,Quintal,Chennai,2601.2,3237.05,2890.22
-2026-11-27,Wheat,Grains,Quintal,Chennai,2574.91,3204.33,2861.01
-2026-11-28,Wheat,Grains,Quintal,Chennai,2532.76,3151.88,2814.18
-2026-11-29,Wheat,Grains,Quintal,Chennai,2533.76,3153.12,2815.29
-2026-11-30,Wheat,Grains,Quintal,Chennai,2526.99,3144.7,2807.77
-2026-12-01,Wheat,Grains,Quintal,Chennai,2538.5,3159.03,2820.56
-2026-12-02,Wheat,Grains,Quintal,Chennai,2529.74,3148.12,2810.82
-2026-12-03,Wheat,Grains,Quintal,Chennai,2576.46,3206.26,2862.73
-2026-12-04,Wheat,Grains,Quintal,Chennai,2583.97,3215.61,2871.08
-2026-12-05,Wheat,Grains,Quintal,Chennai,2539.79,3160.63,2821.99
-2026-12-06,Wheat,Grains,Quintal,Chennai,2619.87,3260.29,2910.97
-2026-12-07,Wheat,Grains,Quintal,Chennai,2608.7,3246.39,2898.56
-2026-12-08,Wheat,Grains,Quintal,Chennai,2638.19,3283.08,2931.32
-2026-11-09,Wheat,Grains,Quintal,Hyderabad,2467.21,3070.3,2741.34
-2026-11-10,Wheat,Grains,Quintal,Hyderabad,2460.73,3062.24,2734.14
-2026-11-11,Wheat,Grains,Quintal,Hyderabad,2495.51,3105.52,2772.79
-2026-11-12,Wheat,Grains,Quintal,Hyderabad,2524.1,3141.11,2804.56
-2026-11-13,Wheat,Grains,Quintal,Hyderabad,2482.64,3089.51,2758.49
-2026-11-14,Wheat,Grains,Quintal,Hyderabad,2529.57,3147.91,2810.63
-2026-11-15,Wheat,Grains,Quintal,Hyderabad,2514.35,3128.97,2793.72
-2026-11-16,Wheat,Grains,Quintal,Hyderabad,2512.04,3126.09,2791.15
-2026-11-17,Wheat,Grains,Quintal,Hyderabad,2507.21,3120.08,2785.79
-2026-11-18,Wheat,Grains,Quintal,Hyderabad,2524.69,3141.84,2805.21
-2026-11-19,Wheat,Grains,Quintal,Hyderabad,2483.67,3090.79,2759.63
-2026-11-20,Wheat,Grains,Quintal,Hyderabad,2517.19,3132.51,2796.88
-2026-11-21,Wheat,Grains,Quintal,Hyderabad,2504.32,3116.49,2782.58
-2026-11-22,Wheat,Grains,Quintal,Hyderabad,2436.89,3032.57,2707.65
-2026-11-23,Wheat,Grains,Quintal,Hyderabad,2481.9,3088.59,2757.67
-2026-11-24,Wheat,Grains,Quintal,Hyderabad,2421.44,3013.35,2690.49
-2026-11-25,Wheat,Grains,Quintal,Hyderabad,2424.71,3017.41,2694.12
-2026-11-26,Wheat,Grains,Quintal,Hyderabad,2423.65,3016.1,2692.95
-2026-11-27,Wheat,Grains,Quintal,Hyderabad,2396.66,2982.52,2662.96
-2026-11-28,Wheat,Grains,Quintal,Hyderabad,2363.21,2940.88,2625.79
-2026-11-29,Wheat,Grains,Quintal,Hyderabad,2418.66,3009.89,2687.4
-2026-11-30,Wheat,Grains,Quintal,Hyderabad,2367.32,2946.0,2630.36
-2026-12-01,Wheat,Grains,Quintal,Hyderabad,2370.44,2949.88,2633.82
-2026-12-02,Wheat,Grains,Quintal,Hyderabad,2417.38,3008.3,2685.98
-2026-12-03,Wheat,Grains,Quintal,Hyderabad,2390.36,2974.66,2655.95
-2026-12-04,Wheat,Grains,Quintal,Hyderabad,2439.16,3035.4,2710.18
-2026-12-05,Wheat,Grains,Quintal,Hyderabad,2437.08,3032.81,2707.87
-2026-12-06,Wheat,Grains,Quintal,Hyderabad,2418.37,3009.53,2687.08
-2026-12-07,Wheat,Grains,Quintal,Hyderabad,2412.19,3001.84,2680.21
-2026-12-08,Wheat,Grains,Quintal,Hyderabad,2494.76,3104.6,2771.96
-2026-11-09,Brinjal,Vegetables,Quintal,Bengaluru,2799.76,3484.14,3110.84
-2026-11-10,Brinjal,Vegetables,Quintal,Bengaluru,2869.34,3570.73,3188.15
-2026-11-11,Brinjal,Vegetables,Quintal,Bengaluru,2864.5,3564.71,3182.78
-2026-11-12,Brinjal,Vegetables,Quintal,Bengaluru,2900.78,3609.86,3223.09
-2026-11-13,Brinjal,Vegetables,Quintal,Bengaluru,2906.24,3616.65,3229.15
-2026-11-14,Brinjal,Vegetables,Quintal,Bengaluru,2910.92,3622.48,3234.36
-2026-11-15,Brinjal,Vegetables,Quintal,Bengaluru,2903.1,3612.75,3225.67
-2026-11-16,Brinjal,Vegetables,Quintal,Bengaluru,2930.78,3647.19,3256.42
-2026-11-17,Brinjal,Vegetables,Quintal,Bengaluru,2869.75,3571.24,3188.61
-2026-11-18,Brinjal,Vegetables,Quintal,Bengaluru,2875.77,3578.74,3195.3
-2026-11-19,Brinjal,Vegetables,Quintal,Bengaluru,2907.68,3618.44,3230.75
-2026-11-20,Brinjal,Vegetables,Quintal,Bengaluru,2864.03,3564.12,3182.25
-2026-11-21,Brinjal,Vegetables,Quintal,Bengaluru,2874.35,3576.97,3193.72
-2026-11-22,Brinjal,Vegetables,Quintal,Bengaluru,2850.44,3547.22,3167.16
-2026-11-23,Brinjal,Vegetables,Quintal,Bengaluru,2839.79,3533.96,3155.32
-2026-11-24,Brinjal,Vegetables,Quintal,Bengaluru,2815.15,3503.3,3127.95
-2026-11-25,Brinjal,Vegetables,Quintal,Bengaluru,2827.4,3518.55,3141.56
-2026-11-26,Brinjal,Vegetables,Quintal,Bengaluru,2778.5,3457.69,3087.22
-2026-11-27,Brinjal,Vegetables,Quintal,Bengaluru,2798.61,3482.72,3109.57
-2026-11-28,Brinjal,Vegetables,Quintal,Bengaluru,2752.98,3425.93,3058.87
-2026-11-29,Brinjal,Vegetables,Quintal,Bengaluru,2745.51,3416.64,3050.57
-2026-11-30,Brinjal,Vegetables,Quintal,Bengaluru,2731.93,3399.74,3035.48
-2026-12-01,Brinjal,Vegetables,Quintal,Bengaluru,2739.08,3408.63,3043.42
-2026-12-02,Brinjal,Vegetables,Quintal,Bengaluru,2737.33,3406.46,3041.48
-2026-12-03,Brinjal,Vegetables,Quintal,Bengaluru,2780.41,3460.06,3089.34
-2026-12-04,Brinjal,Vegetables,Quintal,Bengaluru,2810.16,3497.09,3122.4
-2026-12-05,Brinjal,Vegetables,Quintal,Bengaluru,2773.91,3451.97,3082.12
-2026-12-06,Brinjal,Vegetables,Quintal,Bengaluru,2791.07,3473.33,3101.19
-2026-12-07,Brinjal,Vegetables,Quintal,Bengaluru,2829.34,3520.96,3143.71
-2026-12-08,Brinjal,Vegetables,Quintal,Bengaluru,2865.48,3565.93,3183.87
-2026-11-09,Brinjal,Vegetables,Quintal,Mysuru,2731.76,3399.52,3035.29
-2026-11-10,Brinjal,Vegetables,Quintal,Mysuru,2710.08,3372.54,3011.2
-2026-11-11,Brinjal,Vegetables,Quintal,Mysuru,2704.66,3365.8,3005.18
-2026-11-12,Brinjal,Vegetables,Quintal,Mysuru,2702.61,3363.25,3002.9
-2026-11-13,Brinjal,Vegetables,Quintal,Mysuru,2720.81,3385.89,3023.12
-2026-11-14,Brinjal,Vegetables,Quintal,Mysuru,2731.57,3399.29,3035.08
-2026-11-15,Brinjal,Vegetables,Quintal,Mysuru,2732.79,3400.8,3036.43
-2026-11-16,Brinjal,Vegetables,Quintal,Mysuru,2721.32,3386.53,3023.69
-2026-11-17,Brinjal,Vegetables,Quintal,Mysuru,2761.9,3437.03,3068.78
-2026-11-18,Brinjal,Vegetables,Quintal,Mysuru,2736.24,3405.1,3040.27
-2026-11-19,Brinjal,Vegetables,Quintal,Mysuru,2785.11,3465.92,3094.57
-2026-11-20,Brinjal,Vegetables,Quintal,Mysuru,2740.79,3410.76,3045.32
-2026-11-21,Brinjal,Vegetables,Quintal,Mysuru,2739.99,3409.76,3044.43
-2026-11-22,Brinjal,Vegetables,Quintal,Mysuru,2679.89,3334.97,2977.65
-2026-11-23,Brinjal,Vegetables,Quintal,Mysuru,2725.07,3391.2,3027.86
-2026-11-24,Brinjal,Vegetables,Quintal,Mysuru,2679.68,3334.71,2977.42
-2026-11-25,Brinjal,Vegetables,Quintal,Mysuru,2696.28,3355.37,2995.87
-2026-11-26,Brinjal,Vegetables,Quintal,Mysuru,2659.23,3309.26,2954.7
-2026-11-27,Brinjal,Vegetables,Quintal,Mysuru,2639.82,3285.11,2933.13
-2026-11-28,Brinjal,Vegetables,Quintal,Mysuru,2629.04,3271.69,2921.15
-2026-11-29,Brinjal,Vegetables,Quintal,Mysuru,2602.82,3239.06,2892.02
-2026-11-30,Brinjal,Vegetables,Quintal,Mysuru,2589.74,3222.79,2877.49
-2026-12-01,Brinjal,Vegetables,Quintal,Mysuru,2662.61,3313.46,2958.45
-2026-12-02,Brinjal,Vegetables,Quintal,Mysuru,2629.4,3272.15,2921.56
-2026-12-03,Brinjal,Vegetables,Quintal,Mysuru,2664.51,3315.84,2960.57
-2026-12-04,Brinjal,Vegetables,Quintal,Mysuru,2640.45,3285.89,2933.83
-2026-12-05,Brinjal,Vegetables,Quintal,Mysuru,2626.24,3268.2,2918.04
-2026-12-06,Brinjal,Vegetables,Quintal,Mysuru,2684.9,3341.21,2983.22
-2026-12-07,Brinjal,Vegetables,Quintal,Mysuru,2653.08,3301.61,2947.87
-2026-12-08,Brinjal,Vegetables,Quintal,Mysuru,2675.72,3329.78,2973.02
-2026-11-09,Brinjal,Vegetables,Quintal,Chennai,2953.96,3676.04,3282.18
-2026-11-10,Brinjal,Vegetables,Quintal,Chennai,2947.29,3667.74,3274.77
-2026-11-11,Brinjal,Vegetables,Quintal,Chennai,3023.78,3762.93,3359.76
-2026-11-12,Brinjal,Vegetables,Quintal,Chennai,2960.24,3683.85,3289.15
-2026-11-13,Brinjal,Vegetables,Quintal,Chennai,3029.01,3769.44,3365.57
-2026-11-14,Brinjal,Vegetables,Quintal,Chennai,3023.86,3763.03,3359.85
-2026-11-15,Brinjal,Vegetables,Quintal,Chennai,3045.76,3790.28,3384.18
-2026-11-16,Brinjal,Vegetables,Quintal,Chennai,2997.84,3730.64,3330.93
-2026-11-17,Brinjal,Vegetables,Quintal,Chennai,3022.53,3761.37,3358.37
-2026-11-18,Brinjal,Vegetables,Quintal,Chennai,3011.05,3747.08,3345.61
-2026-11-19,Brinjal,Vegetables,Quintal,Chennai,3001.95,3735.76,3335.5
-2026-11-20,Brinjal,Vegetables,Quintal,Chennai,3027.58,3767.66,3363.98
-2026-11-21,Brinjal,Vegetables,Quintal,Chennai,3025.45,3765.0,3361.61
-2026-11-22,Brinjal,Vegetables,Quintal,Chennai,2949.61,3670.63,3277.35
-2026-11-23,Brinjal,Vegetables,Quintal,Chennai,2961.35,3685.24,3290.39
-2026-11-24,Brinjal,Vegetables,Quintal,Chennai,2944.05,3663.71,3271.17
-2026-11-25,Brinjal,Vegetables,Quintal,Chennai,2939.99,3658.65,3266.65
-2026-11-26,Brinjal,Vegetables,Quintal,Chennai,2944.2,3663.89,3271.33
-2026-11-27,Brinjal,Vegetables,Quintal,Chennai,2866.77,3567.54,3185.3
-2026-11-28,Brinjal,Vegetables,Quintal,Chennai,2857.81,3556.38,3175.34
-2026-11-29,Brinjal,Vegetables,Quintal,Chennai,2891.51,3598.32,3212.79
-2026-11-30,Brinjal,Vegetables,Quintal,Chennai,2844.43,3539.74,3160.48
-2026-12-01,Brinjal,Vegetables,Quintal,Chennai,2846.98,3542.91,3163.31
-2026-12-02,Brinjal,Vegetables,Quintal,Chennai,2842.88,3537.81,3158.76
-2026-12-03,Brinjal,Vegetables,Quintal,Chennai,2844.46,3539.77,3160.51
-2026-12-04,Brinjal,Vegetables,Quintal,Chennai,2894.99,3602.66,3216.66
-2026-12-05,Brinjal,Vegetables,Quintal,Chennai,2921.01,3635.04,3245.57
-2026-12-06,Brinjal,Vegetables,Quintal,Chennai,2909.34,3620.51,3232.6
-2026-12-07,Brinjal,Vegetables,Quintal,Chennai,2920.16,3633.97,3244.62
-2026-12-08,Brinjal,Vegetables,Quintal,Chennai,2978.54,3706.63,3309.49
-2026-11-09,Brinjal,Vegetables,Quintal,Hyderabad,2795.22,3478.5,3105.8
-2026-11-10,Brinjal,Vegetables,Quintal,Hyderabad,2789.78,3471.72,3099.75
-2026-11-11,Brinjal,Vegetables,Quintal,Hyderabad,2823.79,3514.04,3137.54
-2026-11-12,Brinjal,Vegetables,Quintal,Hyderabad,2856.58,3554.86,3173.98
-2026-11-13,Brinjal,Vegetables,Quintal,Hyderabad,2856.21,3554.4,3173.57
-2026-11-14,Brinjal,Vegetables,Quintal,Hyderabad,2850.97,3547.88,3167.75
-2026-11-15,Brinjal,Vegetables,Quintal,Hyderabad,2859.25,3558.17,3176.94
-2026-11-16,Brinjal,Vegetables,Quintal,Hyderabad,2883.9,3588.85,3204.33
-2026-11-17,Brinjal,Vegetables,Quintal,Hyderabad,2840.03,3534.26,3155.59
-2026-11-18,Brinjal,Vegetables,Quintal,Hyderabad,2845.17,3540.66,3161.3
-2026-11-19,Brinjal,Vegetables,Quintal,Hyderabad,2845.84,3541.48,3162.04
-2026-11-20,Brinjal,Vegetables,Quintal,Hyderabad,2856.93,3555.29,3174.37
-2026-11-21,Brinjal,Vegetables,Quintal,Hyderabad,2837.29,3530.84,3152.54
-2026-11-22,Brinjal,Vegetables,Quintal,Hyderabad,2759.94,3434.59,3066.6
-2026-11-23,Brinjal,Vegetables,Quintal,Hyderabad,2752.57,3425.42,3058.41
-2026-11-24,Brinjal,Vegetables,Quintal,Hyderabad,2749.03,3421.02,3054.48
-2026-11-25,Brinjal,Vegetables,Quintal,Hyderabad,2771.11,3448.49,3079.01
-2026-11-26,Brinjal,Vegetables,Quintal,Hyderabad,2742.8,3413.27,3047.56
-2026-11-27,Brinjal,Vegetables,Quintal,Hyderabad,2708.12,3370.1,3009.02
-2026-11-28,Brinjal,Vegetables,Quintal,Hyderabad,2685.71,3342.21,2984.12
-2026-11-29,Brinjal,Vegetables,Quintal,Hyderabad,2727.05,3393.66,3030.05
-2026-11-30,Brinjal,Vegetables,Quintal,Hyderabad,2725.56,3391.81,3028.4
-2026-12-01,Brinjal,Vegetables,Quintal,Hyderabad,2746.82,3418.26,3052.02
-2026-12-02,Brinjal,Vegetables,Quintal,Hyderabad,2714.33,3377.83,3015.92
-2026-12-03,Brinjal,Vegetables,Quintal,Hyderabad,2721.29,3386.5,3023.66
-2026-12-04,Brinjal,Vegetables,Quintal,Hyderabad,2697.14,3356.44,2996.82
-2026-12-05,Brinjal,Vegetables,Quintal,Hyderabad,2706.32,3367.86,3007.02
-2026-12-06,Brinjal,Vegetables,Quintal,Hyderabad,2753.23,3426.24,3059.14
-2026-12-07,Brinjal,Vegetables,Quintal,Hyderabad,2759.26,3433.74,3065.84
-2026-12-08,Brinjal,Vegetables,Quintal,Hyderabad,2768.64,3445.42,3076.27
-2026-11-09,Cabbage,Vegetables,Quintal,Bengaluru,1911.28,2378.48,2123.64
-2026-11-10,Cabbage,Vegetables,Quintal,Bengaluru,1972.48,2454.64,2191.64
-2026-11-11,Cabbage,Vegetables,Quintal,Bengaluru,1975.3,2458.15,2194.78
-2026-11-12,Cabbage,Vegetables,Quintal,Bengaluru,1969.28,2450.66,2188.09
-2026-11-13,Cabbage,Vegetables,Quintal,Bengaluru,1998.73,2487.31,2220.81
-2026-11-14,Cabbage,Vegetables,Quintal,Bengaluru,2007.35,2498.04,2230.39
-2026-11-15,Cabbage,Vegetables,Quintal,Bengaluru,1992.01,2478.95,2213.35
-2026-11-16,Cabbage,Vegetables,Quintal,Bengaluru,1969.99,2451.55,2188.88
-2026-11-17,Cabbage,Vegetables,Quintal,Bengaluru,1955.65,2433.7,2172.95
-2026-11-18,Cabbage,Vegetables,Quintal,Bengaluru,1993.86,2481.25,2215.4
-2026-11-19,Cabbage,Vegetables,Quintal,Bengaluru,1971.76,2453.74,2190.84
-2026-11-20,Cabbage,Vegetables,Quintal,Bengaluru,1974.85,2457.59,2194.28
-2026-11-21,Cabbage,Vegetables,Quintal,Bengaluru,1981.28,2465.59,2201.42
-2026-11-22,Cabbage,Vegetables,Quintal,Bengaluru,1928.6,2400.04,2142.89
-2026-11-23,Cabbage,Vegetables,Quintal,Bengaluru,1941.43,2416.0,2157.14
-2026-11-24,Cabbage,Vegetables,Quintal,Bengaluru,1933.6,2406.26,2148.45
-2026-11-25,Cabbage,Vegetables,Quintal,Bengaluru,1915.07,2383.19,2127.85
-2026-11-26,Cabbage,Vegetables,Quintal,Bengaluru,1882.53,2342.7,2091.7
-2026-11-27,Cabbage,Vegetables,Quintal,Bengaluru,1889.57,2351.46,2099.52
-2026-11-28,Cabbage,Vegetables,Quintal,Bengaluru,1882.65,2342.85,2091.83
-2026-11-29,Cabbage,Vegetables,Quintal,Bengaluru,1898.23,2362.24,2109.14
-2026-11-30,Cabbage,Vegetables,Quintal,Bengaluru,1907.44,2373.71,2119.38
-2026-12-01,Cabbage,Vegetables,Quintal,Bengaluru,1877.5,2336.44,2086.11
-2026-12-02,Cabbage,Vegetables,Quintal,Bengaluru,1901.66,2366.52,2112.96
-2026-12-03,Cabbage,Vegetables,Quintal,Bengaluru,1883.36,2343.73,2092.62
-2026-12-04,Cabbage,Vegetables,Quintal,Bengaluru,1928.67,2400.13,2142.97
-2026-12-05,Cabbage,Vegetables,Quintal,Bengaluru,1929.78,2401.5,2144.2
-2026-12-06,Cabbage,Vegetables,Quintal,Bengaluru,1924.39,2394.8,2138.21
-2026-12-07,Cabbage,Vegetables,Quintal,Bengaluru,1929.43,2401.07,2143.81
-2026-12-08,Cabbage,Vegetables,Quintal,Bengaluru,1932.0,2404.27,2146.67
-2026-11-09,Cabbage,Vegetables,Quintal,Mysuru,1828.5,2275.47,2031.67
-2026-11-10,Cabbage,Vegetables,Quintal,Mysuru,1874.3,2332.47,2082.56
-2026-11-11,Cabbage,Vegetables,Quintal,Mysuru,1852.72,2305.61,2058.58
-2026-11-12,Cabbage,Vegetables,Quintal,Mysuru,1867.47,2323.97,2074.97
-2026-11-13,Cabbage,Vegetables,Quintal,Mysuru,1900.85,2365.5,2112.05
-2026-11-14,Cabbage,Vegetables,Quintal,Mysuru,1888.13,2349.67,2097.92
-2026-11-15,Cabbage,Vegetables,Quintal,Mysuru,1885.27,2346.11,2094.74
-2026-11-16,Cabbage,Vegetables,Quintal,Mysuru,1879.42,2338.83,2088.24
-2026-11-17,Cabbage,Vegetables,Quintal,Mysuru,1866.0,2322.13,2073.33
-2026-11-18,Cabbage,Vegetables,Quintal,Mysuru,1872.41,2330.12,2080.46
-2026-11-19,Cabbage,Vegetables,Quintal,Mysuru,1888.94,2350.68,2098.82
-2026-11-20,Cabbage,Vegetables,Quintal,Mysuru,1874.67,2332.93,2082.97
-2026-11-21,Cabbage,Vegetables,Quintal,Mysuru,1873.6,2331.59,2081.78
-2026-11-22,Cabbage,Vegetables,Quintal,Mysuru,1833.39,2281.55,2037.1
-2026-11-23,Cabbage,Vegetables,Quintal,Mysuru,1842.36,2292.72,2047.07
-2026-11-24,Cabbage,Vegetables,Quintal,Mysuru,1853.07,2306.05,2058.97
-2026-11-25,Cabbage,Vegetables,Quintal,Mysuru,1816.35,2260.35,2018.17
-2026-11-26,Cabbage,Vegetables,Quintal,Mysuru,1821.88,2267.23,2024.31
-2026-11-27,Cabbage,Vegetables,Quintal,Mysuru,1782.59,2218.34,1980.66
-2026-11-28,Cabbage,Vegetables,Quintal,Mysuru,1823.8,2269.61,2026.44
-2026-11-29,Cabbage,Vegetables,Quintal,Mysuru,1799.94,2239.92,1999.93
-2026-11-30,Cabbage,Vegetables,Quintal,Mysuru,1777.97,2212.58,1975.52
-2026-12-01,Cabbage,Vegetables,Quintal,Mysuru,1774.17,2207.86,1971.3
-2026-12-02,Cabbage,Vegetables,Quintal,Mysuru,1798.7,2238.39,1998.56
-2026-12-03,Cabbage,Vegetables,Quintal,Mysuru,1803.75,2244.67,2004.17
-2026-12-04,Cabbage,Vegetables,Quintal,Mysuru,1785.25,2221.64,1983.61
-2026-12-05,Cabbage,Vegetables,Quintal,Mysuru,1843.15,2293.69,2047.94
-2026-12-06,Cabbage,Vegetables,Quintal,Mysuru,1848.18,2299.95,2053.53
-2026-12-07,Cabbage,Vegetables,Quintal,Mysuru,1833.33,2281.47,2037.03
-2026-12-08,Cabbage,Vegetables,Quintal,Mysuru,1824.53,2270.53,2027.26
-2026-11-09,Cabbage,Vegetables,Quintal,Chennai,2032.45,2529.27,2258.28
-2026-11-10,Cabbage,Vegetables,Quintal,Chennai,2023.39,2518.0,2248.21
-2026-11-11,Cabbage,Vegetables,Quintal,Chennai,2047.1,2547.51,2274.56
-2026-11-12,Cabbage,Vegetables,Quintal,Chennai,2044.04,2543.7,2271.16
-2026-11-13,Cabbage,Vegetables,Quintal,Chennai,2037.78,2535.9,2264.2
-2026-11-14,Cabbage,Vegetables,Quintal,Chennai,2077.7,2585.58,2308.55
-2026-11-15,Cabbage,Vegetables,Quintal,Chennai,2090.3,2601.26,2322.55
-2026-11-16,Cabbage,Vegetables,Quintal,Chennai,2047.23,2547.66,2274.7
-2026-11-17,Cabbage,Vegetables,Quintal,Chennai,2064.74,2569.45,2294.15
-2026-11-18,Cabbage,Vegetables,Quintal,Chennai,2051.12,2552.5,2279.02
-2026-11-19,Cabbage,Vegetables,Quintal,Chennai,2077.88,2585.8,2308.75
-2026-11-20,Cabbage,Vegetables,Quintal,Chennai,2045.2,2545.13,2272.44
-2026-11-21,Cabbage,Vegetables,Quintal,Chennai,2058.31,2561.45,2287.01
-2026-11-22,Cabbage,Vegetables,Quintal,Chennai,2046.96,2547.33,2274.4
-2026-11-23,Cabbage,Vegetables,Quintal,Chennai,2000.42,2489.41,2222.69
-2026-11-24,Cabbage,Vegetables,Quintal,Chennai,2020.32,2514.18,2244.8
-2026-11-25,Cabbage,Vegetables,Quintal,Chennai,1987.03,2472.75,2207.81
-2026-11-26,Cabbage,Vegetables,Quintal,Chennai,2008.73,2499.75,2231.92
-2026-11-27,Cabbage,Vegetables,Quintal,Chennai,1974.79,2457.52,2194.21
-2026-11-28,Cabbage,Vegetables,Quintal,Chennai,1987.36,2473.16,2208.18
-2026-11-29,Cabbage,Vegetables,Quintal,Chennai,1950.78,2427.63,2167.53
-2026-11-30,Cabbage,Vegetables,Quintal,Chennai,1949.99,2426.65,2166.65
-2026-12-01,Cabbage,Vegetables,Quintal,Chennai,1968.12,2449.22,2186.8
-2026-12-02,Cabbage,Vegetables,Quintal,Chennai,1996.15,2484.1,2217.95
-2026-12-03,Cabbage,Vegetables,Quintal,Chennai,1970.86,2452.62,2189.84
-2026-12-04,Cabbage,Vegetables,Quintal,Chennai,1957.73,2436.28,2175.25
-2026-12-05,Cabbage,Vegetables,Quintal,Chennai,1990.37,2476.9,2211.52
-2026-12-06,Cabbage,Vegetables,Quintal,Chennai,1988.99,2475.19,2209.99
-2026-12-07,Cabbage,Vegetables,Quintal,Chennai,2012.47,2504.41,2236.08
-2026-12-08,Cabbage,Vegetables,Quintal,Chennai,2023.1,2517.64,2247.89
-2026-11-09,Cabbage,Vegetables,Quintal,Hyderabad,1893.76,2356.68,2104.18
-2026-11-10,Cabbage,Vegetables,Quintal,Hyderabad,1896.61,2360.22,2107.34
-2026-11-11,Cabbage,Vegetables,Quintal,Hyderabad,1898.97,2363.17,2109.97
-2026-11-12,Cabbage,Vegetables,Quintal,Hyderabad,1936.85,2410.31,2152.06
-2026-11-13,Cabbage,Vegetables,Quintal,Hyderabad,1937.19,2410.72,2152.43
-2026-11-14,Cabbage,Vegetables,Quintal,Hyderabad,1923.63,2393.85,2137.37
-2026-11-15,Cabbage,Vegetables,Quintal,Hyderabad,1958.05,2436.68,2175.61
-2026-11-16,Cabbage,Vegetables,Quintal,Hyderabad,1917.74,2386.52,2130.82
-2026-11-17,Cabbage,Vegetables,Quintal,Hyderabad,1956.62,2434.9,2174.02
-2026-11-18,Cabbage,Vegetables,Quintal,Hyderabad,1951.08,2428.01,2167.87
-2026-11-19,Cabbage,Vegetables,Quintal,Hyderabad,1951.71,2428.8,2168.57
-2026-11-20,Cabbage,Vegetables,Quintal,Hyderabad,1920.26,2389.65,2133.62
-2026-11-21,Cabbage,Vegetables,Quintal,Hyderabad,1927.29,2398.4,2141.43
-2026-11-22,Cabbage,Vegetables,Quintal,Hyderabad,1926.4,2397.29,2140.44
-2026-11-23,Cabbage,Vegetables,Quintal,Hyderabad,1925.1,2395.68,2139.0
-2026-11-24,Cabbage,Vegetables,Quintal,Hyderabad,1887.0,2348.27,2096.67
-2026-11-25,Cabbage,Vegetables,Quintal,Hyderabad,1850.9,2303.34,2056.55
-2026-11-26,Cabbage,Vegetables,Quintal,Hyderabad,1868.26,2324.95,2075.85
-2026-11-27,Cabbage,Vegetables,Quintal,Hyderabad,1865.56,2321.58,2072.84
-2026-11-28,Cabbage,Vegetables,Quintal,Hyderabad,1875.51,2333.97,2083.9
-2026-11-29,Cabbage,Vegetables,Quintal,Hyderabad,1871.87,2329.44,2079.86
-2026-11-30,Cabbage,Vegetables,Quintal,Hyderabad,1845.55,2296.68,2050.61
-2026-12-01,Cabbage,Vegetables,Quintal,Hyderabad,1851.1,2303.59,2056.78
-2026-12-02,Cabbage,Vegetables,Quintal,Hyderabad,1850.16,2302.42,2055.73
-2026-12-03,Cabbage,Vegetables,Quintal,Hyderabad,1870.4,2327.61,2078.22
-2026-12-04,Cabbage,Vegetables,Quintal,Hyderabad,1859.65,2314.23,2066.28
-2026-12-05,Cabbage,Vegetables,Quintal,Hyderabad,1882.15,2342.23,2091.28
-2026-12-06,Cabbage,Vegetables,Quintal,Hyderabad,1863.39,2318.88,2070.43
-2026-12-07,Cabbage,Vegetables,Quintal,Hyderabad,1891.67,2354.08,2101.86
-2026-12-08,Cabbage,Vegetables,Quintal,Hyderabad,1930.61,2402.53,2145.12
-2026-11-09,Carrot,Vegetables,Quintal,Bengaluru,3493.0,4346.84,3881.11
-2026-11-10,Carrot,Vegetables,Quintal,Bengaluru,3549.64,4417.32,3944.04
-2026-11-11,Carrot,Vegetables,Quintal,Bengaluru,3563.51,4434.58,3959.45
-2026-11-12,Carrot,Vegetables,Quintal,Bengaluru,3601.3,4481.62,4001.45
-2026-11-13,Carrot,Vegetables,Quintal,Bengaluru,3615.23,4498.95,4016.92
-2026-11-14,Carrot,Vegetables,Quintal,Bengaluru,3626.48,4512.95,4029.42
-2026-11-15,Carrot,Vegetables,Quintal,Bengaluru,3582.66,4458.42,3980.73
-2026-11-16,Carrot,Vegetables,Quintal,Bengaluru,3578.44,4453.16,3976.04
-2026-11-17,Carrot,Vegetables,Quintal,Bengaluru,3618.91,4503.53,4021.01
-2026-11-18,Carrot,Vegetables,Quintal,Bengaluru,3617.11,4501.29,4019.01
-2026-11-19,Carrot,Vegetables,Quintal,Bengaluru,3618.99,4503.63,4021.1
-2026-11-20,Carrot,Vegetables,Quintal,Bengaluru,3517.47,4377.3,3908.3
-2026-11-21,Carrot,Vegetables,Quintal,Bengaluru,3504.68,4361.38,3894.09
-2026-11-22,Carrot,Vegetables,Quintal,Bengaluru,3545.75,4412.49,3939.72
-2026-11-23,Carrot,Vegetables,Quintal,Bengaluru,3557.0,4426.49,3952.22
-2026-11-24,Carrot,Vegetables,Quintal,Bengaluru,3545.66,4412.37,3939.62
-2026-11-25,Carrot,Vegetables,Quintal,Bengaluru,3500.68,4356.41,3889.65
-2026-11-26,Carrot,Vegetables,Quintal,Bengaluru,3450.91,4294.47,3834.35
-2026-11-27,Carrot,Vegetables,Quintal,Bengaluru,3401.31,4232.74,3779.23
-2026-11-28,Carrot,Vegetables,Quintal,Bengaluru,3446.67,4289.19,3829.63
-2026-11-29,Carrot,Vegetables,Quintal,Bengaluru,3464.61,4311.52,3849.57
-2026-11-30,Carrot,Vegetables,Quintal,Bengaluru,3416.41,4251.53,3796.01
-2026-12-01,Carrot,Vegetables,Quintal,Bengaluru,3444.04,4285.92,3826.71
-2026-12-02,Carrot,Vegetables,Quintal,Bengaluru,3471.61,4320.23,3857.35
-2026-12-03,Carrot,Vegetables,Quintal,Bengaluru,3390.82,4219.69,3767.58
-2026-12-04,Carrot,Vegetables,Quintal,Bengaluru,3482.82,4334.18,3869.8
-2026-12-05,Carrot,Vegetables,Quintal,Bengaluru,3445.76,4288.05,3828.62
-2026-12-06,Carrot,Vegetables,Quintal,Bengaluru,3472.3,4321.08,3858.11
-2026-12-07,Carrot,Vegetables,Quintal,Bengaluru,3467.33,4314.9,3852.59
-2026-12-08,Carrot,Vegetables,Quintal,Bengaluru,3527.37,4389.62,3919.3
-2026-11-09,Carrot,Vegetables,Quintal,Mysuru,3341.1,4157.81,3712.33
-2026-11-10,Carrot,Vegetables,Quintal,Mysuru,3382.14,4208.88,3757.93
-2026-11-11,Carrot,Vegetables,Quintal,Mysuru,3337.33,4153.12,3708.14
-2026-11-12,Carrot,Vegetables,Quintal,Mysuru,3343.93,4161.34,3715.48
-2026-11-13,Carrot,Vegetables,Quintal,Mysuru,3436.32,4276.31,3818.13
-2026-11-14,Carrot,Vegetables,Quintal,Mysuru,3421.19,4257.48,3801.32
-2026-11-15,Carrot,Vegetables,Quintal,Mysuru,3389.6,4218.17,3766.22
-2026-11-16,Carrot,Vegetables,Quintal,Mysuru,3459.15,4304.72,3843.5
-2026-11-17,Carrot,Vegetables,Quintal,Mysuru,3380.38,4206.7,3755.98
-2026-11-18,Carrot,Vegetables,Quintal,Mysuru,3406.42,4239.1,3784.91
-2026-11-19,Carrot,Vegetables,Quintal,Mysuru,3376.18,4201.47,3751.31
-2026-11-20,Carrot,Vegetables,Quintal,Mysuru,3363.54,4185.74,3737.27
-2026-11-21,Carrot,Vegetables,Quintal,Mysuru,3323.54,4135.96,3692.82
-2026-11-22,Carrot,Vegetables,Quintal,Mysuru,3385.82,4213.46,3762.02
-2026-11-23,Carrot,Vegetables,Quintal,Mysuru,3377.18,4202.71,3752.42
-2026-11-24,Carrot,Vegetables,Quintal,Mysuru,3336.38,4151.94,3707.09
-2026-11-25,Carrot,Vegetables,Quintal,Mysuru,3266.76,4065.3,3629.73
-2026-11-26,Carrot,Vegetables,Quintal,Mysuru,3279.14,4080.71,3643.49
-2026-11-27,Carrot,Vegetables,Quintal,Mysuru,3255.97,4051.87,3617.74
-2026-11-28,Carrot,Vegetables,Quintal,Mysuru,3269.71,4068.97,3633.01
-2026-11-29,Carrot,Vegetables,Quintal,Mysuru,3268.01,4066.85,3631.12
-2026-11-30,Carrot,Vegetables,Quintal,Mysuru,3243.65,4036.55,3604.06
-2026-12-01,Carrot,Vegetables,Quintal,Mysuru,3227.44,4016.36,3586.04
-2026-12-02,Carrot,Vegetables,Quintal,Mysuru,3292.22,4096.98,3658.02
-2026-12-03,Carrot,Vegetables,Quintal,Mysuru,3236.61,4027.78,3596.23
-2026-12-04,Carrot,Vegetables,Quintal,Mysuru,3267.52,4066.25,3630.58
-2026-12-05,Carrot,Vegetables,Quintal,Mysuru,3292.46,4097.28,3658.29
-2026-12-06,Carrot,Vegetables,Quintal,Mysuru,3284.92,4087.9,3649.91
-2026-12-07,Carrot,Vegetables,Quintal,Mysuru,3336.61,4152.23,3707.35
-2026-12-08,Carrot,Vegetables,Quintal,Mysuru,3355.37,4175.57,3728.19
-2026-11-09,Carrot,Vegetables,Quintal,Chennai,3704.36,4609.86,4115.95
-2026-11-10,Carrot,Vegetables,Quintal,Chennai,3648.09,4539.84,4053.43
-2026-11-11,Carrot,Vegetables,Quintal,Chennai,3741.97,4656.68,4157.75
-2026-11-12,Carrot,Vegetables,Quintal,Chennai,3724.16,4634.52,4137.96
-2026-11-13,Carrot,Vegetables,Quintal,Chennai,3696.55,4600.15,4107.28
-2026-11-14,Carrot,Vegetables,Quintal,Chennai,3739.41,4653.49,4154.9
-2026-11-15,Carrot,Vegetables,Quintal,Chennai,3759.44,4678.42,4177.16
-2026-11-16,Carrot,Vegetables,Quintal,Chennai,3768.44,4689.62,4187.16
-2026-11-17,Carrot,Vegetables,Quintal,Chennai,3690.32,4592.4,4100.36
-2026-11-18,Carrot,Vegetables,Quintal,Chennai,3745.03,4660.49,4161.15
-2026-11-19,Carrot,Vegetables,Quintal,Chennai,3722.62,4632.59,4136.24
-2026-11-20,Carrot,Vegetables,Quintal,Chennai,3753.25,4670.71,4170.28
-2026-11-21,Carrot,Vegetables,Quintal,Chennai,3668.72,4565.51,4076.35
-2026-11-22,Carrot,Vegetables,Quintal,Chennai,3705.95,4611.85,4117.72
-2026-11-23,Carrot,Vegetables,Quintal,Chennai,3664.91,4560.77,4072.12
-2026-11-24,Carrot,Vegetables,Quintal,Chennai,3616.84,4500.96,4018.71
-2026-11-25,Carrot,Vegetables,Quintal,Chennai,3628.66,4515.66,4031.84
-2026-11-26,Carrot,Vegetables,Quintal,Chennai,3609.42,4491.73,4010.47
-2026-11-27,Carrot,Vegetables,Quintal,Chennai,3600.8,4481.0,4000.89
-2026-11-28,Carrot,Vegetables,Quintal,Chennai,3594.08,4472.63,3993.42
-2026-11-29,Carrot,Vegetables,Quintal,Chennai,3579.83,4454.9,3977.59
-2026-11-30,Carrot,Vegetables,Quintal,Chennai,3596.28,4475.37,3995.87
-2026-12-01,Carrot,Vegetables,Quintal,Chennai,3574.6,4448.39,3971.78
-2026-12-02,Carrot,Vegetables,Quintal,Chennai,3610.48,4493.04,4011.64
-2026-12-03,Carrot,Vegetables,Quintal,Chennai,3592.21,4470.3,3991.34
-2026-12-04,Carrot,Vegetables,Quintal,Chennai,3568.78,4441.15,3965.31
-2026-12-05,Carrot,Vegetables,Quintal,Chennai,3599.74,4479.68,3999.71
-2026-12-06,Carrot,Vegetables,Quintal,Chennai,3633.61,4521.83,4037.35
-2026-12-07,Carrot,Vegetables,Quintal,Chennai,3670.29,4567.47,4078.1
-2026-12-08,Carrot,Vegetables,Quintal,Chennai,3620.17,4505.1,4022.41
-2026-11-09,Carrot,Vegetables,Quintal,Hyderabad,3418.66,4254.33,3798.51
-2026-11-10,Carrot,Vegetables,Quintal,Hyderabad,3484.3,4336.01,3871.44
-2026-11-11,Carrot,Vegetables,Quintal,Hyderabad,3443.3,4285.0,3825.89
-2026-11-12,Carrot,Vegetables,Quintal,Hyderabad,3455.02,4299.58,3838.91
-2026-11-13,Carrot,Vegetables,Quintal,Hyderabad,3510.63,4368.78,3900.7
-2026-11-14,Carrot,Vegetables,Quintal,Hyderabad,3565.52,4437.09,3961.69
-2026-11-15,Carrot,Vegetables,Quintal,Hyderabad,3526.57,4388.62,3918.41
-2026-11-16,Carrot,Vegetables,Quintal,Hyderabad,3568.45,4440.74,3964.95
-2026-11-17,Carrot,Vegetables,Quintal,Hyderabad,3558.06,4427.81,3953.4
-2026-11-18,Carrot,Vegetables,Quintal,Hyderabad,3492.92,4346.74,3881.02
-2026-11-19,Carrot,Vegetables,Quintal,Hyderabad,3541.69,4407.44,3935.21
-2026-11-20,Carrot,Vegetables,Quintal,Hyderabad,3493.14,4347.02,3881.27
-2026-11-21,Carrot,Vegetables,Quintal,Hyderabad,3510.75,4368.93,3900.83
-2026-11-22,Carrot,Vegetables,Quintal,Hyderabad,3486.74,4339.06,3874.16
-2026-11-23,Carrot,Vegetables,Quintal,Hyderabad,3425.78,4263.19,3806.42
-2026-11-24,Carrot,Vegetables,Quintal,Hyderabad,3383.7,4210.83,3759.67
-2026-11-25,Carrot,Vegetables,Quintal,Hyderabad,3452.98,4297.04,3836.64
-2026-11-26,Carrot,Vegetables,Quintal,Hyderabad,3351.64,4170.92,3724.04
-2026-11-27,Carrot,Vegetables,Quintal,Hyderabad,3422.86,4259.56,3803.18
-2026-11-28,Carrot,Vegetables,Quintal,Hyderabad,3401.09,4232.47,3778.99
-2026-11-29,Carrot,Vegetables,Quintal,Hyderabad,3380.01,4206.24,3755.57
-2026-11-30,Carrot,Vegetables,Quintal,Hyderabad,3403.42,4235.37,3781.58
-2026-12-01,Carrot,Vegetables,Quintal,Hyderabad,3403.36,4235.29,3781.51
-2026-12-02,Carrot,Vegetables,Quintal,Hyderabad,3391.98,4221.13,3768.87
-2026-12-03,Carrot,Vegetables,Quintal,Hyderabad,3356.01,4176.37,3728.9
-2026-12-04,Carrot,Vegetables,Quintal,Hyderabad,3412.6,4246.79,3791.78
-2026-12-05,Carrot,Vegetables,Quintal,Hyderabad,3348.0,4166.4,3720.0
-2026-12-06,Carrot,Vegetables,Quintal,Hyderabad,3419.55,4255.44,3799.5
-2026-12-07,Carrot,Vegetables,Quintal,Hyderabad,3429.89,4268.31,3810.99
-2026-12-08,Carrot,Vegetables,Quintal,Hyderabad,3471.44,4320.02,3857.16
-2026-11-09,Cauliflower,Vegetables,Quintal,Bengaluru,2261.64,2814.48,2512.93
-2026-11-10,Cauliflower,Vegetables,Quintal,Bengaluru,2268.11,2822.53,2520.12
-2026-11-11,Cauliflower,Vegetables,Quintal,Bengaluru,2295.95,2857.18,2551.05
-2026-11-12,Cauliflower,Vegetables,Quintal,Bengaluru,2314.5,2880.27,2571.67
-2026-11-13,Cauliflower,Vegetables,Quintal,Bengaluru,2267.24,2821.45,2519.15
-2026-11-14,Cauliflower,Vegetables,Quintal,Bengaluru,2282.45,2840.38,2536.05
-2026-11-15,Cauliflower,Vegetables,Quintal,Bengaluru,2272.61,2828.13,2525.12
-2026-11-16,Cauliflower,Vegetables,Quintal,Bengaluru,2332.18,2902.27,2591.31
-2026-11-17,Cauliflower,Vegetables,Quintal,Bengaluru,2309.19,2873.66,2565.77
-2026-11-18,Cauliflower,Vegetables,Quintal,Bengaluru,2329.18,2898.54,2587.98
-2026-11-19,Cauliflower,Vegetables,Quintal,Bengaluru,2275.92,2832.26,2528.8
-2026-11-20,Cauliflower,Vegetables,Quintal,Bengaluru,2256.63,2808.25,2507.37
-2026-11-21,Cauliflower,Vegetables,Quintal,Bengaluru,2297.58,2859.21,2552.87
-2026-11-22,Cauliflower,Vegetables,Quintal,Bengaluru,2291.7,2851.89,2546.33
-2026-11-23,Cauliflower,Vegetables,Quintal,Bengaluru,2238.36,2785.52,2487.07
-2026-11-24,Cauliflower,Vegetables,Quintal,Bengaluru,2233.09,2778.96,2481.21
-2026-11-25,Cauliflower,Vegetables,Quintal,Bengaluru,2203.06,2741.58,2447.84
-2026-11-26,Cauliflower,Vegetables,Quintal,Bengaluru,2246.71,2795.9,2496.34
-2026-11-27,Cauliflower,Vegetables,Quintal,Bengaluru,2194.23,2730.59,2438.03
-2026-11-28,Cauliflower,Vegetables,Quintal,Bengaluru,2199.88,2737.63,2444.31
-2026-11-29,Cauliflower,Vegetables,Quintal,Bengaluru,2168.57,2698.66,2409.52
-2026-11-30,Cauliflower,Vegetables,Quintal,Bengaluru,2219.95,2762.6,2466.61
-2026-12-01,Cauliflower,Vegetables,Quintal,Bengaluru,2170.04,2700.49,2411.15
-2026-12-02,Cauliflower,Vegetables,Quintal,Bengaluru,2195.04,2731.6,2438.93
-2026-12-03,Cauliflower,Vegetables,Quintal,Bengaluru,2215.76,2757.38,2461.95
-2026-12-04,Cauliflower,Vegetables,Quintal,Bengaluru,2229.0,2773.87,2476.67
-2026-12-05,Cauliflower,Vegetables,Quintal,Bengaluru,2252.87,2803.57,2503.19
-2026-12-06,Cauliflower,Vegetables,Quintal,Bengaluru,2228.82,2773.65,2476.47
-2026-12-07,Cauliflower,Vegetables,Quintal,Bengaluru,2262.92,2816.08,2514.36
-2026-12-08,Cauliflower,Vegetables,Quintal,Bengaluru,2235.71,2782.21,2484.12
-2026-11-09,Cauliflower,Vegetables,Quintal,Mysuru,2132.05,2653.21,2368.94
-2026-11-10,Cauliflower,Vegetables,Quintal,Mysuru,2123.57,2642.66,2359.52
-2026-11-11,Cauliflower,Vegetables,Quintal,Mysuru,2159.79,2687.74,2399.77
-2026-11-12,Cauliflower,Vegetables,Quintal,Mysuru,2164.65,2693.79,2405.17
-2026-11-13,Cauliflower,Vegetables,Quintal,Mysuru,2207.94,2747.66,2453.27
-2026-11-14,Cauliflower,Vegetables,Quintal,Mysuru,2155.43,2682.31,2394.92
-2026-11-15,Cauliflower,Vegetables,Quintal,Mysuru,2181.13,2714.3,2423.48
-2026-11-16,Cauliflower,Vegetables,Quintal,Mysuru,2187.3,2721.97,2430.33
-2026-11-17,Cauliflower,Vegetables,Quintal,Mysuru,2218.69,2761.04,2465.21
-2026-11-18,Cauliflower,Vegetables,Quintal,Mysuru,2208.89,2748.84,2454.32
-2026-11-19,Cauliflower,Vegetables,Quintal,Mysuru,2154.3,2680.91,2393.67
-2026-11-20,Cauliflower,Vegetables,Quintal,Mysuru,2183.72,2717.51,2426.35
-2026-11-21,Cauliflower,Vegetables,Quintal,Mysuru,2164.79,2693.96,2405.32
-2026-11-22,Cauliflower,Vegetables,Quintal,Mysuru,2181.5,2714.76,2423.89
-2026-11-23,Cauliflower,Vegetables,Quintal,Mysuru,2130.07,2650.75,2366.74
-2026-11-24,Cauliflower,Vegetables,Quintal,Mysuru,2120.79,2639.2,2356.43
-2026-11-25,Cauliflower,Vegetables,Quintal,Mysuru,2096.12,2608.5,2329.02
-2026-11-26,Cauliflower,Vegetables,Quintal,Mysuru,2081.52,2590.34,2312.8
-2026-11-27,Cauliflower,Vegetables,Quintal,Mysuru,2119.37,2637.44,2354.86
-2026-11-28,Cauliflower,Vegetables,Quintal,Mysuru,2087.45,2597.72,2319.39
-2026-11-29,Cauliflower,Vegetables,Quintal,Mysuru,2096.41,2608.86,2329.34
-2026-11-30,Cauliflower,Vegetables,Quintal,Mysuru,2093.2,2604.87,2325.78
-2026-12-01,Cauliflower,Vegetables,Quintal,Mysuru,2091.12,2602.29,2323.47
-2026-12-02,Cauliflower,Vegetables,Quintal,Mysuru,2057.56,2560.52,2286.18
-2026-12-03,Cauliflower,Vegetables,Quintal,Mysuru,2112.43,2628.8,2347.14
-2026-12-04,Cauliflower,Vegetables,Quintal,Mysuru,2085.52,2595.31,2317.24
-2026-12-05,Cauliflower,Vegetables,Quintal,Mysuru,2087.64,2597.95,2319.6
-2026-12-06,Cauliflower,Vegetables,Quintal,Mysuru,2126.71,2646.57,2363.01
-2026-12-07,Cauliflower,Vegetables,Quintal,Mysuru,2106.59,2621.53,2340.65
-2026-12-08,Cauliflower,Vegetables,Quintal,Mysuru,2163.09,2691.84,2403.43
-2026-11-09,Cauliflower,Vegetables,Quintal,Chennai,2319.44,2886.42,2577.16
-2026-11-10,Cauliflower,Vegetables,Quintal,Chennai,2332.95,2903.23,2592.17
-2026-11-11,Cauliflower,Vegetables,Quintal,Chennai,2391.1,2975.59,2656.78
-2026-11-12,Cauliflower,Vegetables,Quintal,Chennai,2364.14,2942.04,2626.82
-2026-11-13,Cauliflower,Vegetables,Quintal,Chennai,2360.67,2937.73,2622.97
-2026-11-14,Cauliflower,Vegetables,Quintal,Chennai,2420.54,3012.23,2689.49
-2026-11-15,Cauliflower,Vegetables,Quintal,Chennai,2361.96,2939.33,2624.4
-2026-11-16,Cauliflower,Vegetables,Quintal,Chennai,2423.65,3016.1,2692.95
-2026-11-17,Cauliflower,Vegetables,Quintal,Chennai,2372.31,2952.21,2635.9
-2026-11-18,Cauliflower,Vegetables,Quintal,Chennai,2367.22,2945.87,2630.24
-2026-11-19,Cauliflower,Vegetables,Quintal,Chennai,2369.02,2948.11,2632.24
-2026-11-20,Cauliflower,Vegetables,Quintal,Chennai,2354.71,2930.3,2616.34
-2026-11-21,Cauliflower,Vegetables,Quintal,Chennai,2378.06,2959.36,2642.29
-2026-11-22,Cauliflower,Vegetables,Quintal,Chennai,2321.33,2888.77,2579.26
-2026-11-23,Cauliflower,Vegetables,Quintal,Chennai,2307.73,2871.84,2564.14
-2026-11-24,Cauliflower,Vegetables,Quintal,Chennai,2349.21,2923.46,2610.23
-2026-11-25,Cauliflower,Vegetables,Quintal,Chennai,2298.07,2859.82,2553.41
-2026-11-26,Cauliflower,Vegetables,Quintal,Chennai,2292.88,2853.36,2547.64
-2026-11-27,Cauliflower,Vegetables,Quintal,Chennai,2272.86,2828.45,2525.4
-2026-11-28,Cauliflower,Vegetables,Quintal,Chennai,2256.97,2808.67,2507.74
-2026-11-29,Cauliflower,Vegetables,Quintal,Chennai,2300.55,2862.91,2556.17
-2026-11-30,Cauliflower,Vegetables,Quintal,Chennai,2283.39,2841.55,2537.1
-2026-12-01,Cauliflower,Vegetables,Quintal,Chennai,2299.65,2861.79,2555.17
-2026-12-02,Cauliflower,Vegetables,Quintal,Chennai,2284.43,2842.84,2538.25
-2026-12-03,Cauliflower,Vegetables,Quintal,Chennai,2311.94,2877.08,2568.82
-2026-12-04,Cauliflower,Vegetables,Quintal,Chennai,2302.02,2864.74,2557.8
-2026-12-05,Cauliflower,Vegetables,Quintal,Chennai,2284.24,2842.6,2538.04
-2026-12-06,Cauliflower,Vegetables,Quintal,Chennai,2323.93,2892.0,2582.14
-2026-12-07,Cauliflower,Vegetables,Quintal,Chennai,2367.7,2946.47,2630.78
-2026-12-08,Cauliflower,Vegetables,Quintal,Chennai,2317.34,2883.8,2574.82
-2026-11-09,Cauliflower,Vegetables,Quintal,Hyderabad,2223.74,2767.32,2470.82
-2026-11-10,Cauliflower,Vegetables,Quintal,Hyderabad,2241.42,2789.33,2490.47
-2026-11-11,Cauliflower,Vegetables,Quintal,Hyderabad,2230.12,2775.26,2477.91
-2026-11-12,Cauliflower,Vegetables,Quintal,Hyderabad,2236.31,2782.96,2484.79
-2026-11-13,Cauliflower,Vegetables,Quintal,Hyderabad,2278.49,2835.46,2531.66
-2026-11-14,Cauliflower,Vegetables,Quintal,Hyderabad,2225.35,2769.32,2472.61
-2026-11-15,Cauliflower,Vegetables,Quintal,Hyderabad,2257.19,2808.95,2507.99
-2026-11-16,Cauliflower,Vegetables,Quintal,Hyderabad,2253.61,2804.49,2504.01
-2026-11-17,Cauliflower,Vegetables,Quintal,Hyderabad,2271.26,2826.45,2523.62
-2026-11-18,Cauliflower,Vegetables,Quintal,Hyderabad,2254.48,2805.58,2504.98
-2026-11-19,Cauliflower,Vegetables,Quintal,Hyderabad,2275.94,2832.28,2528.82
-2026-11-20,Cauliflower,Vegetables,Quintal,Hyderabad,2212.18,2752.94,2457.98
-2026-11-21,Cauliflower,Vegetables,Quintal,Hyderabad,2202.48,2740.86,2447.2
-2026-11-22,Cauliflower,Vegetables,Quintal,Hyderabad,2225.94,2770.06,2473.27
-2026-11-23,Cauliflower,Vegetables,Quintal,Hyderabad,2177.95,2710.33,2419.94
-2026-11-24,Cauliflower,Vegetables,Quintal,Hyderabad,2179.61,2712.4,2421.79
-2026-11-25,Cauliflower,Vegetables,Quintal,Hyderabad,2191.63,2727.36,2435.14
-2026-11-26,Cauliflower,Vegetables,Quintal,Hyderabad,2175.44,2707.22,2417.16
-2026-11-27,Cauliflower,Vegetables,Quintal,Hyderabad,2151.72,2677.7,2390.8
-2026-11-28,Cauliflower,Vegetables,Quintal,Hyderabad,2189.09,2724.2,2432.32
-2026-11-29,Cauliflower,Vegetables,Quintal,Hyderabad,2153.86,2680.36,2393.18
-2026-11-30,Cauliflower,Vegetables,Quintal,Hyderabad,2146.87,2671.66,2385.41
-2026-12-01,Cauliflower,Vegetables,Quintal,Hyderabad,2157.7,2685.14,2397.45
-2026-12-02,Cauliflower,Vegetables,Quintal,Hyderabad,2127.68,2647.78,2364.09
-2026-12-03,Cauliflower,Vegetables,Quintal,Hyderabad,2173.51,2704.81,2415.01
-2026-12-04,Cauliflower,Vegetables,Quintal,Hyderabad,2191.67,2727.41,2435.19
-2026-12-05,Cauliflower,Vegetables,Quintal,Hyderabad,2188.3,2723.21,2431.44
-2026-12-06,Cauliflower,Vegetables,Quintal,Hyderabad,2207.39,2746.97,2452.65
-2026-12-07,Cauliflower,Vegetables,Quintal,Hyderabad,2216.25,2758.0,2462.5
-2026-12-08,Cauliflower,Vegetables,Quintal,Hyderabad,2195.0,2731.56,2438.89
-2026-11-09,Green Chilli,Vegetables,Quintal,Bengaluru,4448.53,5535.95,4942.81
-2026-11-10,Green Chilli,Vegetables,Quintal,Bengaluru,4443.26,5529.4,4936.96
-2026-11-11,Green Chilli,Vegetables,Quintal,Bengaluru,4481.36,5576.8,4979.29
-2026-11-12,Green Chilli,Vegetables,Quintal,Bengaluru,4517.66,5621.97,5019.62
-2026-11-13,Green Chilli,Vegetables,Quintal,Bengaluru,4530.24,5637.63,5033.6
-2026-11-14,Green Chilli,Vegetables,Quintal,Bengaluru,4500.69,5600.86,5000.77
-2026-11-15,Green Chilli,Vegetables,Quintal,Bengaluru,4553.46,5666.53,5059.4
-2026-11-16,Green Chilli,Vegetables,Quintal,Bengaluru,4588.43,5710.04,5098.25
-2026-11-17,Green Chilli,Vegetables,Quintal,Bengaluru,4547.2,5658.73,5052.44
-2026-11-18,Green Chilli,Vegetables,Quintal,Bengaluru,4509.85,5612.25,5010.94
-2026-11-19,Green Chilli,Vegetables,Quintal,Bengaluru,4600.1,5724.57,5111.22
-2026-11-20,Green Chilli,Vegetables,Quintal,Bengaluru,4468.65,5560.99,4965.17
-2026-11-21,Green Chilli,Vegetables,Quintal,Bengaluru,4550.27,5662.56,5055.86
-2026-11-22,Green Chilli,Vegetables,Quintal,Bengaluru,4428.48,5510.99,4920.53
-2026-11-23,Green Chilli,Vegetables,Quintal,Bengaluru,4404.47,5481.12,4893.86
-2026-11-24,Green Chilli,Vegetables,Quintal,Bengaluru,4465.69,5557.31,4961.88
-2026-11-25,Green Chilli,Vegetables,Quintal,Bengaluru,4451.87,5540.1,4946.52
-2026-11-26,Green Chilli,Vegetables,Quintal,Bengaluru,4396.37,5471.03,4884.85
-2026-11-27,Green Chilli,Vegetables,Quintal,Bengaluru,4382.27,5453.49,4869.19
-2026-11-28,Green Chilli,Vegetables,Quintal,Bengaluru,4364.97,5431.97,4849.97
-2026-11-29,Green Chilli,Vegetables,Quintal,Bengaluru,4324.83,5382.01,4805.37
-2026-11-30,Green Chilli,Vegetables,Quintal,Bengaluru,4293.25,5342.71,4770.28
-2026-12-01,Green Chilli,Vegetables,Quintal,Bengaluru,4325.79,5383.2,4806.43
-2026-12-02,Green Chilli,Vegetables,Quintal,Bengaluru,4374.46,5443.77,4860.51
-2026-12-03,Green Chilli,Vegetables,Quintal,Bengaluru,4397.87,5472.9,4886.52
-2026-12-04,Green Chilli,Vegetables,Quintal,Bengaluru,4430.12,5513.04,4922.36
-2026-12-05,Green Chilli,Vegetables,Quintal,Bengaluru,4430.62,5513.66,4922.91
-2026-12-06,Green Chilli,Vegetables,Quintal,Bengaluru,4486.48,5583.18,4984.98
-2026-12-07,Green Chilli,Vegetables,Quintal,Bengaluru,4461.63,5552.25,4957.37
-2026-12-08,Green Chilli,Vegetables,Quintal,Bengaluru,4453.06,5541.58,4947.84
-2026-11-09,Green Chilli,Vegetables,Quintal,Mysuru,4242.14,5279.11,4713.49
-2026-11-10,Green Chilli,Vegetables,Quintal,Mysuru,4219.1,5250.44,4687.89
-2026-11-11,Green Chilli,Vegetables,Quintal,Mysuru,4297.64,5348.18,4775.16
-2026-11-12,Green Chilli,Vegetables,Quintal,Mysuru,4262.66,5304.64,4736.29
-2026-11-13,Green Chilli,Vegetables,Quintal,Mysuru,4264.65,5307.12,4738.5
-2026-11-14,Green Chilli,Vegetables,Quintal,Mysuru,4370.92,5439.37,4856.58
-2026-11-15,Green Chilli,Vegetables,Quintal,Mysuru,4318.27,5373.85,4798.08
-2026-11-16,Green Chilli,Vegetables,Quintal,Mysuru,4371.39,5439.95,4857.1
-2026-11-17,Green Chilli,Vegetables,Quintal,Mysuru,4345.21,5407.37,4828.01
-2026-11-18,Green Chilli,Vegetables,Quintal,Mysuru,4367.47,5435.07,4852.74
-2026-11-19,Green Chilli,Vegetables,Quintal,Mysuru,4360.21,5426.04,4844.68
-2026-11-20,Green Chilli,Vegetables,Quintal,Mysuru,4360.44,5426.32,4844.93
-2026-11-21,Green Chilli,Vegetables,Quintal,Mysuru,4321.06,5377.32,4801.18
-2026-11-22,Green Chilli,Vegetables,Quintal,Mysuru,4273.13,5317.67,4747.92
-2026-11-23,Green Chilli,Vegetables,Quintal,Mysuru,4253.59,5293.36,4726.21
-2026-11-24,Green Chilli,Vegetables,Quintal,Mysuru,4151.93,5166.85,4613.26
-2026-11-25,Green Chilli,Vegetables,Quintal,Mysuru,4244.17,5281.63,4715.74
-2026-11-26,Green Chilli,Vegetables,Quintal,Mysuru,4211.22,5240.63,4679.13
-2026-11-27,Green Chilli,Vegetables,Quintal,Mysuru,4122.65,5130.41,4580.72
-2026-11-28,Green Chilli,Vegetables,Quintal,Mysuru,4098.32,5100.13,4553.69
-2026-11-29,Green Chilli,Vegetables,Quintal,Mysuru,4155.96,5171.86,4617.73
-2026-11-30,Green Chilli,Vegetables,Quintal,Mysuru,4102.3,5105.08,4558.11
-2026-12-01,Green Chilli,Vegetables,Quintal,Mysuru,4107.75,5111.87,4564.17
-2026-12-02,Green Chilli,Vegetables,Quintal,Mysuru,4072.03,5067.42,4524.48
-2026-12-03,Green Chilli,Vegetables,Quintal,Mysuru,4193.15,5218.15,4659.06
-2026-12-04,Green Chilli,Vegetables,Quintal,Mysuru,4170.3,5189.71,4633.67
-2026-12-05,Green Chilli,Vegetables,Quintal,Mysuru,4168.42,5187.37,4631.58
-2026-12-06,Green Chilli,Vegetables,Quintal,Mysuru,4157.22,5173.43,4619.13
-2026-12-07,Green Chilli,Vegetables,Quintal,Mysuru,4242.71,5279.81,4714.12
-2026-12-08,Green Chilli,Vegetables,Quintal,Mysuru,4189.64,5213.78,4655.16
-2026-11-09,Green Chilli,Vegetables,Quintal,Chennai,4667.41,5808.33,5186.01
-2026-11-10,Green Chilli,Vegetables,Quintal,Chennai,4619.13,5748.25,5132.37
-2026-11-11,Green Chilli,Vegetables,Quintal,Chennai,4671.85,5813.86,5190.95
-2026-11-12,Green Chilli,Vegetables,Quintal,Chennai,4682.71,5827.37,5203.01
-2026-11-13,Green Chilli,Vegetables,Quintal,Chennai,4705.07,5855.19,5227.85
-2026-11-14,Green Chilli,Vegetables,Quintal,Chennai,4767.8,5933.27,5297.56
-2026-11-15,Green Chilli,Vegetables,Quintal,Chennai,4784.26,5953.74,5315.84
-2026-11-16,Green Chilli,Vegetables,Quintal,Chennai,4758.41,5921.57,5287.12
-2026-11-17,Green Chilli,Vegetables,Quintal,Chennai,4688.87,5835.03,5209.85
-2026-11-18,Green Chilli,Vegetables,Quintal,Chennai,4676.34,5819.44,5195.93
-2026-11-19,Green Chilli,Vegetables,Quintal,Chennai,4677.7,5821.13,5197.44
-2026-11-20,Green Chilli,Vegetables,Quintal,Chennai,4723.95,5878.69,5248.83
-2026-11-21,Green Chilli,Vegetables,Quintal,Chennai,4710.35,5861.77,5233.72
-2026-11-22,Green Chilli,Vegetables,Quintal,Chennai,4630.48,5762.38,5144.98
-2026-11-23,Green Chilli,Vegetables,Quintal,Chennai,4659.24,5798.16,5176.93
-2026-11-24,Green Chilli,Vegetables,Quintal,Chennai,4609.13,5735.81,5121.26
-2026-11-25,Green Chilli,Vegetables,Quintal,Chennai,4578.55,5697.75,5087.28
-2026-11-26,Green Chilli,Vegetables,Quintal,Chennai,4532.85,5640.88,5036.5
-2026-11-27,Green Chilli,Vegetables,Quintal,Chennai,4580.97,5700.77,5089.97
-2026-11-28,Green Chilli,Vegetables,Quintal,Chennai,4477.33,5571.79,4974.81
-2026-11-29,Green Chilli,Vegetables,Quintal,Chennai,4511.76,5614.64,5013.07
-2026-11-30,Green Chilli,Vegetables,Quintal,Chennai,4487.36,5584.28,4985.96
-2026-12-01,Green Chilli,Vegetables,Quintal,Chennai,4543.97,5654.72,5048.86
-2026-12-02,Green Chilli,Vegetables,Quintal,Chennai,4524.6,5630.61,5027.33
-2026-12-03,Green Chilli,Vegetables,Quintal,Chennai,4562.23,5677.44,5069.14
-2026-12-04,Green Chilli,Vegetables,Quintal,Chennai,4492.98,5591.26,4992.2
-2026-12-05,Green Chilli,Vegetables,Quintal,Chennai,4562.56,5677.85,5069.51
-2026-12-06,Green Chilli,Vegetables,Quintal,Chennai,4614.64,5742.67,5127.38
-2026-12-07,Green Chilli,Vegetables,Quintal,Chennai,4557.72,5671.83,5064.13
-2026-12-08,Green Chilli,Vegetables,Quintal,Chennai,4624.2,5754.56,5138.0
-2026-11-09,Green Chilli,Vegetables,Quintal,Hyderabad,4328.08,5386.06,4808.98
-2026-11-10,Green Chilli,Vegetables,Quintal,Hyderabad,4342.45,5403.93,4824.94
-2026-11-11,Green Chilli,Vegetables,Quintal,Hyderabad,4380.8,5451.67,4867.56
-2026-11-12,Green Chilli,Vegetables,Quintal,Hyderabad,4410.88,5489.1,4900.98
-2026-11-13,Green Chilli,Vegetables,Quintal,Hyderabad,4386.16,5458.33,4873.51
-2026-11-14,Green Chilli,Vegetables,Quintal,Hyderabad,4496.07,5595.11,4995.63
-2026-11-15,Green Chilli,Vegetables,Quintal,Hyderabad,4429.51,5512.28,4921.68
-2026-11-16,Green Chilli,Vegetables,Quintal,Hyderabad,4459.35,5549.41,4954.83
-2026-11-17,Green Chilli,Vegetables,Quintal,Hyderabad,4499.4,5599.25,4999.33
-2026-11-18,Green Chilli,Vegetables,Quintal,Hyderabad,4465.18,5556.67,4961.31
-2026-11-19,Green Chilli,Vegetables,Quintal,Hyderabad,4496.35,5595.46,4995.95
-2026-11-20,Green Chilli,Vegetables,Quintal,Hyderabad,4476.08,5570.23,4973.42
-2026-11-21,Green Chilli,Vegetables,Quintal,Hyderabad,4359.76,5425.48,4844.18
-2026-11-22,Green Chilli,Vegetables,Quintal,Hyderabad,4440.57,5526.05,4933.97
-2026-11-23,Green Chilli,Vegetables,Quintal,Hyderabad,4309.28,5362.66,4788.09
-2026-11-24,Green Chilli,Vegetables,Quintal,Hyderabad,4282.07,5328.79,4757.85
-2026-11-25,Green Chilli,Vegetables,Quintal,Hyderabad,4377.16,5447.13,4863.51
-2026-11-26,Green Chilli,Vegetables,Quintal,Hyderabad,4348.48,5411.44,4831.64
-2026-11-27,Green Chilli,Vegetables,Quintal,Hyderabad,4293.22,5342.67,4770.24
-2026-11-28,Green Chilli,Vegetables,Quintal,Hyderabad,4279.22,5325.25,4754.69
-2026-11-29,Green Chilli,Vegetables,Quintal,Hyderabad,4288.09,5336.28,4764.54
-2026-11-30,Green Chilli,Vegetables,Quintal,Hyderabad,4246.08,5284.01,4717.87
-2026-12-01,Green Chilli,Vegetables,Quintal,Hyderabad,4208.05,5236.68,4675.61
-2026-12-02,Green Chilli,Vegetables,Quintal,Hyderabad,4202.56,5229.85,4669.51
-2026-12-03,Green Chilli,Vegetables,Quintal,Hyderabad,4254.17,5294.08,4726.86
-2026-12-04,Green Chilli,Vegetables,Quintal,Hyderabad,4332.77,5391.89,4814.19
-2026-12-05,Green Chilli,Vegetables,Quintal,Hyderabad,4328.52,5386.61,4809.47
-2026-12-06,Green Chilli,Vegetables,Quintal,Hyderabad,4378.89,5449.28,4865.43
-2026-12-07,Green Chilli,Vegetables,Quintal,Hyderabad,4414.23,5493.26,4904.7
-2026-12-08,Green Chilli,Vegetables,Quintal,Hyderabad,4329.48,5387.79,4810.53
-2026-11-09,Bhindi,Vegetables,Quintal,Bengaluru,3409.88,4243.4,3788.75
-2026-11-10,Bhindi,Vegetables,Quintal,Bengaluru,3367.61,4190.8,3741.79
-2026-11-11,Bhindi,Vegetables,Quintal,Bengaluru,3420.28,4256.35,3800.31
-2026-11-12,Bhindi,Vegetables,Quintal,Bengaluru,3429.6,4267.95,3810.67
-2026-11-13,Bhindi,Vegetables,Quintal,Bengaluru,3429.95,4268.39,3811.06
-2026-11-14,Bhindi,Vegetables,Quintal,Bengaluru,3431.4,4270.19,3812.67
-2026-11-15,Bhindi,Vegetables,Quintal,Bengaluru,3440.75,4281.83,3823.06
-2026-11-16,Bhindi,Vegetables,Quintal,Bengaluru,3442.46,4283.96,3824.96
-2026-11-17,Bhindi,Vegetables,Quintal,Bengaluru,3423.97,4260.94,3804.41
-2026-11-18,Bhindi,Vegetables,Quintal,Bengaluru,3452.79,4296.8,3836.43
-2026-11-19,Bhindi,Vegetables,Quintal,Bengaluru,3403.02,4234.87,3781.13
-2026-11-20,Bhindi,Vegetables,Quintal,Bengaluru,3430.18,4268.67,3811.31
-2026-11-21,Bhindi,Vegetables,Quintal,Bengaluru,3454.69,4299.16,3838.54
-2026-11-22,Bhindi,Vegetables,Quintal,Bengaluru,3380.84,4207.27,3756.49
-2026-11-23,Bhindi,Vegetables,Quintal,Bengaluru,3400.6,4231.85,3778.44
-2026-11-24,Bhindi,Vegetables,Quintal,Bengaluru,3391.22,4220.18,3768.02
-2026-11-25,Bhindi,Vegetables,Quintal,Bengaluru,3372.96,4197.46,3747.73
-2026-11-26,Bhindi,Vegetables,Quintal,Bengaluru,3298.17,4104.39,3664.63
-2026-11-27,Bhindi,Vegetables,Quintal,Bengaluru,3275.34,4075.98,3639.27
-2026-11-28,Bhindi,Vegetables,Quintal,Bengaluru,3269.91,4069.22,3633.23
-2026-11-29,Bhindi,Vegetables,Quintal,Bengaluru,3304.01,4111.65,3671.12
-2026-11-30,Bhindi,Vegetables,Quintal,Bengaluru,3317.06,4127.89,3685.62
-2026-12-01,Bhindi,Vegetables,Quintal,Bengaluru,3307.68,4116.22,3675.2
-2026-12-02,Bhindi,Vegetables,Quintal,Bengaluru,3264.55,4062.55,3627.28
-2026-12-03,Bhindi,Vegetables,Quintal,Bengaluru,3334.01,4148.98,3704.45
-2026-12-04,Bhindi,Vegetables,Quintal,Bengaluru,3318.28,4129.42,3686.98
-2026-12-05,Bhindi,Vegetables,Quintal,Bengaluru,3359.91,4181.22,3733.23
-2026-12-06,Bhindi,Vegetables,Quintal,Bengaluru,3377.74,4203.4,3753.04
-2026-12-07,Bhindi,Vegetables,Quintal,Bengaluru,3364.69,4187.16,3738.54
-2026-12-08,Bhindi,Vegetables,Quintal,Bengaluru,3431.49,4270.3,3812.77
-2026-11-09,Bhindi,Vegetables,Quintal,Mysuru,3212.45,3997.72,3569.39
-2026-11-10,Bhindi,Vegetables,Quintal,Mysuru,3236.93,4028.18,3596.59
-2026-11-11,Bhindi,Vegetables,Quintal,Mysuru,3252.69,4047.79,3614.1
-2026-11-12,Bhindi,Vegetables,Quintal,Mysuru,3290.85,4095.28,3656.5
-2026-11-13,Bhindi,Vegetables,Quintal,Mysuru,3280.72,4082.67,3645.24
-2026-11-14,Bhindi,Vegetables,Quintal,Mysuru,3244.51,4037.61,3605.01
-2026-11-15,Bhindi,Vegetables,Quintal,Mysuru,3242.63,4035.27,3602.92
-2026-11-16,Bhindi,Vegetables,Quintal,Mysuru,3280.84,4082.83,3645.38
-2026-11-17,Bhindi,Vegetables,Quintal,Mysuru,3265.73,4064.02,3628.59
-2026-11-18,Bhindi,Vegetables,Quintal,Mysuru,3257.46,4053.73,3619.4
-2026-11-19,Bhindi,Vegetables,Quintal,Mysuru,3227.3,4016.2,3585.89
-2026-11-20,Bhindi,Vegetables,Quintal,Mysuru,3258.42,4054.93,3620.47
-2026-11-21,Bhindi,Vegetables,Quintal,Mysuru,3224.66,4012.92,3582.96
-2026-11-22,Bhindi,Vegetables,Quintal,Mysuru,3221.67,4009.19,3579.63
-2026-11-23,Bhindi,Vegetables,Quintal,Mysuru,3166.07,3940.0,3517.86
-2026-11-24,Bhindi,Vegetables,Quintal,Mysuru,3222.88,4010.7,3580.98
-2026-11-25,Bhindi,Vegetables,Quintal,Mysuru,3133.3,3899.21,3481.44
-2026-11-26,Bhindi,Vegetables,Quintal,Mysuru,3193.66,3974.33,3548.51
-2026-11-27,Bhindi,Vegetables,Quintal,Mysuru,3179.76,3957.04,3533.07
-2026-11-28,Bhindi,Vegetables,Quintal,Mysuru,3146.6,3915.77,3496.22
-2026-11-29,Bhindi,Vegetables,Quintal,Mysuru,3129.63,3894.65,3477.37
-2026-11-30,Bhindi,Vegetables,Quintal,Mysuru,3122.6,3885.9,3469.55
-2026-12-01,Bhindi,Vegetables,Quintal,Mysuru,3132.57,3898.31,3480.63
-2026-12-02,Bhindi,Vegetables,Quintal,Mysuru,3160.45,3933.0,3511.61
-2026-12-03,Bhindi,Vegetables,Quintal,Mysuru,3179.13,3956.25,3532.37
-2026-12-04,Bhindi,Vegetables,Quintal,Mysuru,3148.1,3917.64,3497.89
-2026-12-05,Bhindi,Vegetables,Quintal,Mysuru,3197.24,3978.79,3552.49
-2026-12-06,Bhindi,Vegetables,Quintal,Mysuru,3198.46,3980.3,3553.84
-2026-12-07,Bhindi,Vegetables,Quintal,Mysuru,3184.2,3962.56,3538.0
-2026-12-08,Bhindi,Vegetables,Quintal,Mysuru,3216.78,4003.1,3574.2
-2026-11-09,Bhindi,Vegetables,Quintal,Chennai,3473.24,4322.25,3859.15
-2026-11-10,Bhindi,Vegetables,Quintal,Chennai,3483.21,4334.66,3870.23
-2026-11-11,Bhindi,Vegetables,Quintal,Chennai,3505.98,4362.99,3895.53
-2026-11-12,Bhindi,Vegetables,Quintal,Chennai,3606.29,4487.83,4006.99
-2026-11-13,Bhindi,Vegetables,Quintal,Chennai,3561.64,4432.27,3957.38
-2026-11-14,Bhindi,Vegetables,Quintal,Chennai,3611.2,4493.94,4012.45
-2026-11-15,Bhindi,Vegetables,Quintal,Chennai,3595.77,4474.74,3995.3
-2026-11-16,Bhindi,Vegetables,Quintal,Chennai,3563.26,4434.28,3959.18
-2026-11-17,Bhindi,Vegetables,Quintal,Chennai,3569.31,4441.81,3965.9
-2026-11-18,Bhindi,Vegetables,Quintal,Chennai,3583.23,4459.13,3981.37
-2026-11-19,Bhindi,Vegetables,Quintal,Chennai,3573.4,4446.9,3970.45
-2026-11-20,Bhindi,Vegetables,Quintal,Chennai,3568.73,4441.09,3965.26
-2026-11-21,Bhindi,Vegetables,Quintal,Chennai,3514.19,4373.22,3904.66
-2026-11-22,Bhindi,Vegetables,Quintal,Chennai,3518.55,4378.64,3909.5
-2026-11-23,Bhindi,Vegetables,Quintal,Chennai,3489.81,4342.88,3877.57
-2026-11-24,Bhindi,Vegetables,Quintal,Chennai,3483.68,4335.24,3870.75
-2026-11-25,Bhindi,Vegetables,Quintal,Chennai,3457.68,4302.89,3841.87
-2026-11-26,Bhindi,Vegetables,Quintal,Chennai,3468.17,4315.94,3853.52
-2026-11-27,Bhindi,Vegetables,Quintal,Chennai,3474.05,4323.26,3860.05
-2026-11-28,Bhindi,Vegetables,Quintal,Chennai,3448.09,4290.96,3831.21
-2026-11-29,Bhindi,Vegetables,Quintal,Chennai,3379.67,4205.81,3755.19
-2026-11-30,Bhindi,Vegetables,Quintal,Chennai,3379.64,4205.78,3755.16
-2026-12-01,Bhindi,Vegetables,Quintal,Chennai,3442.4,4283.88,3824.89
-2026-12-02,Bhindi,Vegetables,Quintal,Chennai,3406.4,4239.08,3784.89
-2026-12-03,Bhindi,Vegetables,Quintal,Chennai,3462.19,4308.51,3846.88
-2026-12-04,Bhindi,Vegetables,Quintal,Chennai,3468.12,4315.89,3853.47
-2026-12-05,Bhindi,Vegetables,Quintal,Chennai,3510.31,4368.38,3900.34
-2026-12-06,Bhindi,Vegetables,Quintal,Chennai,3524.79,4386.4,3916.43
-2026-12-07,Bhindi,Vegetables,Quintal,Chennai,3487.1,4339.51,3874.56
-2026-12-08,Bhindi,Vegetables,Quintal,Chennai,3532.81,4396.38,3925.34
-2026-11-09,Bhindi,Vegetables,Quintal,Hyderabad,3271.92,4071.73,3635.47
-2026-11-10,Bhindi,Vegetables,Quintal,Hyderabad,3310.82,4120.13,3678.69
-2026-11-11,Bhindi,Vegetables,Quintal,Hyderabad,3389.46,4218.0,3766.07
-2026-11-12,Bhindi,Vegetables,Quintal,Hyderabad,3378.33,4204.14,3753.7
-2026-11-13,Bhindi,Vegetables,Quintal,Hyderabad,3360.98,4182.55,3734.42
-2026-11-14,Bhindi,Vegetables,Quintal,Hyderabad,3391.04,4219.96,3767.82
-2026-11-15,Bhindi,Vegetables,Quintal,Hyderabad,3431.33,4270.1,3812.59
-2026-11-16,Bhindi,Vegetables,Quintal,Hyderabad,3371.28,4195.37,3745.87
-2026-11-17,Bhindi,Vegetables,Quintal,Hyderabad,3376.19,4201.48,3751.32
-2026-11-18,Bhindi,Vegetables,Quintal,Hyderabad,3411.63,4245.58,3790.7
-2026-11-19,Bhindi,Vegetables,Quintal,Hyderabad,3404.33,4236.5,3782.59
-2026-11-20,Bhindi,Vegetables,Quintal,Hyderabad,3377.47,4203.07,3752.74
-2026-11-21,Bhindi,Vegetables,Quintal,Hyderabad,3377.95,4203.67,3753.28
-2026-11-22,Bhindi,Vegetables,Quintal,Hyderabad,3351.87,4171.22,3724.3
-2026-11-23,Bhindi,Vegetables,Quintal,Hyderabad,3328.42,4142.03,3698.24
-2026-11-24,Bhindi,Vegetables,Quintal,Hyderabad,3294.36,4099.65,3660.4
-2026-11-25,Bhindi,Vegetables,Quintal,Hyderabad,3288.73,4092.64,3654.14
-2026-11-26,Bhindi,Vegetables,Quintal,Hyderabad,3250.77,4045.41,3611.97
-2026-11-27,Bhindi,Vegetables,Quintal,Hyderabad,3231.22,4021.07,3590.24
-2026-11-28,Bhindi,Vegetables,Quintal,Hyderabad,3220.91,4008.24,3578.79
-2026-11-29,Bhindi,Vegetables,Quintal,Hyderabad,3196.04,3977.29,3551.15
-2026-11-30,Bhindi,Vegetables,Quintal,Hyderabad,3196.54,3977.92,3551.71
-2026-12-01,Bhindi,Vegetables,Quintal,Hyderabad,3270.52,4069.98,3633.91
-2026-12-02,Bhindi,Vegetables,Quintal,Hyderabad,3229.94,4019.48,3588.82
-2026-12-03,Bhindi,Vegetables,Quintal,Hyderabad,3213.12,3998.55,3570.13
-2026-12-04,Bhindi,Vegetables,Quintal,Hyderabad,3216.55,4002.81,3573.94
-2026-12-05,Bhindi,Vegetables,Quintal,Hyderabad,3225.51,4013.97,3583.9
-2026-12-06,Bhindi,Vegetables,Quintal,Hyderabad,3318.57,4129.78,3687.3
-2026-12-07,Bhindi,Vegetables,Quintal,Hyderabad,3262.89,4060.48,3625.43
-2026-12-08,Bhindi,Vegetables,Quintal,Hyderabad,3347.66,4165.97,3719.62
-2026-11-09,Bitter Gourd,Vegetables,Quintal,Bengaluru,4227.07,5260.36,4696.75
-2026-11-10,Bitter Gourd,Vegetables,Quintal,Bengaluru,4256.23,5296.64,4729.14
-2026-11-11,Bitter Gourd,Vegetables,Quintal,Bengaluru,4171.95,5191.76,4635.5
-2026-11-12,Bitter Gourd,Vegetables,Quintal,Bengaluru,4229.2,5263.0,4699.11
-2026-11-13,Bitter Gourd,Vegetables,Quintal,Bengaluru,4299.66,5350.69,4777.4
-2026-11-14,Bitter Gourd,Vegetables,Quintal,Bengaluru,4232.44,5267.04,4702.71
-2026-11-15,Bitter Gourd,Vegetables,Quintal,Bengaluru,4271.21,5315.28,4745.79
-2026-11-16,Bitter Gourd,Vegetables,Quintal,Bengaluru,4247.21,5285.41,4719.12
-2026-11-17,Bitter Gourd,Vegetables,Quintal,Bengaluru,4328.99,5387.19,4809.99
-2026-11-18,Bitter Gourd,Vegetables,Quintal,Bengaluru,4314.17,5368.74,4793.52
-2026-11-19,Bitter Gourd,Vegetables,Quintal,Bengaluru,4307.0,5359.83,4785.56
-2026-11-20,Bitter Gourd,Vegetables,Quintal,Bengaluru,4210.18,5239.34,4677.98
-2026-11-21,Bitter Gourd,Vegetables,Quintal,Bengaluru,4225.01,5257.8,4694.46
-2026-11-22,Bitter Gourd,Vegetables,Quintal,Bengaluru,4199.97,5226.63,4666.63
-2026-11-23,Bitter Gourd,Vegetables,Quintal,Bengaluru,4210.34,5239.53,4678.15
-2026-11-24,Bitter Gourd,Vegetables,Quintal,Bengaluru,4132.11,5142.18,4591.23
-2026-11-25,Bitter Gourd,Vegetables,Quintal,Bengaluru,4135.91,5146.92,4595.46
-2026-11-26,Bitter Gourd,Vegetables,Quintal,Bengaluru,4095.84,5097.04,4550.93
-2026-11-27,Bitter Gourd,Vegetables,Quintal,Bengaluru,4137.02,5148.29,4596.69
-2026-11-28,Bitter Gourd,Vegetables,Quintal,Bengaluru,4086.28,5085.15,4540.31
-2026-11-29,Bitter Gourd,Vegetables,Quintal,Bengaluru,4088.38,5087.76,4542.64
-2026-11-30,Bitter Gourd,Vegetables,Quintal,Bengaluru,4056.56,5048.16,4507.29
-2026-12-01,Bitter Gourd,Vegetables,Quintal,Bengaluru,4120.75,5128.04,4578.61
-2026-12-02,Bitter Gourd,Vegetables,Quintal,Bengaluru,4084.7,5083.18,4538.55
-2026-12-03,Bitter Gourd,Vegetables,Quintal,Bengaluru,4141.98,5154.46,4602.2
-2026-12-04,Bitter Gourd,Vegetables,Quintal,Bengaluru,4098.82,5100.76,4554.25
-2026-12-05,Bitter Gourd,Vegetables,Quintal,Bengaluru,4190.48,5214.82,4656.09
-2026-12-06,Bitter Gourd,Vegetables,Quintal,Bengaluru,4216.59,5247.31,4685.1
-2026-12-07,Bitter Gourd,Vegetables,Quintal,Bengaluru,4173.81,5194.08,4637.57
-2026-12-08,Bitter Gourd,Vegetables,Quintal,Bengaluru,4174.4,5194.81,4638.22
-2026-11-09,Bitter Gourd,Vegetables,Quintal,Mysuru,3961.67,4930.07,4401.85
-2026-11-10,Bitter Gourd,Vegetables,Quintal,Mysuru,4000.93,4978.94,4445.48
-2026-11-11,Bitter Gourd,Vegetables,Quintal,Mysuru,4074.1,5069.99,4526.78
-2026-11-12,Bitter Gourd,Vegetables,Quintal,Mysuru,4075.01,5071.12,4527.79
-2026-11-13,Bitter Gourd,Vegetables,Quintal,Mysuru,4088.84,5088.34,4543.16
-2026-11-14,Bitter Gourd,Vegetables,Quintal,Mysuru,4021.7,5004.78,4468.55
-2026-11-15,Bitter Gourd,Vegetables,Quintal,Mysuru,4042.54,5030.72,4491.71
-2026-11-16,Bitter Gourd,Vegetables,Quintal,Mysuru,4091.97,5092.23,4546.63
-2026-11-17,Bitter Gourd,Vegetables,Quintal,Mysuru,4117.64,5124.18,4575.16
-2026-11-18,Bitter Gourd,Vegetables,Quintal,Mysuru,4072.63,5068.17,4525.15
-2026-11-19,Bitter Gourd,Vegetables,Quintal,Mysuru,4007.39,4986.98,4452.66
-2026-11-20,Bitter Gourd,Vegetables,Quintal,Mysuru,4080.82,5078.35,4534.24
-2026-11-21,Bitter Gourd,Vegetables,Quintal,Mysuru,4063.09,5056.28,4514.54
-2026-11-22,Bitter Gourd,Vegetables,Quintal,Mysuru,3974.97,4946.63,4416.63
-2026-11-23,Bitter Gourd,Vegetables,Quintal,Mysuru,4010.17,4990.43,4455.74
-2026-11-24,Bitter Gourd,Vegetables,Quintal,Mysuru,3929.71,4890.3,4366.34
-2026-11-25,Bitter Gourd,Vegetables,Quintal,Mysuru,3984.11,4958.0,4426.79
-2026-11-26,Bitter Gourd,Vegetables,Quintal,Mysuru,3874.63,4821.77,4305.15
-2026-11-27,Bitter Gourd,Vegetables,Quintal,Mysuru,3893.07,4844.71,4325.63
-2026-11-28,Bitter Gourd,Vegetables,Quintal,Mysuru,3941.31,4904.74,4379.23
-2026-11-29,Bitter Gourd,Vegetables,Quintal,Mysuru,3846.75,4787.07,4274.17
-2026-11-30,Bitter Gourd,Vegetables,Quintal,Mysuru,3870.63,4816.78,4300.7
-2026-12-01,Bitter Gourd,Vegetables,Quintal,Mysuru,3859.96,4803.5,4288.84
-2026-12-02,Bitter Gourd,Vegetables,Quintal,Mysuru,3827.7,4763.36,4253.0
-2026-12-03,Bitter Gourd,Vegetables,Quintal,Mysuru,3841.62,4780.69,4268.47
-2026-12-04,Bitter Gourd,Vegetables,Quintal,Mysuru,3909.88,4865.63,4344.31
-2026-12-05,Bitter Gourd,Vegetables,Quintal,Mysuru,3896.11,4848.49,4329.01
-2026-12-06,Bitter Gourd,Vegetables,Quintal,Mysuru,4006.96,4986.44,4452.18
-2026-12-07,Bitter Gourd,Vegetables,Quintal,Mysuru,3954.77,4921.49,4394.19
-2026-12-08,Bitter Gourd,Vegetables,Quintal,Mysuru,3935.44,4897.44,4372.71
-2026-11-09,Bitter Gourd,Vegetables,Quintal,Chennai,4408.65,5486.32,4898.5
-2026-11-10,Bitter Gourd,Vegetables,Quintal,Chennai,4420.67,5501.27,4911.85
-2026-11-11,Bitter Gourd,Vegetables,Quintal,Chennai,4418.77,5498.91,4909.74
-2026-11-12,Bitter Gourd,Vegetables,Quintal,Chennai,4457.73,5547.39,4953.03
-2026-11-13,Bitter Gourd,Vegetables,Quintal,Chennai,4389.56,5462.56,4877.29
-2026-11-14,Bitter Gourd,Vegetables,Quintal,Chennai,4422.09,5503.04,4913.43
-2026-11-15,Bitter Gourd,Vegetables,Quintal,Chennai,4501.22,5601.51,5001.35
-2026-11-16,Bitter Gourd,Vegetables,Quintal,Chennai,4486.8,5583.57,4985.33
-2026-11-17,Bitter Gourd,Vegetables,Quintal,Chennai,4411.73,5490.15,4901.92
-2026-11-18,Bitter Gourd,Vegetables,Quintal,Chennai,4478.18,5572.84,4975.75
-2026-11-19,Bitter Gourd,Vegetables,Quintal,Chennai,4432.22,5515.65,4924.69
-2026-11-20,Bitter Gourd,Vegetables,Quintal,Chennai,4357.66,5422.86,4841.84
-2026-11-21,Bitter Gourd,Vegetables,Quintal,Chennai,4347.22,5409.87,4830.24
-2026-11-22,Bitter Gourd,Vegetables,Quintal,Chennai,4347.74,5410.52,4830.82
-2026-11-23,Bitter Gourd,Vegetables,Quintal,Chennai,4399.45,5474.87,4888.28
-2026-11-24,Bitter Gourd,Vegetables,Quintal,Chennai,4338.04,5398.44,4820.04
-2026-11-25,Bitter Gourd,Vegetables,Quintal,Chennai,4338.31,5398.78,4820.34
-2026-11-26,Bitter Gourd,Vegetables,Quintal,Chennai,4291.38,5340.38,4768.2
-2026-11-27,Bitter Gourd,Vegetables,Quintal,Chennai,4219.28,5250.66,4688.09
-2026-11-28,Bitter Gourd,Vegetables,Quintal,Chennai,4228.73,5262.42,4698.59
-2026-11-29,Bitter Gourd,Vegetables,Quintal,Chennai,4221.51,5253.44,4690.57
-2026-11-30,Bitter Gourd,Vegetables,Quintal,Chennai,4184.65,5207.56,4649.61
-2026-12-01,Bitter Gourd,Vegetables,Quintal,Chennai,4234.82,5269.99,4705.35
-2026-12-02,Bitter Gourd,Vegetables,Quintal,Chennai,4290.5,5339.29,4767.22
-2026-12-03,Bitter Gourd,Vegetables,Quintal,Chennai,4258.31,5299.22,4731.45
-2026-12-04,Bitter Gourd,Vegetables,Quintal,Chennai,4229.22,5263.03,4699.13
-2026-12-05,Bitter Gourd,Vegetables,Quintal,Chennai,4352.62,5416.59,4836.24
-2026-12-06,Bitter Gourd,Vegetables,Quintal,Chennai,4334.62,5394.2,4816.25
-2026-12-07,Bitter Gourd,Vegetables,Quintal,Chennai,4282.63,5329.5,4758.48
-2026-12-08,Bitter Gourd,Vegetables,Quintal,Chennai,4371.88,5440.56,4857.64
-2026-11-09,Bitter Gourd,Vegetables,Quintal,Hyderabad,4069.55,5064.33,4521.72
-2026-11-10,Bitter Gourd,Vegetables,Quintal,Hyderabad,4080.04,5077.39,4533.38
-2026-11-11,Bitter Gourd,Vegetables,Quintal,Hyderabad,4136.68,5147.87,4596.31
-2026-11-12,Bitter Gourd,Vegetables,Quintal,Hyderabad,4178.83,5200.32,4643.14
-2026-11-13,Bitter Gourd,Vegetables,Quintal,Hyderabad,4148.98,5163.18,4609.98
-2026-11-14,Bitter Gourd,Vegetables,Quintal,Hyderabad,4182.92,5205.41,4647.69
-2026-11-15,Bitter Gourd,Vegetables,Quintal,Hyderabad,4221.18,5253.02,4690.2
-2026-11-16,Bitter Gourd,Vegetables,Quintal,Hyderabad,4152.83,5167.97,4614.26
-2026-11-17,Bitter Gourd,Vegetables,Quintal,Hyderabad,4260.04,5301.39,4733.38
-2026-11-18,Bitter Gourd,Vegetables,Quintal,Hyderabad,4141.34,5153.67,4601.49
-2026-11-19,Bitter Gourd,Vegetables,Quintal,Hyderabad,4186.04,5209.3,4651.16
-2026-11-20,Bitter Gourd,Vegetables,Quintal,Hyderabad,4168.03,5186.89,4631.15
-2026-11-21,Bitter Gourd,Vegetables,Quintal,Hyderabad,4208.27,5236.95,4675.85
-2026-11-22,Bitter Gourd,Vegetables,Quintal,Hyderabad,4133.6,5144.04,4592.89
-2026-11-23,Bitter Gourd,Vegetables,Quintal,Hyderabad,4090.95,5090.96,4545.5
-2026-11-24,Bitter Gourd,Vegetables,Quintal,Hyderabad,4078.09,5074.96,4531.21
-2026-11-25,Bitter Gourd,Vegetables,Quintal,Hyderabad,4076.75,5073.29,4529.72
-2026-11-26,Bitter Gourd,Vegetables,Quintal,Hyderabad,4099.57,5101.69,4555.08
-2026-11-27,Bitter Gourd,Vegetables,Quintal,Hyderabad,3993.39,4969.55,4437.1
-2026-11-28,Bitter Gourd,Vegetables,Quintal,Hyderabad,3951.32,4917.19,4390.35
-2026-11-29,Bitter Gourd,Vegetables,Quintal,Hyderabad,4037.92,5024.97,4486.58
-2026-11-30,Bitter Gourd,Vegetables,Quintal,Hyderabad,3979.78,4952.62,4421.98
-2026-12-01,Bitter Gourd,Vegetables,Quintal,Hyderabad,4029.02,5013.89,4476.69
-2026-12-02,Bitter Gourd,Vegetables,Quintal,Hyderabad,4022.6,5005.9,4469.55
-2026-12-03,Bitter Gourd,Vegetables,Quintal,Hyderabad,4051.31,5041.64,4501.46
-2026-12-04,Bitter Gourd,Vegetables,Quintal,Hyderabad,4062.04,5054.99,4513.38
-2026-12-05,Bitter Gourd,Vegetables,Quintal,Hyderabad,4031.05,5016.42,4478.95
-2026-12-06,Bitter Gourd,Vegetables,Quintal,Hyderabad,4016.58,4998.41,4462.87
-2026-12-07,Bitter Gourd,Vegetables,Quintal,Hyderabad,4100.72,5103.11,4556.35
-2026-12-08,Bitter Gourd,Vegetables,Quintal,Hyderabad,4156.34,5172.33,4618.15
-2026-11-09,Bottle Gourd,Vegetables,Quintal,Bengaluru,1827.02,2273.62,2030.02
-2026-11-10,Bottle Gourd,Vegetables,Quintal,Bengaluru,1870.61,2327.88,2078.46
-2026-11-11,Bottle Gourd,Vegetables,Quintal,Bengaluru,1862.87,2318.24,2069.86
-2026-11-12,Bottle Gourd,Vegetables,Quintal,Bengaluru,1884.34,2344.96,2093.71
-2026-11-13,Bottle Gourd,Vegetables,Quintal,Bengaluru,1888.1,2349.64,2097.89
-2026-11-14,Bottle Gourd,Vegetables,Quintal,Bengaluru,1903.58,2368.9,2115.09
-2026-11-15,Bottle Gourd,Vegetables,Quintal,Bengaluru,1865.65,2321.69,2072.94
-2026-11-16,Bottle Gourd,Vegetables,Quintal,Bengaluru,1906.41,2372.42,2118.23
-2026-11-17,Bottle Gourd,Vegetables,Quintal,Bengaluru,1887.8,2349.26,2097.55
-2026-11-18,Bottle Gourd,Vegetables,Quintal,Bengaluru,1875.51,2333.97,2083.9
-2026-11-19,Bottle Gourd,Vegetables,Quintal,Bengaluru,1856.43,2310.22,2062.7
-2026-11-20,Bottle Gourd,Vegetables,Quintal,Bengaluru,1857.98,2312.15,2064.42
-2026-11-21,Bottle Gourd,Vegetables,Quintal,Bengaluru,1840.73,2290.69,2045.26
-2026-11-22,Bottle Gourd,Vegetables,Quintal,Bengaluru,1880.52,2340.21,2089.47
-2026-11-23,Bottle Gourd,Vegetables,Quintal,Bengaluru,1847.26,2298.81,2052.51
-2026-11-24,Bottle Gourd,Vegetables,Quintal,Bengaluru,1863.28,2318.75,2070.31
-2026-11-25,Bottle Gourd,Vegetables,Quintal,Bengaluru,1828.83,2275.87,2032.03
-2026-11-26,Bottle Gourd,Vegetables,Quintal,Bengaluru,1803.94,2244.91,2004.38
-2026-11-27,Bottle Gourd,Vegetables,Quintal,Bengaluru,1824.11,2270.0,2026.79
-2026-11-28,Bottle Gourd,Vegetables,Quintal,Bengaluru,1787.21,2224.08,1985.79
-2026-11-29,Bottle Gourd,Vegetables,Quintal,Bengaluru,1792.6,2230.79,1991.78
-2026-11-30,Bottle Gourd,Vegetables,Quintal,Bengaluru,1814.47,2258.01,2016.08
-2026-12-01,Bottle Gourd,Vegetables,Quintal,Bengaluru,1819.84,2264.68,2022.04
-2026-12-02,Bottle Gourd,Vegetables,Quintal,Bengaluru,1793.19,2231.52,1992.43
-2026-12-03,Bottle Gourd,Vegetables,Quintal,Bengaluru,1786.7,2223.45,1985.22
-2026-12-04,Bottle Gourd,Vegetables,Quintal,Bengaluru,1807.02,2248.74,2007.8
-2026-12-05,Bottle Gourd,Vegetables,Quintal,Bengaluru,1844.23,2295.04,2049.14
-2026-12-06,Bottle Gourd,Vegetables,Quintal,Bengaluru,1845.58,2296.72,2050.64
-2026-12-07,Bottle Gourd,Vegetables,Quintal,Bengaluru,1864.04,2319.69,2071.15
-2026-12-08,Bottle Gourd,Vegetables,Quintal,Bengaluru,1846.13,2297.41,2051.26
-2026-11-09,Bottle Gourd,Vegetables,Quintal,Mysuru,1777.66,2212.2,1975.18
-2026-11-10,Bottle Gourd,Vegetables,Quintal,Mysuru,1762.21,2192.97,1958.01
-2026-11-11,Bottle Gourd,Vegetables,Quintal,Mysuru,1771.46,2204.48,1968.29
-2026-11-12,Bottle Gourd,Vegetables,Quintal,Mysuru,1802.16,2242.69,2002.4
-2026-11-13,Bottle Gourd,Vegetables,Quintal,Mysuru,1787.79,2224.8,1986.43
-2026-11-14,Bottle Gourd,Vegetables,Quintal,Mysuru,1807.86,2249.78,2008.73
-2026-11-15,Bottle Gourd,Vegetables,Quintal,Mysuru,1807.28,2249.06,2008.09
-2026-11-16,Bottle Gourd,Vegetables,Quintal,Mysuru,1774.42,2208.17,1971.58
-2026-11-17,Bottle Gourd,Vegetables,Quintal,Mysuru,1801.02,2241.27,2001.13
-2026-11-18,Bottle Gourd,Vegetables,Quintal,Mysuru,1809.54,2251.87,2010.6
-2026-11-19,Bottle Gourd,Vegetables,Quintal,Mysuru,1789.98,2227.53,1988.87
-2026-11-20,Bottle Gourd,Vegetables,Quintal,Mysuru,1771.48,2204.51,1968.31
-2026-11-21,Bottle Gourd,Vegetables,Quintal,Mysuru,1750.71,2178.66,1945.23
-2026-11-22,Bottle Gourd,Vegetables,Quintal,Mysuru,1772.16,2205.36,1969.07
-2026-11-23,Bottle Gourd,Vegetables,Quintal,Mysuru,1743.91,2170.2,1937.68
-2026-11-24,Bottle Gourd,Vegetables,Quintal,Mysuru,1749.8,2177.53,1944.22
-2026-11-25,Bottle Gourd,Vegetables,Quintal,Mysuru,1731.24,2154.43,1923.6
-2026-11-26,Bottle Gourd,Vegetables,Quintal,Mysuru,1736.69,2161.22,1929.66
-2026-11-27,Bottle Gourd,Vegetables,Quintal,Mysuru,1711.78,2130.22,1901.98
-2026-11-28,Bottle Gourd,Vegetables,Quintal,Mysuru,1690.03,2103.15,1877.81
-2026-11-29,Bottle Gourd,Vegetables,Quintal,Mysuru,1729.95,2152.83,1922.17
-2026-11-30,Bottle Gourd,Vegetables,Quintal,Mysuru,1701.23,2117.08,1890.25
-2026-12-01,Bottle Gourd,Vegetables,Quintal,Mysuru,1735.8,2160.11,1928.67
-2026-12-02,Bottle Gourd,Vegetables,Quintal,Mysuru,1700.51,2116.2,1889.46
-2026-12-03,Bottle Gourd,Vegetables,Quintal,Mysuru,1742.36,2168.26,1935.95
-2026-12-04,Bottle Gourd,Vegetables,Quintal,Mysuru,1747.16,2174.24,1941.29
-2026-12-05,Bottle Gourd,Vegetables,Quintal,Mysuru,1709.19,2126.99,1899.1
-2026-12-06,Bottle Gourd,Vegetables,Quintal,Mysuru,1747.74,2174.96,1941.93
-2026-12-07,Bottle Gourd,Vegetables,Quintal,Mysuru,1742.89,2168.94,1936.55
-2026-12-08,Bottle Gourd,Vegetables,Quintal,Mysuru,1775.62,2209.66,1972.91
-2026-11-09,Bottle Gourd,Vegetables,Quintal,Chennai,1929.13,2400.7,2143.48
-2026-11-10,Bottle Gourd,Vegetables,Quintal,Chennai,1955.44,2433.44,2172.71
-2026-11-11,Bottle Gourd,Vegetables,Quintal,Chennai,1918.86,2387.92,2132.07
-2026-11-12,Bottle Gourd,Vegetables,Quintal,Chennai,1954.66,2432.46,2171.84
-2026-11-13,Bottle Gourd,Vegetables,Quintal,Chennai,1972.23,2454.33,2191.37
-2026-11-14,Bottle Gourd,Vegetables,Quintal,Chennai,1935.01,2408.01,2150.01
-2026-11-15,Bottle Gourd,Vegetables,Quintal,Chennai,1940.51,2414.85,2156.12
-2026-11-16,Bottle Gourd,Vegetables,Quintal,Chennai,1982.8,2467.48,2203.11
-2026-11-17,Bottle Gourd,Vegetables,Quintal,Chennai,1958.05,2436.68,2175.61
-2026-11-18,Bottle Gourd,Vegetables,Quintal,Chennai,1955.67,2433.73,2172.97
-2026-11-19,Bottle Gourd,Vegetables,Quintal,Chennai,1960.82,2440.13,2178.69
-2026-11-20,Bottle Gourd,Vegetables,Quintal,Chennai,1955.65,2433.69,2172.94
-2026-11-21,Bottle Gourd,Vegetables,Quintal,Chennai,1951.05,2427.97,2167.83
-2026-11-22,Bottle Gourd,Vegetables,Quintal,Chennai,1956.63,2434.91,2174.03
-2026-11-23,Bottle Gourd,Vegetables,Quintal,Chennai,1912.9,2380.49,2125.44
-2026-11-24,Bottle Gourd,Vegetables,Quintal,Chennai,1924.8,2395.31,2138.67
-2026-11-25,Bottle Gourd,Vegetables,Quintal,Chennai,1903.76,2369.12,2115.29
-2026-11-26,Bottle Gourd,Vegetables,Quintal,Chennai,1892.0,2354.49,2102.22
-2026-11-27,Bottle Gourd,Vegetables,Quintal,Chennai,1876.63,2335.36,2085.14
-2026-11-28,Bottle Gourd,Vegetables,Quintal,Chennai,1885.09,2345.88,2094.54
-2026-11-29,Bottle Gourd,Vegetables,Quintal,Chennai,1858.13,2312.34,2064.59
-2026-11-30,Bottle Gourd,Vegetables,Quintal,Chennai,1848.63,2300.51,2054.03
-2026-12-01,Bottle Gourd,Vegetables,Quintal,Chennai,1885.14,2345.95,2094.6
-2026-12-02,Bottle Gourd,Vegetables,Quintal,Chennai,1874.54,2332.76,2082.82
-2026-12-03,Bottle Gourd,Vegetables,Quintal,Chennai,1873.28,2331.19,2081.42
-2026-12-04,Bottle Gourd,Vegetables,Quintal,Chennai,1890.44,2352.55,2100.49
-2026-12-05,Bottle Gourd,Vegetables,Quintal,Chennai,1881.86,2341.88,2090.96
-2026-12-06,Bottle Gourd,Vegetables,Quintal,Chennai,1891.6,2353.99,2101.78
-2026-12-07,Bottle Gourd,Vegetables,Quintal,Chennai,1912.79,2380.36,2125.32
-2026-12-08,Bottle Gourd,Vegetables,Quintal,Chennai,1955.08,2432.99,2172.31
-2026-11-09,Bottle Gourd,Vegetables,Quintal,Hyderabad,1796.47,2235.61,1996.08
-2026-11-10,Bottle Gourd,Vegetables,Quintal,Hyderabad,1840.65,2290.59,2045.17
-2026-11-11,Bottle Gourd,Vegetables,Quintal,Hyderabad,1827.05,2273.67,2030.06
-2026-11-12,Bottle Gourd,Vegetables,Quintal,Hyderabad,1815.58,2259.39,2017.31
-2026-11-13,Bottle Gourd,Vegetables,Quintal,Hyderabad,1862.33,2317.57,2069.26
-2026-11-14,Bottle Gourd,Vegetables,Quintal,Hyderabad,1846.01,2297.25,2051.12
-2026-11-15,Bottle Gourd,Vegetables,Quintal,Hyderabad,1873.66,2331.66,2081.84
-2026-11-16,Bottle Gourd,Vegetables,Quintal,Hyderabad,1850.32,2302.62,2055.91
-2026-11-17,Bottle Gourd,Vegetables,Quintal,Hyderabad,1829.98,2277.31,2033.31
-2026-11-18,Bottle Gourd,Vegetables,Quintal,Hyderabad,1859.07,2313.51,2065.63
-2026-11-19,Bottle Gourd,Vegetables,Quintal,Hyderabad,1862.78,2318.13,2069.76
-2026-11-20,Bottle Gourd,Vegetables,Quintal,Hyderabad,1827.33,2274.01,2030.37
-2026-11-21,Bottle Gourd,Vegetables,Quintal,Hyderabad,1820.49,2265.5,2022.77
-2026-11-22,Bottle Gourd,Vegetables,Quintal,Hyderabad,1795.81,2234.78,1995.34
-2026-11-23,Bottle Gourd,Vegetables,Quintal,Hyderabad,1811.76,2254.64,2013.07
-2026-11-24,Bottle Gourd,Vegetables,Quintal,Hyderabad,1820.71,2265.77,2023.01
-2026-11-25,Bottle Gourd,Vegetables,Quintal,Hyderabad,1808.97,2251.17,2009.97
-2026-11-26,Bottle Gourd,Vegetables,Quintal,Hyderabad,1792.74,2230.96,1991.93
-2026-11-27,Bottle Gourd,Vegetables,Quintal,Hyderabad,1797.07,2236.35,1996.74
-2026-11-28,Bottle Gourd,Vegetables,Quintal,Hyderabad,1775.69,2209.75,1972.99
-2026-11-29,Bottle Gourd,Vegetables,Quintal,Hyderabad,1780.44,2215.66,1978.27
-2026-11-30,Bottle Gourd,Vegetables,Quintal,Hyderabad,1763.42,2194.48,1959.36
-2026-12-01,Bottle Gourd,Vegetables,Quintal,Hyderabad,1743.06,2169.14,1936.73
-2026-12-02,Bottle Gourd,Vegetables,Quintal,Hyderabad,1750.22,2178.05,1944.69
-2026-12-03,Bottle Gourd,Vegetables,Quintal,Hyderabad,1751.75,2179.96,1946.39
-2026-12-04,Bottle Gourd,Vegetables,Quintal,Hyderabad,1793.79,2232.27,1993.1
-2026-12-05,Bottle Gourd,Vegetables,Quintal,Hyderabad,1760.52,2190.87,1956.13
-2026-12-06,Bottle Gourd,Vegetables,Quintal,Hyderabad,1798.4,2238.01,1998.22
-2026-12-07,Bottle Gourd,Vegetables,Quintal,Hyderabad,1798.24,2237.8,1998.04
-2026-12-08,Bottle Gourd,Vegetables,Quintal,Hyderabad,1831.83,2279.61,2035.37
-2026-11-09,Pumpkin,Vegetables,Quintal,Bengaluru,1712.65,2131.29,1902.94
-2026-11-10,Pumpkin,Vegetables,Quintal,Bengaluru,1725.16,2146.87,1916.85
-2026-11-11,Pumpkin,Vegetables,Quintal,Bengaluru,1707.16,2124.46,1896.84
-2026-11-12,Pumpkin,Vegetables,Quintal,Bengaluru,1726.65,2148.72,1918.5
-2026-11-13,Pumpkin,Vegetables,Quintal,Bengaluru,1768.82,2201.19,1965.35
-2026-11-14,Pumpkin,Vegetables,Quintal,Bengaluru,1759.54,2189.64,1955.04
-2026-11-15,Pumpkin,Vegetables,Quintal,Bengaluru,1752.87,2181.35,1947.63
-2026-11-16,Pumpkin,Vegetables,Quintal,Bengaluru,1766.56,2198.38,1962.84
-2026-11-17,Pumpkin,Vegetables,Quintal,Bengaluru,1768.43,2200.71,1964.92
-2026-11-18,Pumpkin,Vegetables,Quintal,Bengaluru,1727.01,2149.17,1918.9
-2026-11-19,Pumpkin,Vegetables,Quintal,Bengaluru,1768.23,2200.46,1964.7
-2026-11-20,Pumpkin,Vegetables,Quintal,Bengaluru,1744.75,2171.24,1938.61
-2026-11-21,Pumpkin,Vegetables,Quintal,Bengaluru,1726.98,2149.13,1918.87
-2026-11-22,Pumpkin,Vegetables,Quintal,Bengaluru,1729.93,2152.8,1922.14
-2026-11-23,Pumpkin,Vegetables,Quintal,Bengaluru,1703.32,2119.69,1892.58
-2026-11-24,Pumpkin,Vegetables,Quintal,Bengaluru,1721.24,2141.99,1912.49
-2026-11-25,Pumpkin,Vegetables,Quintal,Bengaluru,1707.18,2124.49,1896.87
-2026-11-26,Pumpkin,Vegetables,Quintal,Bengaluru,1691.78,2105.32,1879.75
-2026-11-27,Pumpkin,Vegetables,Quintal,Bengaluru,1661.33,2067.43,1845.92
-2026-11-28,Pumpkin,Vegetables,Quintal,Bengaluru,1696.2,2110.83,1884.67
-2026-11-29,Pumpkin,Vegetables,Quintal,Bengaluru,1665.32,2072.39,1850.35
-2026-11-30,Pumpkin,Vegetables,Quintal,Bengaluru,1688.36,2101.08,1875.96
-2026-12-01,Pumpkin,Vegetables,Quintal,Bengaluru,1645.11,2047.25,1827.9
-2026-12-02,Pumpkin,Vegetables,Quintal,Bengaluru,1651.32,2054.98,1834.8
-2026-12-03,Pumpkin,Vegetables,Quintal,Bengaluru,1657.43,2062.58,1841.59
-2026-12-04,Pumpkin,Vegetables,Quintal,Bengaluru,1664.36,2071.2,1849.29
-2026-12-05,Pumpkin,Vegetables,Quintal,Bengaluru,1680.2,2090.92,1866.89
-2026-12-06,Pumpkin,Vegetables,Quintal,Bengaluru,1708.79,2126.5,1898.66
-2026-12-07,Pumpkin,Vegetables,Quintal,Bengaluru,1699.5,2114.93,1888.33
-2026-12-08,Pumpkin,Vegetables,Quintal,Bengaluru,1739.48,2164.69,1932.76
-2026-11-09,Pumpkin,Vegetables,Quintal,Mysuru,1643.75,2045.56,1826.39
-2026-11-10,Pumpkin,Vegetables,Quintal,Mysuru,1650.31,2053.72,1833.68
-2026-11-11,Pumpkin,Vegetables,Quintal,Mysuru,1629.81,2028.21,1810.9
-2026-11-12,Pumpkin,Vegetables,Quintal,Mysuru,1656.2,2061.05,1840.22
-2026-11-13,Pumpkin,Vegetables,Quintal,Mysuru,1658.51,2063.92,1842.79
-2026-11-14,Pumpkin,Vegetables,Quintal,Mysuru,1642.63,2044.16,1825.14
-2026-11-15,Pumpkin,Vegetables,Quintal,Mysuru,1654.36,2058.76,1838.18
-2026-11-16,Pumpkin,Vegetables,Quintal,Mysuru,1666.74,2074.16,1851.93
-2026-11-17,Pumpkin,Vegetables,Quintal,Mysuru,1664.37,2071.22,1849.3
-2026-11-18,Pumpkin,Vegetables,Quintal,Mysuru,1645.28,2047.46,1828.09
-2026-11-19,Pumpkin,Vegetables,Quintal,Mysuru,1678.32,2088.58,1864.8
-2026-11-20,Pumpkin,Vegetables,Quintal,Mysuru,1633.73,2033.08,1815.25
-2026-11-21,Pumpkin,Vegetables,Quintal,Mysuru,1650.81,2054.34,1834.23
-2026-11-22,Pumpkin,Vegetables,Quintal,Mysuru,1645.41,2047.62,1828.23
-2026-11-23,Pumpkin,Vegetables,Quintal,Mysuru,1630.86,2029.52,1812.07
-2026-11-24,Pumpkin,Vegetables,Quintal,Mysuru,1633.46,2032.74,1814.95
-2026-11-25,Pumpkin,Vegetables,Quintal,Mysuru,1611.26,2005.12,1790.29
-2026-11-26,Pumpkin,Vegetables,Quintal,Mysuru,1616.22,2011.3,1795.8
-2026-11-27,Pumpkin,Vegetables,Quintal,Mysuru,1570.78,1954.75,1745.31
-2026-11-28,Pumpkin,Vegetables,Quintal,Mysuru,1566.52,1949.45,1740.58
-2026-11-29,Pumpkin,Vegetables,Quintal,Mysuru,1592.23,1981.44,1769.14
-2026-11-30,Pumpkin,Vegetables,Quintal,Mysuru,1587.67,1975.77,1764.08
-2026-12-01,Pumpkin,Vegetables,Quintal,Mysuru,1591.88,1981.01,1768.76
-2026-12-02,Pumpkin,Vegetables,Quintal,Mysuru,1600.08,1991.21,1777.87
-2026-12-03,Pumpkin,Vegetables,Quintal,Mysuru,1587.4,1975.43,1763.78
-2026-12-04,Pumpkin,Vegetables,Quintal,Mysuru,1604.26,1996.41,1782.51
-2026-12-05,Pumpkin,Vegetables,Quintal,Mysuru,1604.74,1997.02,1783.05
-2026-12-06,Pumpkin,Vegetables,Quintal,Mysuru,1619.35,2015.19,1799.28
-2026-12-07,Pumpkin,Vegetables,Quintal,Mysuru,1611.77,2005.76,1790.86
-2026-12-08,Pumpkin,Vegetables,Quintal,Mysuru,1653.27,2057.41,1836.97
-2026-11-09,Pumpkin,Vegetables,Quintal,Chennai,1777.49,2211.99,1974.99
-2026-11-10,Pumpkin,Vegetables,Quintal,Chennai,1804.46,2245.54,2004.95
-2026-11-11,Pumpkin,Vegetables,Quintal,Chennai,1807.39,2249.2,2008.21
-2026-11-12,Pumpkin,Vegetables,Quintal,Chennai,1795.09,2233.88,1994.54
-2026-11-13,Pumpkin,Vegetables,Quintal,Chennai,1790.14,2227.72,1989.04
-2026-11-14,Pumpkin,Vegetables,Quintal,Chennai,1794.76,2233.48,1994.18
-2026-11-15,Pumpkin,Vegetables,Quintal,Chennai,1818.39,2262.88,2020.43
-2026-11-16,Pumpkin,Vegetables,Quintal,Chennai,1822.01,2267.4,2024.46
-2026-11-17,Pumpkin,Vegetables,Quintal,Chennai,1806.12,2247.62,2006.8
-2026-11-18,Pumpkin,Vegetables,Quintal,Chennai,1824.52,2270.51,2027.24
-2026-11-19,Pumpkin,Vegetables,Quintal,Chennai,1803.75,2244.67,2004.17
-2026-11-20,Pumpkin,Vegetables,Quintal,Chennai,1818.59,2263.14,2020.66
-2026-11-21,Pumpkin,Vegetables,Quintal,Chennai,1811.22,2253.97,2012.47
-2026-11-22,Pumpkin,Vegetables,Quintal,Chennai,1808.77,2250.91,2009.74
-2026-11-23,Pumpkin,Vegetables,Quintal,Chennai,1805.12,2246.37,2005.69
-2026-11-24,Pumpkin,Vegetables,Quintal,Chennai,1750.23,2178.06,1944.7
-2026-11-25,Pumpkin,Vegetables,Quintal,Chennai,1753.61,2182.26,1948.45
-2026-11-26,Pumpkin,Vegetables,Quintal,Chennai,1755.27,2184.34,1950.3
-2026-11-27,Pumpkin,Vegetables,Quintal,Chennai,1735.1,2159.24,1927.89
-2026-11-28,Pumpkin,Vegetables,Quintal,Chennai,1737.39,2162.08,1930.43
-2026-11-29,Pumpkin,Vegetables,Quintal,Chennai,1723.12,2144.33,1914.58
-2026-11-30,Pumpkin,Vegetables,Quintal,Chennai,1720.54,2141.12,1911.71
-2026-12-01,Pumpkin,Vegetables,Quintal,Chennai,1713.12,2131.89,1903.47
-2026-12-02,Pumpkin,Vegetables,Quintal,Chennai,1726.24,2148.2,1918.04
-2026-12-03,Pumpkin,Vegetables,Quintal,Chennai,1736.06,2160.42,1928.95
-2026-12-04,Pumpkin,Vegetables,Quintal,Chennai,1754.98,2183.98,1949.98
-2026-12-05,Pumpkin,Vegetables,Quintal,Chennai,1743.44,2169.62,1937.16
-2026-12-06,Pumpkin,Vegetables,Quintal,Chennai,1785.46,2221.91,1983.85
-2026-12-07,Pumpkin,Vegetables,Quintal,Chennai,1757.54,2187.16,1952.82
-2026-12-08,Pumpkin,Vegetables,Quintal,Chennai,1776.33,2210.54,1973.7
-2026-11-09,Pumpkin,Vegetables,Quintal,Hyderabad,1679.71,2090.3,1866.34
-2026-11-10,Pumpkin,Vegetables,Quintal,Hyderabad,1675.62,2085.22,1861.8
-2026-11-11,Pumpkin,Vegetables,Quintal,Hyderabad,1707.04,2124.32,1896.71
-2026-11-12,Pumpkin,Vegetables,Quintal,Hyderabad,1701.62,2117.57,1890.69
-2026-11-13,Pumpkin,Vegetables,Quintal,Hyderabad,1709.06,2126.84,1898.96
-2026-11-14,Pumpkin,Vegetables,Quintal,Hyderabad,1713.29,2132.09,1903.65
-2026-11-15,Pumpkin,Vegetables,Quintal,Hyderabad,1706.89,2124.14,1896.55
-2026-11-16,Pumpkin,Vegetables,Quintal,Hyderabad,1693.72,2107.74,1881.91
-2026-11-17,Pumpkin,Vegetables,Quintal,Hyderabad,1739.19,2164.32,1932.43
-2026-11-18,Pumpkin,Vegetables,Quintal,Hyderabad,1714.17,2133.19,1904.63
-2026-11-19,Pumpkin,Vegetables,Quintal,Hyderabad,1732.58,2156.1,1925.09
-2026-11-20,Pumpkin,Vegetables,Quintal,Hyderabad,1688.37,2101.09,1875.97
-2026-11-21,Pumpkin,Vegetables,Quintal,Hyderabad,1687.56,2100.08,1875.07
-2026-11-22,Pumpkin,Vegetables,Quintal,Hyderabad,1663.68,2070.35,1848.53
-2026-11-23,Pumpkin,Vegetables,Quintal,Hyderabad,1676.82,2086.71,1863.13
-2026-11-24,Pumpkin,Vegetables,Quintal,Hyderabad,1687.04,2099.43,1874.49
-2026-11-25,Pumpkin,Vegetables,Quintal,Hyderabad,1666.7,2074.12,1851.89
-2026-11-26,Pumpkin,Vegetables,Quintal,Hyderabad,1649.43,2052.62,1832.7
-2026-11-27,Pumpkin,Vegetables,Quintal,Hyderabad,1645.94,2048.28,1828.82
-2026-11-28,Pumpkin,Vegetables,Quintal,Hyderabad,1656.29,2061.16,1840.32
-2026-11-29,Pumpkin,Vegetables,Quintal,Hyderabad,1631.92,2030.84,1813.25
-2026-11-30,Pumpkin,Vegetables,Quintal,Hyderabad,1653.17,2057.28,1836.86
-2026-12-01,Pumpkin,Vegetables,Quintal,Hyderabad,1645.99,2048.35,1828.88
-2026-12-02,Pumpkin,Vegetables,Quintal,Hyderabad,1650.46,2053.9,1833.84
-2026-12-03,Pumpkin,Vegetables,Quintal,Hyderabad,1634.99,2034.65,1816.65
-2026-12-04,Pumpkin,Vegetables,Quintal,Hyderabad,1642.94,2044.55,1825.49
-2026-12-05,Pumpkin,Vegetables,Quintal,Hyderabad,1659.05,2064.6,1843.39
-2026-12-06,Pumpkin,Vegetables,Quintal,Hyderabad,1648.75,2051.77,1831.94
-2026-12-07,Pumpkin,Vegetables,Quintal,Hyderabad,1675.93,2085.6,1862.14
-2026-12-08,Pumpkin,Vegetables,Quintal,Hyderabad,1661.09,2067.13,1845.65
-2026-11-09,Radish,Vegetables,Quintal,Bengaluru,1998.25,2486.71,2220.28
-2026-11-10,Radish,Vegetables,Quintal,Bengaluru,2024.86,2519.82,2249.84
-2026-11-11,Radish,Vegetables,Quintal,Bengaluru,2006.27,2496.69,2229.19
-2026-11-12,Radish,Vegetables,Quintal,Bengaluru,2058.2,2561.32,2286.89
-2026-11-13,Radish,Vegetables,Quintal,Bengaluru,2047.59,2548.11,2275.1
-2026-11-14,Radish,Vegetables,Quintal,Bengaluru,2019.91,2513.67,2244.35
-2026-11-15,Radish,Vegetables,Quintal,Bengaluru,2075.02,2582.25,2305.58
-2026-11-16,Radish,Vegetables,Quintal,Bengaluru,2041.59,2540.64,2268.43
-2026-11-17,Radish,Vegetables,Quintal,Bengaluru,2064.56,2569.24,2293.96
-2026-11-18,Radish,Vegetables,Quintal,Bengaluru,2033.78,2530.92,2259.75
-2026-11-19,Radish,Vegetables,Quintal,Bengaluru,2064.03,2568.57,2293.37
-2026-11-20,Radish,Vegetables,Quintal,Bengaluru,2045.35,2545.32,2272.61
-2026-11-21,Radish,Vegetables,Quintal,Bengaluru,2002.81,2492.38,2225.34
-2026-11-22,Radish,Vegetables,Quintal,Bengaluru,2011.03,2502.62,2234.48
-2026-11-23,Radish,Vegetables,Quintal,Bengaluru,1999.53,2488.3,2221.7
-2026-11-24,Radish,Vegetables,Quintal,Bengaluru,1961.23,2440.64,2179.14
-2026-11-25,Radish,Vegetables,Quintal,Bengaluru,1956.15,2434.32,2173.5
-2026-11-26,Radish,Vegetables,Quintal,Bengaluru,1958.32,2437.02,2175.91
-2026-11-27,Radish,Vegetables,Quintal,Bengaluru,1958.62,2437.4,2176.25
-2026-11-28,Radish,Vegetables,Quintal,Bengaluru,1951.35,2428.35,2168.17
-2026-11-29,Radish,Vegetables,Quintal,Bengaluru,1956.2,2434.39,2173.56
-2026-11-30,Radish,Vegetables,Quintal,Bengaluru,1949.03,2425.46,2165.59
-2026-12-01,Radish,Vegetables,Quintal,Bengaluru,1938.51,2412.37,2153.9
-2026-12-02,Radish,Vegetables,Quintal,Bengaluru,1958.74,2437.55,2176.38
-2026-12-03,Radish,Vegetables,Quintal,Bengaluru,1937.14,2410.67,2152.38
-2026-12-04,Radish,Vegetables,Quintal,Bengaluru,1994.18,2481.65,2215.76
-2026-12-05,Radish,Vegetables,Quintal,Bengaluru,1988.16,2474.16,2209.07
-2026-12-06,Radish,Vegetables,Quintal,Bengaluru,1972.01,2454.05,2191.12
-2026-12-07,Radish,Vegetables,Quintal,Bengaluru,1985.15,2470.41,2205.72
-2026-12-08,Radish,Vegetables,Quintal,Bengaluru,2025.7,2520.87,2250.78
-2026-11-09,Radish,Vegetables,Quintal,Mysuru,1899.95,2364.38,2111.05
-2026-11-10,Radish,Vegetables,Quintal,Mysuru,1920.45,2389.89,2133.83
-2026-11-11,Radish,Vegetables,Quintal,Mysuru,1907.1,2373.28,2119.0
-2026-11-12,Radish,Vegetables,Quintal,Mysuru,1945.42,2420.97,2161.58
-2026-11-13,Radish,Vegetables,Quintal,Mysuru,1927.45,2398.6,2141.61
-2026-11-14,Radish,Vegetables,Quintal,Mysuru,1950.53,2427.32,2167.25
-2026-11-15,Radish,Vegetables,Quintal,Mysuru,1971.55,2453.48,2190.61
-2026-11-16,Radish,Vegetables,Quintal,Mysuru,1950.31,2427.05,2167.01
-2026-11-17,Radish,Vegetables,Quintal,Mysuru,1961.44,2440.91,2179.38
-2026-11-18,Radish,Vegetables,Quintal,Mysuru,1954.08,2431.74,2171.2
-2026-11-19,Radish,Vegetables,Quintal,Mysuru,1946.55,2422.37,2162.83
-2026-11-20,Radish,Vegetables,Quintal,Mysuru,1901.61,2366.45,2112.9
-2026-11-21,Radish,Vegetables,Quintal,Mysuru,1918.35,2387.28,2131.5
-2026-11-22,Radish,Vegetables,Quintal,Mysuru,1936.56,2409.94,2151.73
-2026-11-23,Radish,Vegetables,Quintal,Mysuru,1915.66,2383.93,2128.51
-2026-11-24,Radish,Vegetables,Quintal,Mysuru,1904.79,2370.4,2116.43
-2026-11-25,Radish,Vegetables,Quintal,Mysuru,1883.43,2343.82,2092.7
-2026-11-26,Radish,Vegetables,Quintal,Mysuru,1882.51,2342.68,2091.68
-2026-11-27,Radish,Vegetables,Quintal,Mysuru,1866.94,2323.31,2074.38
-2026-11-28,Radish,Vegetables,Quintal,Mysuru,1837.48,2286.64,2041.64
-2026-11-29,Radish,Vegetables,Quintal,Mysuru,1859.69,2314.28,2066.32
-2026-11-30,Radish,Vegetables,Quintal,Mysuru,1857.52,2311.58,2063.91
-2026-12-01,Radish,Vegetables,Quintal,Mysuru,1870.81,2328.12,2078.68
-2026-12-02,Radish,Vegetables,Quintal,Mysuru,1834.32,2282.71,2038.13
-2026-12-03,Radish,Vegetables,Quintal,Mysuru,1869.8,2326.86,2077.55
-2026-12-04,Radish,Vegetables,Quintal,Mysuru,1839.86,2289.6,2044.29
-2026-12-05,Radish,Vegetables,Quintal,Mysuru,1900.65,2365.25,2111.83
-2026-12-06,Radish,Vegetables,Quintal,Mysuru,1862.63,2317.94,2069.59
-2026-12-07,Radish,Vegetables,Quintal,Mysuru,1867.82,2324.39,2075.35
-2026-12-08,Radish,Vegetables,Quintal,Mysuru,1895.11,2358.36,2105.68
-2026-11-09,Radish,Vegetables,Quintal,Chennai,2056.19,2558.82,2284.66
-2026-11-10,Radish,Vegetables,Quintal,Chennai,2101.25,2614.89,2334.72
-2026-11-11,Radish,Vegetables,Quintal,Chennai,2094.67,2606.7,2327.41
-2026-11-12,Radish,Vegetables,Quintal,Chennai,2127.19,2647.16,2363.54
-2026-11-13,Radish,Vegetables,Quintal,Chennai,2144.47,2668.67,2382.74
-2026-11-14,Radish,Vegetables,Quintal,Chennai,2147.72,2672.71,2386.35
-2026-11-15,Radish,Vegetables,Quintal,Chennai,2143.12,2666.99,2381.24
-2026-11-16,Radish,Vegetables,Quintal,Chennai,2102.58,2616.54,2336.2
-2026-11-17,Radish,Vegetables,Quintal,Chennai,2106.2,2621.05,2340.22
-2026-11-18,Radish,Vegetables,Quintal,Chennai,2106.91,2621.93,2341.01
-2026-11-19,Radish,Vegetables,Quintal,Chennai,2108.32,2623.69,2342.58
-2026-11-20,Radish,Vegetables,Quintal,Chennai,2121.38,2639.94,2357.09
-2026-11-21,Radish,Vegetables,Quintal,Chennai,2103.26,2617.4,2336.96
-2026-11-22,Radish,Vegetables,Quintal,Chennai,2079.3,2587.57,2310.33
-2026-11-23,Radish,Vegetables,Quintal,Chennai,2059.13,2562.47,2287.92
-2026-11-24,Radish,Vegetables,Quintal,Chennai,2093.72,2605.51,2326.35
-2026-11-25,Radish,Vegetables,Quintal,Chennai,2047.19,2547.62,2274.66
-2026-11-26,Radish,Vegetables,Quintal,Chennai,2037.97,2536.14,2264.41
-2026-11-27,Radish,Vegetables,Quintal,Chennai,2055.56,2558.04,2283.96
-2026-11-28,Radish,Vegetables,Quintal,Chennai,2045.86,2545.96,2273.18
-2026-11-29,Radish,Vegetables,Quintal,Chennai,2036.76,2534.64,2263.07
-2026-11-30,Radish,Vegetables,Quintal,Chennai,2038.08,2536.27,2264.53
-2026-12-01,Radish,Vegetables,Quintal,Chennai,2033.64,2530.75,2259.6
-2026-12-02,Radish,Vegetables,Quintal,Chennai,2010.86,2502.4,2234.29
-2026-12-03,Radish,Vegetables,Quintal,Chennai,2019.87,2513.62,2244.3
-2026-12-04,Radish,Vegetables,Quintal,Chennai,2046.99,2547.36,2274.43
-2026-12-05,Radish,Vegetables,Quintal,Chennai,2035.62,2533.22,2261.8
-2026-12-06,Radish,Vegetables,Quintal,Chennai,2092.89,2604.48,2325.43
-2026-12-07,Radish,Vegetables,Quintal,Chennai,2062.14,2566.22,2291.27
-2026-12-08,Radish,Vegetables,Quintal,Chennai,2073.11,2579.86,2303.45
-2026-11-09,Radish,Vegetables,Quintal,Hyderabad,1940.84,2415.27,2156.49
-2026-11-10,Radish,Vegetables,Quintal,Hyderabad,1980.87,2465.09,2200.97
-2026-11-11,Radish,Vegetables,Quintal,Hyderabad,1968.34,2449.48,2187.04
-2026-11-12,Radish,Vegetables,Quintal,Hyderabad,1979.42,2463.28,2199.36
-2026-11-13,Radish,Vegetables,Quintal,Hyderabad,2021.52,2515.67,2246.13
-2026-11-14,Radish,Vegetables,Quintal,Hyderabad,2019.26,2512.85,2243.62
-2026-11-15,Radish,Vegetables,Quintal,Hyderabad,1992.31,2479.32,2213.68
-2026-11-16,Radish,Vegetables,Quintal,Hyderabad,1984.77,2469.94,2205.3
-2026-11-17,Radish,Vegetables,Quintal,Hyderabad,2016.32,2509.2,2240.36
-2026-11-18,Radish,Vegetables,Quintal,Hyderabad,1995.48,2483.26,2217.2
-2026-11-19,Radish,Vegetables,Quintal,Hyderabad,2025.17,2520.21,2250.19
-2026-11-20,Radish,Vegetables,Quintal,Hyderabad,2008.17,2499.06,2231.3
-2026-11-21,Radish,Vegetables,Quintal,Hyderabad,2007.13,2497.76,2230.14
-2026-11-22,Radish,Vegetables,Quintal,Hyderabad,1988.17,2474.17,2209.08
-2026-11-23,Radish,Vegetables,Quintal,Hyderabad,1947.22,2423.21,2163.58
-2026-11-24,Radish,Vegetables,Quintal,Hyderabad,1936.23,2409.53,2151.37
-2026-11-25,Radish,Vegetables,Quintal,Hyderabad,1950.93,2427.82,2167.7
-2026-11-26,Radish,Vegetables,Quintal,Hyderabad,1919.93,2389.25,2133.26
-2026-11-27,Radish,Vegetables,Quintal,Hyderabad,1917.61,2386.36,2130.68
-2026-11-28,Radish,Vegetables,Quintal,Hyderabad,1900.55,2365.13,2111.72
-2026-11-29,Radish,Vegetables,Quintal,Hyderabad,1909.61,2376.4,2121.79
-2026-11-30,Radish,Vegetables,Quintal,Hyderabad,1891.64,2354.04,2101.82
-2026-12-01,Radish,Vegetables,Quintal,Hyderabad,1912.11,2379.52,2124.57
-2026-12-02,Radish,Vegetables,Quintal,Hyderabad,1938.37,2412.19,2153.74
-2026-12-03,Radish,Vegetables,Quintal,Hyderabad,1929.75,2401.47,2144.17
-2026-12-04,Radish,Vegetables,Quintal,Hyderabad,1904.17,2369.64,2115.75
-2026-12-05,Radish,Vegetables,Quintal,Hyderabad,1941.14,2415.64,2156.82
-2026-12-06,Radish,Vegetables,Quintal,Hyderabad,1949.46,2426.0,2166.07
-2026-12-07,Radish,Vegetables,Quintal,Hyderabad,1939.93,2414.14,2155.48
-2026-12-08,Radish,Vegetables,Quintal,Hyderabad,1975.88,2458.87,2195.42
-2026-11-09,Maize,Grains,Quintal,Bengaluru,2450.28,3049.23,2722.53
-2026-11-10,Maize,Grains,Quintal,Bengaluru,2471.62,3075.79,2746.24
-2026-11-11,Maize,Grains,Quintal,Bengaluru,2441.45,3038.25,2712.72
-2026-11-12,Maize,Grains,Quintal,Bengaluru,2479.47,3085.57,2754.97
-2026-11-13,Maize,Grains,Quintal,Bengaluru,2511.48,3125.39,2790.53
-2026-11-14,Maize,Grains,Quintal,Bengaluru,2473.51,3078.15,2748.35
-2026-11-15,Maize,Grains,Quintal,Bengaluru,2527.37,3145.17,2808.19
-2026-11-16,Maize,Grains,Quintal,Bengaluru,2472.85,3077.32,2747.61
-2026-11-17,Maize,Grains,Quintal,Bengaluru,2511.59,3125.54,2790.66
-2026-11-18,Maize,Grains,Quintal,Bengaluru,2535.16,3154.87,2816.85
-2026-11-19,Maize,Grains,Quintal,Bengaluru,2489.83,3098.46,2766.48
-2026-11-20,Maize,Grains,Quintal,Bengaluru,2519.24,3135.06,2799.16
-2026-11-21,Maize,Grains,Quintal,Bengaluru,2503.77,3115.81,2781.97
-2026-11-22,Maize,Grains,Quintal,Bengaluru,2461.64,3063.38,2735.16
-2026-11-23,Maize,Grains,Quintal,Bengaluru,2427.8,3021.26,2697.55
-2026-11-24,Maize,Grains,Quintal,Bengaluru,2470.41,3074.29,2744.9
-2026-11-25,Maize,Grains,Quintal,Bengaluru,2410.25,2999.42,2678.05
-2026-11-26,Maize,Grains,Quintal,Bengaluru,2422.35,3014.48,2691.5
-2026-11-27,Maize,Grains,Quintal,Bengaluru,2431.65,3026.05,2701.83
-2026-11-28,Maize,Grains,Quintal,Bengaluru,2363.86,2941.69,2626.51
-2026-11-29,Maize,Grains,Quintal,Bengaluru,2394.43,2979.74,2660.48
-2026-11-30,Maize,Grains,Quintal,Bengaluru,2389.45,2973.53,2654.94
-2026-12-01,Maize,Grains,Quintal,Bengaluru,2404.13,2991.81,2671.26
-2026-12-02,Maize,Grains,Quintal,Bengaluru,2423.67,3016.13,2692.97
-2026-12-03,Maize,Grains,Quintal,Bengaluru,2428.57,3022.22,2698.41
-2026-12-04,Maize,Grains,Quintal,Bengaluru,2383.43,2966.05,2648.26
-2026-12-05,Maize,Grains,Quintal,Bengaluru,2446.44,3044.46,2718.27
-2026-12-06,Maize,Grains,Quintal,Bengaluru,2407.09,2995.48,2674.54
-2026-12-07,Maize,Grains,Quintal,Bengaluru,2475.09,3080.11,2750.1
-2026-12-08,Maize,Grains,Quintal,Bengaluru,2494.34,3104.07,2771.49
-2026-11-09,Maize,Grains,Quintal,Mysuru,2318.42,2885.14,2576.02
-2026-11-10,Maize,Grains,Quintal,Mysuru,2338.09,2909.63,2597.88
-2026-11-11,Maize,Grains,Quintal,Mysuru,2381.06,2963.09,2645.62
-2026-11-12,Maize,Grains,Quintal,Mysuru,2393.79,2978.94,2659.77
-2026-11-13,Maize,Grains,Quintal,Mysuru,2400.46,2987.24,2667.18
-2026-11-14,Maize,Grains,Quintal,Mysuru,2403.99,2991.63,2671.1
-2026-11-15,Maize,Grains,Quintal,Mysuru,2347.88,2921.8,2608.75
-2026-11-16,Maize,Grains,Quintal,Mysuru,2388.47,2972.32,2653.86
-2026-11-17,Maize,Grains,Quintal,Mysuru,2355.1,2930.79,2616.78
-2026-11-18,Maize,Grains,Quintal,Mysuru,2412.16,3001.8,2680.18
-2026-11-19,Maize,Grains,Quintal,Mysuru,2356.8,2932.91,2618.67
-2026-11-20,Maize,Grains,Quintal,Mysuru,2397.05,2983.0,2663.39
-2026-11-21,Maize,Grains,Quintal,Mysuru,2355.21,2930.93,2616.9
-2026-11-22,Maize,Grains,Quintal,Mysuru,2339.71,2911.64,2599.68
-2026-11-23,Maize,Grains,Quintal,Mysuru,2357.97,2934.37,2619.97
-2026-11-24,Maize,Grains,Quintal,Mysuru,2339.01,2910.77,2598.9
-2026-11-25,Maize,Grains,Quintal,Mysuru,2299.99,2862.2,2555.54
-2026-11-26,Maize,Grains,Quintal,Mysuru,2269.63,2824.43,2521.81
-2026-11-27,Maize,Grains,Quintal,Mysuru,2254.57,2805.69,2505.08
-2026-11-28,Maize,Grains,Quintal,Mysuru,2250.76,2800.94,2500.84
-2026-11-29,Maize,Grains,Quintal,Mysuru,2266.67,2820.74,2518.52
-2026-11-30,Maize,Grains,Quintal,Mysuru,2250.59,2800.73,2500.65
-2026-12-01,Maize,Grains,Quintal,Mysuru,2246.47,2795.61,2496.08
-2026-12-02,Maize,Grains,Quintal,Mysuru,2288.53,2847.95,2542.81
-2026-12-03,Maize,Grains,Quintal,Mysuru,2298.6,2860.48,2554.0
-2026-12-04,Maize,Grains,Quintal,Mysuru,2291.66,2851.84,2546.29
-2026-12-05,Maize,Grains,Quintal,Mysuru,2315.4,2881.39,2572.67
-2026-12-06,Maize,Grains,Quintal,Mysuru,2286.71,2845.68,2540.79
-2026-12-07,Maize,Grains,Quintal,Mysuru,2346.9,2920.59,2607.67
-2026-12-08,Maize,Grains,Quintal,Mysuru,2362.64,2940.17,2625.15
-2026-11-09,Maize,Grains,Quintal,Chennai,2570.9,3199.34,2856.55
-2026-11-10,Maize,Grains,Quintal,Chennai,2561.11,3187.16,2845.68
-2026-11-11,Maize,Grains,Quintal,Chennai,2541.73,3163.04,2824.14
-2026-11-12,Maize,Grains,Quintal,Chennai,2598.2,3233.32,2886.89
-2026-11-13,Maize,Grains,Quintal,Chennai,2571.26,3199.78,2856.95
-2026-11-14,Maize,Grains,Quintal,Chennai,2575.51,3205.08,2861.68
-2026-11-15,Maize,Grains,Quintal,Chennai,2594.31,3228.48,2882.57
-2026-11-16,Maize,Grains,Quintal,Chennai,2590.32,3223.51,2878.13
-2026-11-17,Maize,Grains,Quintal,Chennai,2589.94,3223.04,2877.71
-2026-11-18,Maize,Grains,Quintal,Chennai,2583.59,3215.14,2870.66
-2026-11-19,Maize,Grains,Quintal,Chennai,2615.91,3255.36,2906.57
-2026-11-20,Maize,Grains,Quintal,Chennai,2621.47,3262.27,2912.74
-2026-11-21,Maize,Grains,Quintal,Chennai,2559.9,3185.65,2844.33
-2026-11-22,Maize,Grains,Quintal,Chennai,2578.86,3209.25,2865.4
-2026-11-23,Maize,Grains,Quintal,Chennai,2510.54,3124.23,2789.49
-2026-11-24,Maize,Grains,Quintal,Chennai,2545.53,3167.77,2828.37
-2026-11-25,Maize,Grains,Quintal,Chennai,2535.04,3154.72,2816.71
-2026-11-26,Maize,Grains,Quintal,Chennai,2474.66,3079.57,2749.62
-2026-11-27,Maize,Grains,Quintal,Chennai,2468.59,3072.03,2742.88
-2026-11-28,Maize,Grains,Quintal,Chennai,2475.01,3080.01,2750.01
-2026-11-29,Maize,Grains,Quintal,Chennai,2477.32,3082.89,2752.58
-2026-11-30,Maize,Grains,Quintal,Chennai,2482.53,3089.37,2758.37
-2026-12-01,Maize,Grains,Quintal,Chennai,2513.44,3127.84,2792.71
-2026-12-02,Maize,Grains,Quintal,Chennai,2502.81,3114.61,2780.9
-2026-12-03,Maize,Grains,Quintal,Chennai,2479.72,3085.87,2755.24
-2026-12-04,Maize,Grains,Quintal,Chennai,2474.37,3079.22,2749.3
-2026-12-05,Maize,Grains,Quintal,Chennai,2546.88,3169.45,2829.87
-2026-12-06,Maize,Grains,Quintal,Chennai,2512.49,3126.65,2791.65
-2026-12-07,Maize,Grains,Quintal,Chennai,2550.8,3174.33,2834.22
-2026-12-08,Maize,Grains,Quintal,Chennai,2534.69,3154.28,2816.32
-2026-11-09,Maize,Grains,Quintal,Hyderabad,2372.67,2952.66,2636.3
-2026-11-10,Maize,Grains,Quintal,Hyderabad,2387.3,2970.86,2652.55
-2026-11-11,Maize,Grains,Quintal,Hyderabad,2442.65,3039.75,2714.06
-2026-11-12,Maize,Grains,Quintal,Hyderabad,2443.73,3041.09,2715.26
-2026-11-13,Maize,Grains,Quintal,Hyderabad,2439.55,3035.88,2710.61
-2026-11-14,Maize,Grains,Quintal,Hyderabad,2456.33,3056.77,2729.26
-2026-11-15,Maize,Grains,Quintal,Hyderabad,2455.24,3055.4,2728.04
-2026-11-16,Maize,Grains,Quintal,Hyderabad,2461.71,3063.46,2735.23
-2026-11-17,Maize,Grains,Quintal,Hyderabad,2469.55,3073.21,2743.94
-2026-11-18,Maize,Grains,Quintal,Hyderabad,2433.31,3028.12,2703.68
-2026-11-19,Maize,Grains,Quintal,Hyderabad,2428.56,3022.21,2698.4
-2026-11-20,Maize,Grains,Quintal,Hyderabad,2455.88,3056.21,2728.76
-2026-11-21,Maize,Grains,Quintal,Hyderabad,2453.32,3053.02,2725.91
-2026-11-22,Maize,Grains,Quintal,Hyderabad,2383.94,2966.68,2648.82
-2026-11-23,Maize,Grains,Quintal,Hyderabad,2397.03,2982.97,2663.37
-2026-11-24,Maize,Grains,Quintal,Hyderabad,2402.28,2989.5,2669.2
-2026-11-25,Maize,Grains,Quintal,Hyderabad,2344.55,2917.67,2605.06
-2026-11-26,Maize,Grains,Quintal,Hyderabad,2368.03,2946.88,2631.14
-2026-11-27,Maize,Grains,Quintal,Hyderabad,2322.11,2889.73,2580.12
-2026-11-28,Maize,Grains,Quintal,Hyderabad,2349.56,2923.89,2610.62
-2026-11-29,Maize,Grains,Quintal,Hyderabad,2341.6,2913.99,2601.78
-2026-11-30,Maize,Grains,Quintal,Hyderabad,2344.36,2917.42,2604.84
-2026-12-01,Maize,Grains,Quintal,Hyderabad,2314.79,2880.63,2571.99
-2026-12-02,Maize,Grains,Quintal,Hyderabad,2331.4,2901.29,2590.44
-2026-12-03,Maize,Grains,Quintal,Hyderabad,2351.73,2926.59,2613.03
-2026-12-04,Maize,Grains,Quintal,Hyderabad,2331.53,2901.46,2590.59
-2026-12-05,Maize,Grains,Quintal,Hyderabad,2348.8,2922.95,2609.78
-2026-12-06,Maize,Grains,Quintal,Hyderabad,2388.27,2972.07,2653.63
-2026-12-07,Maize,Grains,Quintal,Hyderabad,2365.95,2944.29,2628.83
-2026-12-08,Maize,Grains,Quintal,Hyderabad,2409.42,2998.39,2677.13
-2026-11-09,Ragi,Grains,Quintal,Bengaluru,3524.34,4385.84,3915.93
-2026-11-10,Ragi,Grains,Quintal,Bengaluru,3506.36,4363.48,3895.96
-2026-11-11,Ragi,Grains,Quintal,Bengaluru,3530.93,4394.04,3923.25
-2026-11-12,Ragi,Grains,Quintal,Bengaluru,3541.45,4407.14,3934.95
-2026-11-13,Ragi,Grains,Quintal,Bengaluru,3513.45,4372.29,3903.83
-2026-11-14,Ragi,Grains,Quintal,Bengaluru,3566.3,4438.06,3962.55
-2026-11-15,Ragi,Grains,Quintal,Bengaluru,3609.0,4491.2,4010.0
-2026-11-16,Ragi,Grains,Quintal,Bengaluru,3602.68,4483.34,4002.98
-2026-11-17,Ragi,Grains,Quintal,Bengaluru,3566.54,4438.36,3962.82
-2026-11-18,Ragi,Grains,Quintal,Bengaluru,3604.54,4485.64,4005.04
-2026-11-19,Ragi,Grains,Quintal,Bengaluru,3587.18,4464.04,3985.75
-2026-11-20,Ragi,Grains,Quintal,Bengaluru,3556.25,4425.56,3951.39
-2026-11-21,Ragi,Grains,Quintal,Bengaluru,3484.29,4336.0,3871.43
-2026-11-22,Ragi,Grains,Quintal,Bengaluru,3497.54,4352.5,3886.16
-2026-11-23,Ragi,Grains,Quintal,Bengaluru,3448.96,4292.04,3832.18
-2026-11-24,Ragi,Grains,Quintal,Bengaluru,3527.13,4389.31,3919.03
-2026-11-25,Ragi,Grains,Quintal,Bengaluru,3502.41,4358.56,3891.57
-2026-11-26,Ragi,Grains,Quintal,Bengaluru,3394.98,4224.86,3772.2
-2026-11-27,Ragi,Grains,Quintal,Bengaluru,3471.37,4319.93,3857.08
-2026-11-28,Ragi,Grains,Quintal,Bengaluru,3365.93,4188.71,3739.92
-2026-11-29,Ragi,Grains,Quintal,Bengaluru,3398.26,4228.95,3775.85
-2026-11-30,Ragi,Grains,Quintal,Bengaluru,3432.97,4272.14,3814.41
-2026-12-01,Ragi,Grains,Quintal,Bengaluru,3433.9,4273.3,3815.45
-2026-12-02,Ragi,Grains,Quintal,Bengaluru,3461.66,4307.84,3846.29
-2026-12-03,Ragi,Grains,Quintal,Bengaluru,3436.28,4276.26,3818.09
-2026-12-04,Ragi,Grains,Quintal,Bengaluru,3425.6,4262.97,3806.22
-2026-12-05,Ragi,Grains,Quintal,Bengaluru,3501.36,4357.25,3890.4
-2026-12-06,Ragi,Grains,Quintal,Bengaluru,3455.3,4299.93,3839.22
-2026-12-07,Ragi,Grains,Quintal,Bengaluru,3525.4,4387.16,3917.11
-2026-12-08,Ragi,Grains,Quintal,Bengaluru,3548.63,4416.07,3942.92
-2026-11-09,Ragi,Grains,Quintal,Mysuru,3305.03,4112.92,3672.25
-2026-11-10,Ragi,Grains,Quintal,Mysuru,3353.87,4173.7,3726.52
-2026-11-11,Ragi,Grains,Quintal,Mysuru,3369.16,4192.73,3743.51
-2026-11-12,Ragi,Grains,Quintal,Mysuru,3372.6,4197.01,3747.33
-2026-11-13,Ragi,Grains,Quintal,Mysuru,3397.07,4227.46,3774.52
-2026-11-14,Ragi,Grains,Quintal,Mysuru,3376.58,4201.96,3751.75
-2026-11-15,Ragi,Grains,Quintal,Mysuru,3366.01,4188.81,3740.01
-2026-11-16,Ragi,Grains,Quintal,Mysuru,3404.03,4236.13,3782.26
-2026-11-17,Ragi,Grains,Quintal,Mysuru,3401.43,4232.89,3779.37
-2026-11-18,Ragi,Grains,Quintal,Mysuru,3415.49,4250.39,3794.99
-2026-11-19,Ragi,Grains,Quintal,Mysuru,3355.75,4176.04,3728.61
-2026-11-20,Ragi,Grains,Quintal,Mysuru,3321.23,4133.09,3690.26
-2026-11-21,Ragi,Grains,Quintal,Mysuru,3307.82,4116.4,3675.36
-2026-11-22,Ragi,Grains,Quintal,Mysuru,3318.07,4129.15,3686.74
-2026-11-23,Ragi,Grains,Quintal,Mysuru,3337.19,4152.95,3707.99
-2026-11-24,Ragi,Grains,Quintal,Mysuru,3306.01,4114.15,3673.35
-2026-11-25,Ragi,Grains,Quintal,Mysuru,3287.21,4090.76,3652.46
-2026-11-26,Ragi,Grains,Quintal,Mysuru,3300.31,4107.05,3667.01
-2026-11-27,Ragi,Grains,Quintal,Mysuru,3229.51,4018.94,3588.34
-2026-11-28,Ragi,Grains,Quintal,Mysuru,3228.92,4018.21,3587.69
-2026-11-29,Ragi,Grains,Quintal,Mysuru,3215.1,4001.01,3572.33
-2026-11-30,Ragi,Grains,Quintal,Mysuru,3278.09,4079.4,3642.32
-2026-12-01,Ragi,Grains,Quintal,Mysuru,3258.14,4054.58,3620.16
-2026-12-02,Ragi,Grains,Quintal,Mysuru,3202.44,3985.26,3558.27
-2026-12-03,Ragi,Grains,Quintal,Mysuru,3280.74,4082.7,3645.27
-2026-12-04,Ragi,Grains,Quintal,Mysuru,3254.2,4049.67,3615.78
-2026-12-05,Ragi,Grains,Quintal,Mysuru,3303.72,4111.3,3670.8
-2026-12-06,Ragi,Grains,Quintal,Mysuru,3332.42,4147.01,3702.69
-2026-12-07,Ragi,Grains,Quintal,Mysuru,3264.15,4062.05,3626.83
-2026-12-08,Ragi,Grains,Quintal,Mysuru,3301.46,4108.48,3668.29
-2026-11-09,Ragi,Grains,Quintal,Chennai,3588.2,4465.32,3986.89
-2026-11-10,Ragi,Grains,Quintal,Chennai,3600.87,4481.09,4000.97
-2026-11-11,Ragi,Grains,Quintal,Chennai,3681.37,4581.26,4090.41
-2026-11-12,Ragi,Grains,Quintal,Chennai,3709.97,4616.85,4122.19
-2026-11-13,Ragi,Grains,Quintal,Chennai,3652.99,4545.95,4058.88
-2026-11-14,Ragi,Grains,Quintal,Chennai,3739.26,4653.3,4154.73
-2026-11-15,Ragi,Grains,Quintal,Chennai,3709.28,4615.99,4121.42
-2026-11-16,Ragi,Grains,Quintal,Chennai,3693.52,4596.38,4103.91
-2026-11-17,Ragi,Grains,Quintal,Chennai,3689.73,4591.66,4099.7
-2026-11-18,Ragi,Grains,Quintal,Chennai,3753.86,4671.48,4170.96
-2026-11-19,Ragi,Grains,Quintal,Chennai,3655.56,4549.14,4061.73
-2026-11-20,Ragi,Grains,Quintal,Chennai,3690.4,4592.49,4100.44
-2026-11-21,Ragi,Grains,Quintal,Chennai,3650.24,4542.52,4055.82
-2026-11-22,Ragi,Grains,Quintal,Chennai,3688.78,4590.49,4098.65
-2026-11-23,Ragi,Grains,Quintal,Chennai,3659.67,4554.26,4066.3
-2026-11-24,Ragi,Grains,Quintal,Chennai,3594.65,4473.34,3994.05
-2026-11-25,Ragi,Grains,Quintal,Chennai,3605.83,4487.26,4006.48
-2026-11-26,Ragi,Grains,Quintal,Chennai,3596.54,4475.69,3996.15
-2026-11-27,Ragi,Grains,Quintal,Chennai,3543.43,4409.6,3937.14
-2026-11-28,Ragi,Grains,Quintal,Chennai,3529.98,4392.86,3922.2
-2026-11-29,Ragi,Grains,Quintal,Chennai,3505.26,4362.1,3894.73
-2026-11-30,Ragi,Grains,Quintal,Chennai,3558.44,4428.28,3953.82
-2026-12-01,Ragi,Grains,Quintal,Chennai,3511.91,4370.37,3902.12
-2026-12-02,Ragi,Grains,Quintal,Chennai,3526.27,4388.25,3918.08
-2026-12-03,Ragi,Grains,Quintal,Chennai,3510.0,4368.0,3900.0
-2026-12-04,Ragi,Grains,Quintal,Chennai,3620.16,4505.09,4022.4
-2026-12-05,Ragi,Grains,Quintal,Chennai,3629.09,4516.2,4032.32
-2026-12-06,Ragi,Grains,Quintal,Chennai,3651.16,4543.66,4056.84
-2026-12-07,Ragi,Grains,Quintal,Chennai,3639.88,4529.63,4044.31
-2026-12-08,Ragi,Grains,Quintal,Chennai,3638.32,4527.69,4042.58
-2026-11-09,Ragi,Grains,Quintal,Hyderabad,3421.71,4258.13,3801.9
-2026-11-10,Ragi,Grains,Quintal,Hyderabad,3489.51,4342.5,3877.23
-2026-11-11,Ragi,Grains,Quintal,Hyderabad,3504.28,4360.88,3893.64
-2026-11-12,Ragi,Grains,Quintal,Hyderabad,3492.66,4346.42,3880.73
-2026-11-13,Ragi,Grains,Quintal,Hyderabad,3517.92,4377.86,3908.8
-2026-11-14,Ragi,Grains,Quintal,Hyderabad,3480.22,4330.94,3866.91
-2026-11-15,Ragi,Grains,Quintal,Hyderabad,3496.72,4351.48,3885.25
-2026-11-16,Ragi,Grains,Quintal,Hyderabad,3471.69,4320.32,3857.43
-2026-11-17,Ragi,Grains,Quintal,Hyderabad,3493.21,4347.1,3881.34
-2026-11-18,Ragi,Grains,Quintal,Hyderabad,3526.07,4388.0,3917.86
-2026-11-19,Ragi,Grains,Quintal,Hyderabad,3487.47,4339.97,3874.97
-2026-11-20,Ragi,Grains,Quintal,Hyderabad,3512.95,4371.67,3903.28
-2026-11-21,Ragi,Grains,Quintal,Hyderabad,3440.83,4281.92,3823.14
-2026-11-22,Ragi,Grains,Quintal,Hyderabad,3464.86,4311.83,3849.85
-2026-11-23,Ragi,Grains,Quintal,Hyderabad,3456.16,4301.0,3840.18
-2026-11-24,Ragi,Grains,Quintal,Hyderabad,3448.43,4291.38,3831.59
-2026-11-25,Ragi,Grains,Quintal,Hyderabad,3394.15,4223.83,3771.28
-2026-11-26,Ragi,Grains,Quintal,Hyderabad,3419.35,4255.19,3799.28
-2026-11-27,Ragi,Grains,Quintal,Hyderabad,3363.29,4185.43,3736.99
-2026-11-28,Ragi,Grains,Quintal,Hyderabad,3309.11,4118.0,3676.79
-2026-11-29,Ragi,Grains,Quintal,Hyderabad,3313.26,4123.17,3681.4
-2026-11-30,Ragi,Grains,Quintal,Hyderabad,3306.24,4114.43,3673.6
-2026-12-01,Ragi,Grains,Quintal,Hyderabad,3353.0,4172.62,3725.55
-2026-12-02,Ragi,Grains,Quintal,Hyderabad,3386.66,4214.52,3762.96
-2026-12-03,Ragi,Grains,Quintal,Hyderabad,3388.21,4216.44,3764.68
-2026-12-04,Ragi,Grains,Quintal,Hyderabad,3323.42,4135.81,3692.69
-2026-12-05,Ragi,Grains,Quintal,Hyderabad,3403.79,4235.83,3781.99
-2026-12-06,Ragi,Grains,Quintal,Hyderabad,3366.48,4189.39,3740.53
-2026-12-07,Ragi,Grains,Quintal,Hyderabad,3393.18,4222.62,3770.2
-2026-12-08,Ragi,Grains,Quintal,Hyderabad,3453.72,4297.97,3837.47
-2026-11-09,Bengal Gram,Pulses,Quintal,Bengaluru,6319.45,7864.2,7021.61
-2026-11-10,Bengal Gram,Pulses,Quintal,Bengaluru,6405.33,7971.07,7117.03
-2026-11-11,Bengal Gram,Pulses,Quintal,Bengaluru,6308.78,7850.93,7009.76
-2026-11-12,Bengal Gram,Pulses,Quintal,Bengaluru,6446.85,8022.75,7163.17
-2026-11-13,Bengal Gram,Pulses,Quintal,Bengaluru,6464.67,8044.93,7182.97
-2026-11-14,Bengal Gram,Pulses,Quintal,Bengaluru,6452.27,8029.49,7169.19
-2026-11-15,Bengal Gram,Pulses,Quintal,Bengaluru,6449.18,8025.65,7165.76
-2026-11-16,Bengal Gram,Pulses,Quintal,Bengaluru,6527.31,8122.88,7252.57
-2026-11-17,Bengal Gram,Pulses,Quintal,Bengaluru,6422.57,7992.53,7136.19
-2026-11-18,Bengal Gram,Pulses,Quintal,Bengaluru,6529.59,8125.71,7255.1
-2026-11-19,Bengal Gram,Pulses,Quintal,Bengaluru,6333.64,7881.87,7037.38
-2026-11-20,Bengal Gram,Pulses,Quintal,Bengaluru,6483.74,8068.66,7204.16
-2026-11-21,Bengal Gram,Pulses,Quintal,Bengaluru,6459.35,8038.31,7177.06
-2026-11-22,Bengal Gram,Pulses,Quintal,Bengaluru,6267.05,7799.0,6963.39
-2026-11-23,Bengal Gram,Pulses,Quintal,Bengaluru,6399.22,7963.47,7110.24
-2026-11-24,Bengal Gram,Pulses,Quintal,Bengaluru,6266.0,7797.69,6962.22
-2026-11-25,Bengal Gram,Pulses,Quintal,Bengaluru,6187.99,7700.62,6875.55
-2026-11-26,Bengal Gram,Pulses,Quintal,Bengaluru,6226.15,7748.1,6917.95
-2026-11-27,Bengal Gram,Pulses,Quintal,Bengaluru,6124.96,7622.17,6805.51
-2026-11-28,Bengal Gram,Pulses,Quintal,Bengaluru,6239.5,7764.71,6932.78
-2026-11-29,Bengal Gram,Pulses,Quintal,Bengaluru,6157.96,7663.24,6842.18
-2026-11-30,Bengal Gram,Pulses,Quintal,Bengaluru,6194.74,7709.0,6883.04
-2026-12-01,Bengal Gram,Pulses,Quintal,Bengaluru,6122.39,7618.98,6802.66
-2026-12-02,Bengal Gram,Pulses,Quintal,Bengaluru,6161.21,7667.28,6845.79
-2026-12-03,Bengal Gram,Pulses,Quintal,Bengaluru,6145.3,7647.48,6828.11
-2026-12-04,Bengal Gram,Pulses,Quintal,Bengaluru,6150.19,7653.56,6833.54
-2026-12-05,Bengal Gram,Pulses,Quintal,Bengaluru,6226.16,7748.12,6917.96
-2026-12-06,Bengal Gram,Pulses,Quintal,Bengaluru,6255.48,7784.59,6950.53
-2026-12-07,Bengal Gram,Pulses,Quintal,Bengaluru,6214.55,7733.66,6905.05
-2026-12-08,Bengal Gram,Pulses,Quintal,Bengaluru,6416.26,7984.68,7129.18
-2026-11-09,Bengal Gram,Pulses,Quintal,Mysuru,5979.52,7441.18,6643.91
-2026-11-10,Bengal Gram,Pulses,Quintal,Mysuru,6078.98,7564.95,6754.42
-2026-11-11,Bengal Gram,Pulses,Quintal,Mysuru,6123.73,7620.64,6804.14
-2026-11-12,Bengal Gram,Pulses,Quintal,Mysuru,6054.31,7534.25,6727.01
-2026-11-13,Bengal Gram,Pulses,Quintal,Mysuru,6085.71,7573.33,6761.9
-2026-11-14,Bengal Gram,Pulses,Quintal,Mysuru,6130.32,7628.85,6811.47
-2026-11-15,Bengal Gram,Pulses,Quintal,Mysuru,6080.38,7566.7,6755.98
-2026-11-16,Bengal Gram,Pulses,Quintal,Mysuru,6071.03,7555.06,6745.59
-2026-11-17,Bengal Gram,Pulses,Quintal,Mysuru,6088.48,7576.78,6764.98
-2026-11-18,Bengal Gram,Pulses,Quintal,Mysuru,6199.11,7714.45,6887.9
-2026-11-19,Bengal Gram,Pulses,Quintal,Mysuru,6118.19,7613.75,6797.99
-2026-11-20,Bengal Gram,Pulses,Quintal,Mysuru,6066.26,7549.12,6740.29
-2026-11-21,Bengal Gram,Pulses,Quintal,Mysuru,5991.01,7455.48,6656.68
-2026-11-22,Bengal Gram,Pulses,Quintal,Mysuru,5991.86,7456.53,6657.62
-2026-11-23,Bengal Gram,Pulses,Quintal,Mysuru,5967.98,7426.82,6631.09
-2026-11-24,Bengal Gram,Pulses,Quintal,Mysuru,6016.34,7487.0,6684.82
-2026-11-25,Bengal Gram,Pulses,Quintal,Mysuru,5924.69,7372.95,6582.99
-2026-11-26,Bengal Gram,Pulses,Quintal,Mysuru,5923.86,7371.92,6582.07
-2026-11-27,Bengal Gram,Pulses,Quintal,Mysuru,5904.95,7348.39,6561.06
-2026-11-28,Bengal Gram,Pulses,Quintal,Mysuru,5809.42,7229.5,6454.91
-2026-11-29,Bengal Gram,Pulses,Quintal,Mysuru,5898.46,7340.3,6553.84
-2026-11-30,Bengal Gram,Pulses,Quintal,Mysuru,5919.29,7366.23,6576.99
-2026-12-01,Bengal Gram,Pulses,Quintal,Mysuru,5863.14,7296.35,6514.6
-2026-12-02,Bengal Gram,Pulses,Quintal,Mysuru,5845.42,7274.3,6494.91
-2026-12-03,Bengal Gram,Pulses,Quintal,Mysuru,5803.74,7222.43,6448.6
-2026-12-04,Bengal Gram,Pulses,Quintal,Mysuru,5938.44,7390.06,6598.27
-2026-12-05,Bengal Gram,Pulses,Quintal,Mysuru,5853.18,7283.95,6503.53
-2026-12-06,Bengal Gram,Pulses,Quintal,Mysuru,5982.75,7445.2,6647.5
-2026-12-07,Bengal Gram,Pulses,Quintal,Mysuru,5973.79,7434.04,6637.54
-2026-12-08,Bengal Gram,Pulses,Quintal,Mysuru,6083.87,7571.04,6759.86
-2026-11-09,Bengal Gram,Pulses,Quintal,Chennai,6560.28,8163.9,7289.2
-2026-11-10,Bengal Gram,Pulses,Quintal,Chennai,6615.97,8233.21,7351.08
-2026-11-11,Bengal Gram,Pulses,Quintal,Chennai,6535.69,8133.31,7261.88
-2026-11-12,Bengal Gram,Pulses,Quintal,Chennai,6561.66,8165.62,7290.73
-2026-11-13,Bengal Gram,Pulses,Quintal,Chennai,6747.32,8396.66,7497.02
-2026-11-14,Bengal Gram,Pulses,Quintal,Chennai,6786.31,8445.18,7540.34
-2026-11-15,Bengal Gram,Pulses,Quintal,Chennai,6744.27,8392.87,7493.63
-2026-11-16,Bengal Gram,Pulses,Quintal,Chennai,6767.74,8422.08,7519.71
-2026-11-17,Bengal Gram,Pulses,Quintal,Chennai,6695.08,8331.66,7438.98
-2026-11-18,Bengal Gram,Pulses,Quintal,Chennai,6768.27,8422.74,7520.3
-2026-11-19,Bengal Gram,Pulses,Quintal,Chennai,6629.47,8250.01,7366.08
-2026-11-20,Bengal Gram,Pulses,Quintal,Chennai,6697.89,8335.15,7442.1
-2026-11-21,Bengal Gram,Pulses,Quintal,Chennai,6530.42,8126.74,7256.02
-2026-11-22,Bengal Gram,Pulses,Quintal,Chennai,6594.08,8205.97,7326.76
-2026-11-23,Bengal Gram,Pulses,Quintal,Chennai,6532.07,8128.79,7257.85
-2026-11-24,Bengal Gram,Pulses,Quintal,Chennai,6543.95,8143.58,7271.05
-2026-11-25,Bengal Gram,Pulses,Quintal,Chennai,6518.89,8112.4,7243.21
-2026-11-26,Bengal Gram,Pulses,Quintal,Chennai,6477.59,8061.0,7197.32
-2026-11-27,Bengal Gram,Pulses,Quintal,Chennai,6424.73,7995.22,7138.59
-2026-11-28,Bengal Gram,Pulses,Quintal,Chennai,6405.1,7970.79,7116.78
-2026-11-29,Bengal Gram,Pulses,Quintal,Chennai,6297.07,7836.35,6996.74
-2026-11-30,Bengal Gram,Pulses,Quintal,Chennai,6398.52,7962.61,7109.47
-2026-12-01,Bengal Gram,Pulses,Quintal,Chennai,6294.8,7833.53,6994.22
-2026-12-02,Bengal Gram,Pulses,Quintal,Chennai,6406.83,7972.94,7118.7
-2026-12-03,Bengal Gram,Pulses,Quintal,Chennai,6374.5,7932.71,7082.78
-2026-12-04,Bengal Gram,Pulses,Quintal,Chennai,6536.91,8134.82,7263.23
-2026-12-05,Bengal Gram,Pulses,Quintal,Chennai,6377.79,7936.8,7086.43
-2026-12-06,Bengal Gram,Pulses,Quintal,Chennai,6567.79,8173.24,7297.54
-2026-12-07,Bengal Gram,Pulses,Quintal,Chennai,6576.23,8183.75,7306.92
-2026-12-08,Bengal Gram,Pulses,Quintal,Chennai,6638.48,8261.22,7376.09
-2026-11-09,Bengal Gram,Pulses,Quintal,Hyderabad,6249.9,7777.65,6944.33
-2026-11-10,Bengal Gram,Pulses,Quintal,Hyderabad,6135.23,7634.95,6816.92
-2026-11-11,Bengal Gram,Pulses,Quintal,Hyderabad,6165.59,7672.74,6850.66
-2026-11-12,Bengal Gram,Pulses,Quintal,Hyderabad,6204.41,7721.04,6893.79
-2026-11-13,Bengal Gram,Pulses,Quintal,Hyderabad,6236.78,7761.32,6929.75
-2026-11-14,Bengal Gram,Pulses,Quintal,Hyderabad,6317.23,7861.44,7019.14
-2026-11-15,Bengal Gram,Pulses,Quintal,Hyderabad,6382.4,7942.55,7091.56
-2026-11-16,Bengal Gram,Pulses,Quintal,Hyderabad,6285.24,7821.63,6983.6
-2026-11-17,Bengal Gram,Pulses,Quintal,Hyderabad,6305.96,7847.41,7006.62
-2026-11-18,Bengal Gram,Pulses,Quintal,Hyderabad,6290.84,7828.6,6989.82
-2026-11-19,Bengal Gram,Pulses,Quintal,Hyderabad,6279.34,7814.28,6977.04
-2026-11-20,Bengal Gram,Pulses,Quintal,Hyderabad,6285.14,7821.51,6983.49
-2026-11-21,Bengal Gram,Pulses,Quintal,Hyderabad,6335.38,7884.03,7039.31
-2026-11-22,Bengal Gram,Pulses,Quintal,Hyderabad,6161.81,7668.04,6846.46
-2026-11-23,Bengal Gram,Pulses,Quintal,Hyderabad,6212.79,7731.47,6903.1
-2026-11-24,Bengal Gram,Pulses,Quintal,Hyderabad,6209.02,7726.78,6898.91
-2026-11-25,Bengal Gram,Pulses,Quintal,Hyderabad,6140.39,7641.37,6822.65
-2026-11-26,Bengal Gram,Pulses,Quintal,Hyderabad,6148.65,7651.65,6831.83
-2026-11-27,Bengal Gram,Pulses,Quintal,Hyderabad,6105.27,7597.67,6783.63
-2026-11-28,Bengal Gram,Pulses,Quintal,Hyderabad,5962.54,7420.04,6625.04
-2026-11-29,Bengal Gram,Pulses,Quintal,Hyderabad,6002.79,7470.14,6669.77
-2026-11-30,Bengal Gram,Pulses,Quintal,Hyderabad,6029.58,7503.47,6699.53
-2026-12-01,Bengal Gram,Pulses,Quintal,Hyderabad,5939.83,7391.79,6599.81
-2026-12-02,Bengal Gram,Pulses,Quintal,Hyderabad,5940.9,7393.12,6601.0
-2026-12-03,Bengal Gram,Pulses,Quintal,Hyderabad,5987.59,7451.23,6652.88
-2026-12-04,Bengal Gram,Pulses,Quintal,Hyderabad,6071.32,7555.42,6745.91
-2026-12-05,Bengal Gram,Pulses,Quintal,Hyderabad,6087.02,7574.96,6763.36
-2026-12-06,Bengal Gram,Pulses,Quintal,Hyderabad,6183.54,7695.07,6870.6
-2026-12-07,Bengal Gram,Pulses,Quintal,Hyderabad,6176.79,7686.67,6863.1
-2026-12-08,Bengal Gram,Pulses,Quintal,Hyderabad,6265.08,7796.54,6961.2
-</file>
-
 <file path=".github/workflows/deploy.yml">
 name: CI & Trigger Deploy
 
@@ -9621,6 +7189,949 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
 })
+</file>
+
+<file path="ml-service/artifacts/model_store/registry.json">
+{
+  "models": {
+    "bengal_gram__bengaluru": {
+      "commodity": "Bengal Gram",
+      "market": "Bengaluru",
+      "artifact": "bengal_gram__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 46.01,
+        "rf_rmse": 72.69,
+        "baseline_mae": 92.74,
+        "baseline_rmse": 113.34,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bengal_gram__chennai": {
+      "commodity": "Bengal Gram",
+      "market": "Chennai",
+      "artifact": "bengal_gram__chennai.pkl",
+      "metrics": {
+        "rf_mae": 47.11,
+        "rf_rmse": 69.91,
+        "baseline_mae": 100.27,
+        "baseline_rmse": 122.16,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bengal_gram__hyderabad": {
+      "commodity": "Bengal Gram",
+      "market": "Hyderabad",
+      "artifact": "bengal_gram__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 36.74,
+        "rf_rmse": 50.69,
+        "baseline_mae": 108.89,
+        "baseline_rmse": 137.2,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bengal_gram__mysuru": {
+      "commodity": "Bengal Gram",
+      "market": "Mysuru",
+      "artifact": "bengal_gram__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 25.3,
+        "rf_rmse": 44.13,
+        "baseline_mae": 88.34,
+        "baseline_rmse": 115.57,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bhindi__bengaluru": {
+      "commodity": "Bhindi",
+      "market": "Bengaluru",
+      "artifact": "bhindi__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 18.55,
+        "rf_rmse": 25.92,
+        "baseline_mae": 25.1,
+        "baseline_rmse": 34.93,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bhindi__chennai": {
+      "commodity": "Bhindi",
+      "market": "Chennai",
+      "artifact": "bhindi__chennai.pkl",
+      "metrics": {
+        "rf_mae": 18.51,
+        "rf_rmse": 25.35,
+        "baseline_mae": 32.66,
+        "baseline_rmse": 41.89,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bhindi__hyderabad": {
+      "commodity": "Bhindi",
+      "market": "Hyderabad",
+      "artifact": "bhindi__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 25.05,
+        "rf_rmse": 31.55,
+        "baseline_mae": 37.97,
+        "baseline_rmse": 45.41,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bhindi__mysuru": {
+      "commodity": "Bhindi",
+      "market": "Mysuru",
+      "artifact": "bhindi__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 23.92,
+        "rf_rmse": 36.93,
+        "baseline_mae": 30.65,
+        "baseline_rmse": 43.33,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bitter_gourd__bengaluru": {
+      "commodity": "Bitter Gourd",
+      "market": "Bengaluru",
+      "artifact": "bitter_gourd__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 39.35,
+        "rf_rmse": 56.2,
+        "baseline_mae": 40.72,
+        "baseline_rmse": 57.72,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bitter_gourd__chennai": {
+      "commodity": "Bitter Gourd",
+      "market": "Chennai",
+      "artifact": "bitter_gourd__chennai.pkl",
+      "metrics": {
+        "rf_mae": 34.36,
+        "rf_rmse": 46.38,
+        "baseline_mae": 67.4,
+        "baseline_rmse": 81.75,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bitter_gourd__hyderabad": {
+      "commodity": "Bitter Gourd",
+      "market": "Hyderabad",
+      "artifact": "bitter_gourd__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 30.84,
+        "rf_rmse": 41.53,
+        "baseline_mae": 31.98,
+        "baseline_rmse": 46.47,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bitter_gourd__mysuru": {
+      "commodity": "Bitter Gourd",
+      "market": "Mysuru",
+      "artifact": "bitter_gourd__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 27.82,
+        "rf_rmse": 33.35,
+        "baseline_mae": 55.68,
+        "baseline_rmse": 66.96,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bottle_gourd__bengaluru": {
+      "commodity": "Bottle Gourd",
+      "market": "Bengaluru",
+      "artifact": "bottle_gourd__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 12.92,
+        "rf_rmse": 15.55,
+        "baseline_mae": 19.91,
+        "baseline_rmse": 23.91,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bottle_gourd__chennai": {
+      "commodity": "Bottle Gourd",
+      "market": "Chennai",
+      "artifact": "bottle_gourd__chennai.pkl",
+      "metrics": {
+        "rf_mae": 15.89,
+        "rf_rmse": 25.3,
+        "baseline_mae": 19.57,
+        "baseline_rmse": 28.9,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bottle_gourd__hyderabad": {
+      "commodity": "Bottle Gourd",
+      "market": "Hyderabad",
+      "artifact": "bottle_gourd__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 17.67,
+        "rf_rmse": 24.65,
+        "baseline_mae": 22.02,
+        "baseline_rmse": 27.51,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "bottle_gourd__mysuru": {
+      "commodity": "Bottle Gourd",
+      "market": "Mysuru",
+      "artifact": "bottle_gourd__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 16.26,
+        "rf_rmse": 21.19,
+        "baseline_mae": 18.19,
+        "baseline_rmse": 23.63,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "brinjal__bengaluru": {
+      "commodity": "Brinjal",
+      "market": "Bengaluru",
+      "artifact": "brinjal__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 24.64,
+        "rf_rmse": 32.77,
+        "baseline_mae": 31.4,
+        "baseline_rmse": 38.29,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "brinjal__chennai": {
+      "commodity": "Brinjal",
+      "market": "Chennai",
+      "artifact": "brinjal__chennai.pkl",
+      "metrics": {
+        "rf_mae": 36.29,
+        "rf_rmse": 41.33,
+        "baseline_mae": 38.57,
+        "baseline_rmse": 47.33,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "brinjal__hyderabad": {
+      "commodity": "Brinjal",
+      "market": "Hyderabad",
+      "artifact": "brinjal__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 17.85,
+        "rf_rmse": 23.64,
+        "baseline_mae": 38.26,
+        "baseline_rmse": 47.19,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "brinjal__mysuru": {
+      "commodity": "Brinjal",
+      "market": "Mysuru",
+      "artifact": "brinjal__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 25.79,
+        "rf_rmse": 34.45,
+        "baseline_mae": 44.28,
+        "baseline_rmse": 53.36,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "cabbage__bengaluru": {
+      "commodity": "Cabbage",
+      "market": "Bengaluru",
+      "artifact": "cabbage__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 17.74,
+        "rf_rmse": 24.46,
+        "baseline_mae": 22.83,
+        "baseline_rmse": 28.76,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "cabbage__chennai": {
+      "commodity": "Cabbage",
+      "market": "Chennai",
+      "artifact": "cabbage__chennai.pkl",
+      "metrics": {
+        "rf_mae": 9.26,
+        "rf_rmse": 16.69,
+        "baseline_mae": 26.72,
+        "baseline_rmse": 32.45,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "cabbage__hyderabad": {
+      "commodity": "Cabbage",
+      "market": "Hyderabad",
+      "artifact": "cabbage__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 22.43,
+        "rf_rmse": 26.43,
+        "baseline_mae": 32.96,
+        "baseline_rmse": 40.92,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "cabbage__mysuru": {
+      "commodity": "Cabbage",
+      "market": "Mysuru",
+      "artifact": "cabbage__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 8.88,
+        "rf_rmse": 13.09,
+        "baseline_mae": 27.44,
+        "baseline_rmse": 33.65,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "carrot__bengaluru": {
+      "commodity": "Carrot",
+      "market": "Bengaluru",
+      "artifact": "carrot__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 29.06,
+        "rf_rmse": 38.05,
+        "baseline_mae": 33.48,
+        "baseline_rmse": 44.71,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "carrot__chennai": {
+      "commodity": "Carrot",
+      "market": "Chennai",
+      "artifact": "carrot__chennai.pkl",
+      "metrics": {
+        "rf_mae": 65.98,
+        "rf_rmse": 74.84,
+        "baseline_mae": 49.64,
+        "baseline_rmse": 62.18,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "carrot__hyderabad": {
+      "commodity": "Carrot",
+      "market": "Hyderabad",
+      "artifact": "carrot__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 22.65,
+        "rf_rmse": 31.82,
+        "baseline_mae": 34.44,
+        "baseline_rmse": 44.28,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "carrot__mysuru": {
+      "commodity": "Carrot",
+      "market": "Mysuru",
+      "artifact": "carrot__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 27.85,
+        "rf_rmse": 33.63,
+        "baseline_mae": 33.37,
+        "baseline_rmse": 42.34,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "cauliflower__bengaluru": {
+      "commodity": "Cauliflower",
+      "market": "Bengaluru",
+      "artifact": "cauliflower__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 25.79,
+        "rf_rmse": 31.18,
+        "baseline_mae": 32.85,
+        "baseline_rmse": 39.15,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "cauliflower__chennai": {
+      "commodity": "Cauliflower",
+      "market": "Chennai",
+      "artifact": "cauliflower__chennai.pkl",
+      "metrics": {
+        "rf_mae": 12.87,
+        "rf_rmse": 16.07,
+        "baseline_mae": 14.36,
+        "baseline_rmse": 20.22,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "cauliflower__hyderabad": {
+      "commodity": "Cauliflower",
+      "market": "Hyderabad",
+      "artifact": "cauliflower__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 12.42,
+        "rf_rmse": 17.84,
+        "baseline_mae": 32.1,
+        "baseline_rmse": 37.57,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "cauliflower__mysuru": {
+      "commodity": "Cauliflower",
+      "market": "Mysuru",
+      "artifact": "cauliflower__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 25.62,
+        "rf_rmse": 28.07,
+        "baseline_mae": 20.64,
+        "baseline_rmse": 25.5,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "green_chilli__bengaluru": {
+      "commodity": "Green Chilli",
+      "market": "Bengaluru",
+      "artifact": "green_chilli__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 37.74,
+        "rf_rmse": 53.25,
+        "baseline_mae": 33.36,
+        "baseline_rmse": 49.64,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "green_chilli__chennai": {
+      "commodity": "Green Chilli",
+      "market": "Chennai",
+      "artifact": "green_chilli__chennai.pkl",
+      "metrics": {
+        "rf_mae": 39.51,
+        "rf_rmse": 52.31,
+        "baseline_mae": 46.8,
+        "baseline_rmse": 62.48,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "green_chilli__hyderabad": {
+      "commodity": "Green Chilli",
+      "market": "Hyderabad",
+      "artifact": "green_chilli__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 32.02,
+        "rf_rmse": 51.04,
+        "baseline_mae": 57.76,
+        "baseline_rmse": 71.78,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "green_chilli__mysuru": {
+      "commodity": "Green Chilli",
+      "market": "Mysuru",
+      "artifact": "green_chilli__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 19.57,
+        "rf_rmse": 24.76,
+        "baseline_mae": 55.96,
+        "baseline_rmse": 69.47,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "maize__bengaluru": {
+      "commodity": "Maize",
+      "market": "Bengaluru",
+      "artifact": "maize__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 23.66,
+        "rf_rmse": 31.5,
+        "baseline_mae": 28.32,
+        "baseline_rmse": 35.77,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "maize__chennai": {
+      "commodity": "Maize",
+      "market": "Chennai",
+      "artifact": "maize__chennai.pkl",
+      "metrics": {
+        "rf_mae": 18.32,
+        "rf_rmse": 24.96,
+        "baseline_mae": 40.65,
+        "baseline_rmse": 52.63,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "maize__hyderabad": {
+      "commodity": "Maize",
+      "market": "Hyderabad",
+      "artifact": "maize__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 19.27,
+        "rf_rmse": 24.19,
+        "baseline_mae": 15.56,
+        "baseline_rmse": 23.04,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "maize__mysuru": {
+      "commodity": "Maize",
+      "market": "Mysuru",
+      "artifact": "maize__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 16.26,
+        "rf_rmse": 25.97,
+        "baseline_mae": 22.71,
+        "baseline_rmse": 31.39,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "onion__bengaluru": {
+      "commodity": "Onion",
+      "market": "Bengaluru",
+      "artifact": "onion__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 58.88,
+        "rf_rmse": 76.88,
+        "baseline_mae": 127.23,
+        "baseline_rmse": 143.53,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "onion__chennai": {
+      "commodity": "Onion",
+      "market": "Chennai",
+      "artifact": "onion__chennai.pkl",
+      "metrics": {
+        "rf_mae": 43.41,
+        "rf_rmse": 58.61,
+        "baseline_mae": 128.02,
+        "baseline_rmse": 148.43,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "onion__hyderabad": {
+      "commodity": "Onion",
+      "market": "Hyderabad",
+      "artifact": "onion__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 70.71,
+        "rf_rmse": 115.99,
+        "baseline_mae": 118.06,
+        "baseline_rmse": 153.79,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "onion__mysuru": {
+      "commodity": "Onion",
+      "market": "Mysuru",
+      "artifact": "onion__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 57.39,
+        "rf_rmse": 87.06,
+        "baseline_mae": 106.28,
+        "baseline_rmse": 137.11,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "potato__bengaluru": {
+      "commodity": "Potato",
+      "market": "Bengaluru",
+      "artifact": "potato__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 16.63,
+        "rf_rmse": 23.79,
+        "baseline_mae": 73.03,
+        "baseline_rmse": 79.12,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "potato__chennai": {
+      "commodity": "Potato",
+      "market": "Chennai",
+      "artifact": "potato__chennai.pkl",
+      "metrics": {
+        "rf_mae": 44.68,
+        "rf_rmse": 58.08,
+        "baseline_mae": 84.08,
+        "baseline_rmse": 97.93,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "potato__hyderabad": {
+      "commodity": "Potato",
+      "market": "Hyderabad",
+      "artifact": "potato__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 43.33,
+        "rf_rmse": 66.47,
+        "baseline_mae": 80.85,
+        "baseline_rmse": 92.87,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "potato__mysuru": {
+      "commodity": "Potato",
+      "market": "Mysuru",
+      "artifact": "potato__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 27.73,
+        "rf_rmse": 34.16,
+        "baseline_mae": 67.03,
+        "baseline_rmse": 81.77,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "pumpkin__bengaluru": {
+      "commodity": "Pumpkin",
+      "market": "Bengaluru",
+      "artifact": "pumpkin__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 12.59,
+        "rf_rmse": 18.18,
+        "baseline_mae": 24.6,
+        "baseline_rmse": 31.53,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "pumpkin__chennai": {
+      "commodity": "Pumpkin",
+      "market": "Chennai",
+      "artifact": "pumpkin__chennai.pkl",
+      "metrics": {
+        "rf_mae": 12.61,
+        "rf_rmse": 18.6,
+        "baseline_mae": 16.38,
+        "baseline_rmse": 20.61,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "pumpkin__hyderabad": {
+      "commodity": "Pumpkin",
+      "market": "Hyderabad",
+      "artifact": "pumpkin__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 9.15,
+        "rf_rmse": 17.69,
+        "baseline_mae": 19.0,
+        "baseline_rmse": 25.15,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "pumpkin__mysuru": {
+      "commodity": "Pumpkin",
+      "market": "Mysuru",
+      "artifact": "pumpkin__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 11.9,
+        "rf_rmse": 21.38,
+        "baseline_mae": 20.05,
+        "baseline_rmse": 26.8,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "radish__bengaluru": {
+      "commodity": "Radish",
+      "market": "Bengaluru",
+      "artifact": "radish__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 12.19,
+        "rf_rmse": 20.15,
+        "baseline_mae": 14.78,
+        "baseline_rmse": 21.72,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "radish__chennai": {
+      "commodity": "Radish",
+      "market": "Chennai",
+      "artifact": "radish__chennai.pkl",
+      "metrics": {
+        "rf_mae": 23.1,
+        "rf_rmse": 26.32,
+        "baseline_mae": 31.84,
+        "baseline_rmse": 40.36,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "radish__hyderabad": {
+      "commodity": "Radish",
+      "market": "Hyderabad",
+      "artifact": "radish__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 11.99,
+        "rf_rmse": 15.03,
+        "baseline_mae": 16.25,
+        "baseline_rmse": 22.16,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "radish__mysuru": {
+      "commodity": "Radish",
+      "market": "Mysuru",
+      "artifact": "radish__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 9.24,
+        "rf_rmse": 16.8,
+        "baseline_mae": 31.24,
+        "baseline_rmse": 40.31,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "ragi__bengaluru": {
+      "commodity": "Ragi",
+      "market": "Bengaluru",
+      "artifact": "ragi__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 22.13,
+        "rf_rmse": 31.11,
+        "baseline_mae": 45.89,
+        "baseline_rmse": 58.22,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "ragi__chennai": {
+      "commodity": "Ragi",
+      "market": "Chennai",
+      "artifact": "ragi__chennai.pkl",
+      "metrics": {
+        "rf_mae": 14.59,
+        "rf_rmse": 26.42,
+        "baseline_mae": 47.72,
+        "baseline_rmse": 59.3,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "ragi__hyderabad": {
+      "commodity": "Ragi",
+      "market": "Hyderabad",
+      "artifact": "ragi__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 31.91,
+        "rf_rmse": 43.29,
+        "baseline_mae": 57.17,
+        "baseline_rmse": 69.12,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "ragi__mysuru": {
+      "commodity": "Ragi",
+      "market": "Mysuru",
+      "artifact": "ragi__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 41.25,
+        "rf_rmse": 58.86,
+        "baseline_mae": 36.09,
+        "baseline_rmse": 49.41,
+        "train_rows": 307,
+        "test_rows": 14
+      }
+    },
+    "rice__bengaluru": {
+      "commodity": "Rice",
+      "market": "Bengaluru",
+      "artifact": "rice__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 48.16,
+        "rf_rmse": 59.27,
+        "baseline_mae": 118.71,
+        "baseline_rmse": 133.34,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "rice__chennai": {
+      "commodity": "Rice",
+      "market": "Chennai",
+      "artifact": "rice__chennai.pkl",
+      "metrics": {
+        "rf_mae": 44.29,
+        "rf_rmse": 61.39,
+        "baseline_mae": 105.95,
+        "baseline_rmse": 114.63,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "rice__hyderabad": {
+      "commodity": "Rice",
+      "market": "Hyderabad",
+      "artifact": "rice__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 61.85,
+        "rf_rmse": 82.28,
+        "baseline_mae": 89.52,
+        "baseline_rmse": 114.17,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "rice__mysuru": {
+      "commodity": "Rice",
+      "market": "Mysuru",
+      "artifact": "rice__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 73.23,
+        "rf_rmse": 107.22,
+        "baseline_mae": 104.1,
+        "baseline_rmse": 139.15,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "tomato__bengaluru": {
+      "commodity": "Tomato",
+      "market": "Bengaluru",
+      "artifact": "tomato__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 71.09,
+        "rf_rmse": 96.03,
+        "baseline_mae": 137.47,
+        "baseline_rmse": 161.21,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "tomato__chennai": {
+      "commodity": "Tomato",
+      "market": "Chennai",
+      "artifact": "tomato__chennai.pkl",
+      "metrics": {
+        "rf_mae": 51.83,
+        "rf_rmse": 78.8,
+        "baseline_mae": 158.6,
+        "baseline_rmse": 190.88,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "tomato__hyderabad": {
+      "commodity": "Tomato",
+      "market": "Hyderabad",
+      "artifact": "tomato__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 84.3,
+        "rf_rmse": 123.75,
+        "baseline_mae": 149.58,
+        "baseline_rmse": 171.3,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "tomato__mysuru": {
+      "commodity": "Tomato",
+      "market": "Mysuru",
+      "artifact": "tomato__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 37.15,
+        "rf_rmse": 59.78,
+        "baseline_mae": 128.78,
+        "baseline_rmse": 146.13,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "wheat__bengaluru": {
+      "commodity": "Wheat",
+      "market": "Bengaluru",
+      "artifact": "wheat__bengaluru.pkl",
+      "metrics": {
+        "rf_mae": 32.58,
+        "rf_rmse": 42.58,
+        "baseline_mae": 57.69,
+        "baseline_rmse": 63.14,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "wheat__chennai": {
+      "commodity": "Wheat",
+      "market": "Chennai",
+      "artifact": "wheat__chennai.pkl",
+      "metrics": {
+        "rf_mae": 36.33,
+        "rf_rmse": 50.34,
+        "baseline_mae": 58.08,
+        "baseline_rmse": 65.97,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "wheat__hyderabad": {
+      "commodity": "Wheat",
+      "market": "Hyderabad",
+      "artifact": "wheat__hyderabad.pkl",
+      "metrics": {
+        "rf_mae": 55.48,
+        "rf_rmse": 86.84,
+        "baseline_mae": 88.87,
+        "baseline_rmse": 118.75,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    },
+    "wheat__mysuru": {
+      "commodity": "Wheat",
+      "market": "Mysuru",
+      "artifact": "wheat__mysuru.pkl",
+      "metrics": {
+        "rf_mae": 44.99,
+        "rf_rmse": 62.75,
+        "baseline_mae": 66.78,
+        "baseline_rmse": 87.93,
+        "train_rows": 310,
+        "test_rows": 14
+      }
+    }
+  }
+}
 </file>
 
 <file path="ml-service/pipelines/prepare_data.py">

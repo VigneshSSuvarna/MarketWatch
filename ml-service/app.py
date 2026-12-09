@@ -1,7 +1,9 @@
 from contextlib import asynccontextmanager
 import glob
 import json
+import logging
 from typing import List, Optional
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -10,15 +12,33 @@ from pipelines.predict import generate_forecast
 from pipelines.prepare_data import RAW_DIR
 from pipelines.train_models import MODEL_STORE_DIR, REGISTRY_FILE, train_all
 
+logger = logging.getLogger("marketwatch-ml")
+EXPECTED_MODELS_COUNT = 72
+
 
 def _ensure_models_ready() -> None:
     pkl_files = list(MODEL_STORE_DIR.glob("*.pkl"))
     raw_csvs = sorted(glob.glob(str(RAW_DIR / "*.csv")))
-    if (not REGISTRY_FILE.exists() or not pkl_files) and raw_csvs:
-        try:
-            train_all()
-        except Exception as exc:
-            print(f"[startup] Auto-train skipped/failed: {exc}")
+
+    if len(pkl_files) >= EXPECTED_MODELS_COUNT and REGISTRY_FILE.exists():
+        logger.info("[startup] Found %d trained models; skipping auto-train", len(pkl_files))
+        return
+
+    if not raw_csvs:
+        logger.warning("[startup] No raw CSVs found in %s; skipping auto-train", RAW_DIR)
+        return
+
+    try:
+        logger.info(
+            "[startup] Found %d/%d models; running auto-train from %s",
+            len(pkl_files),
+            EXPECTED_MODELS_COUNT,
+            RAW_DIR,
+        )
+        registry = train_all()
+        logger.info("[startup] Auto-train complete: %d models ready", len(registry.get("models", {})))
+    except Exception as exc:
+        logger.error("[startup] Auto-train skipped/failed: %s", exc)
 
 
 @asynccontextmanager
