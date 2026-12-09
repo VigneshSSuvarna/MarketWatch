@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 import glob
 import json
 import logging
+import threading
 from typing import List, Optional
 
 from fastapi import FastAPI, HTTPException
@@ -14,36 +15,42 @@ from pipelines.train_models import MODEL_STORE_DIR, REGISTRY_FILE, train_all
 
 logger = logging.getLogger("marketwatch-ml")
 EXPECTED_MODELS_COUNT = 72
+_training_lock = threading.Lock()
 
 
 def _ensure_models_ready() -> None:
-    pkl_files = list(MODEL_STORE_DIR.glob("*.pkl"))
-    raw_csvs = sorted(glob.glob(str(RAW_DIR / "*.csv")))
-
-    if len(pkl_files) >= EXPECTED_MODELS_COUNT and REGISTRY_FILE.exists():
-        logger.info("[startup] Found %d trained models; skipping auto-train", len(pkl_files))
+    if not _training_lock.acquire(blocking=False):
+        logger.info("[startup] Model training already in progress; skipping duplicate run")
         return
-
-    if not raw_csvs:
-        logger.warning("[startup] No raw CSVs found in %s; skipping auto-train", RAW_DIR)
-        return
-
     try:
+        pkl_files = list(MODEL_STORE_DIR.glob("*.pkl"))
+        raw_csvs = sorted(glob.glob(str(RAW_DIR / "*.csv")))
+
+        if len(pkl_files) >= EXPECTED_MODELS_COUNT and REGISTRY_FILE.exists():
+            logger.info("[startup] Found %d trained models; skipping auto-train", len(pkl_files))
+            return
+
+        if not raw_csvs:
+            logger.warning("[startup] No raw CSVs found in %s; skipping auto-train", RAW_DIR)
+            return
+
         logger.info(
-            "[startup] Found %d/%d models; running auto-train from %s",
+            "[startup] Found %d/%d models; running background train from %s",
             len(pkl_files),
             EXPECTED_MODELS_COUNT,
             RAW_DIR,
         )
         registry = train_all()
-        logger.info("[startup] Auto-train complete: %d models ready", len(registry.get("models", {})))
+        logger.info("[startup] Background train complete: %d models ready", len(registry.get("models", {})))
     except Exception as exc:
-        logger.error("[startup] Auto-train skipped/failed: %s", exc)
+        logger.error("[startup] Background train skipped/failed: %s", exc)
+    finally:
+        _training_lock.release()
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    _ensure_models_ready()
+    threading.Thread(target=_ensure_models_ready, daemon=True).start()
     yield
 
 
@@ -77,7 +84,7 @@ def _run_training_job() -> dict:
         raise HTTPException(status_code=500, detail=str(exc))
 
 
-@app.get("/health")
+@app.api_route("/health", methods=["GET", "HEAD"])
 def health():
     pkl_count = len(list(MODEL_STORE_DIR.glob("*.pkl")))
     return {
@@ -109,16 +116,6 @@ def get_metrics():
 
 
 @app.post("/predict")
-
-@app.api_route("/health", methods=["GET", "HEAD"])
-def health():
-    pkl_count = len(list(MODEL_STORE_DIR.glob("*.pkl")))
-    return {
-        "status": "ok",
-        "service": "marketwatch-ml",
-        "modelsLoaded": pkl_count,
-    }
-
 def predict(payload: PredictRequest):
     try:
         hist_dicts = [h.model_dump() for h in payload.history] if payload.history else None
@@ -133,5 +130,3 @@ def predict(payload: PredictRequest):
         raise HTTPException(status_code=404, detail=str(exc))
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc))
-
-    
