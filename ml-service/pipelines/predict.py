@@ -1,5 +1,4 @@
-from datetime import datetime, timedelta
-from pathlib import Path
+from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 import joblib
 import numpy as np
@@ -81,19 +80,20 @@ def generate_forecast(
             f"No trained model artifact found for '{commodity}' ({market or 'any market'}) and no fallback history supplied."
         )
 
-    # Merge or choose price series
+    # Prefer live history when available (or when no artifact exists), while keeping artifact metrics below
     if history and (len(history) >= 7 or artifact is None):
         hist_df = pd.DataFrame(history)
-        hist_df["date"] = pd.to_datetime(hist_df["date"])
-        hist_df["modal_price"] = pd.to_numeric(hist_df["modal_price"])
-        hist_df = hist_df.sort_values("date").reset_index(drop=True)
     else:
         hist_df = pd.DataFrame(artifact["recent_history"])
-        hist_df["date"] = pd.to_datetime(hist_df["date"])
-        hist_df["modal_price"] = pd.to_numeric(hist_df["modal_price"])
-        hist_df = hist_df.sort_values("date").reset_index(drop=True)
 
-    prices = hist_df["modal_price"].tolist()
+    hist_df["date"] = pd.to_datetime(hist_df["date"], utc=True).dt.tz_localize(None)
+    hist_df["modal_price"] = pd.to_numeric(hist_df["modal_price"], errors="coerce")
+    hist_df = hist_df.dropna(subset=["date", "modal_price"]).sort_values("date").reset_index(drop=True)
+
+    if hist_df.empty:
+        raise ValueError(f"No valid historical price points available for '{commodity}' ({market or 'any market'}).")
+
+    prices = hist_df["modal_price"].astype(float).tolist()
     last_date = hist_df["date"].iloc[-1]
 
     # Ensure at least 14 points by left-padding with earliest value if needed
@@ -101,9 +101,22 @@ def generate_forecast(
         prices = [prices[0]] * (14 - len(prices)) + prices
 
     model = artifact["model"] if artifact else None
-    residual_std = float(artifact["residual_std"]) if artifact else float(np.std(prices[-14:]) or prices[-1] * 0.04)
-    importances = artifact["feature_importances"] if artifact else {"lag_1": 0.45, "roll_mean_7": 0.35, "lag_7": 0.20}
-    metrics = artifact["metrics"] if artifact else {"rf_mae": None, "rf_rmse": None, "baseline_mae": None}
+    has_artifact_std = artifact is not None and artifact.get("residual_std") is not None
+    residual_std = (
+        float(artifact["residual_std"])
+        if has_artifact_std
+        else float(np.std(prices[-14:]) or prices[-1] * 0.04)
+    )
+    importances = (
+        artifact["feature_importances"]
+        if artifact and artifact.get("feature_importances")
+        else {"lag_1": 0.45, "roll_mean_7": 0.35, "lag_7": 0.20}
+    )
+    metrics = (
+        artifact["metrics"]
+        if artifact and artifact.get("metrics")
+        else {"rf_mae": None, "rf_rmse": None, "baseline_mae": None}
+    )
     resolved_market = market or (artifact["market"] if artifact else "Default")
 
     forecast_points = []
@@ -129,8 +142,8 @@ def generate_forecast(
                         "lag_14": lag_14,
                         "roll_mean_7": roll_mean_7,
                         "roll_std_7": roll_std_7,
-                        "day_of_week": target_date.weekday(),
-                        "month": target_date.month,
+                        "day_of_week": int(target_date.weekday()),
+                        "month": int(target_date.month),
                     }
                 ]
             )[FEATURE_COLS]
@@ -167,7 +180,11 @@ def generate_forecast(
     anomaly = _detect_anomaly(prices)
     current_price = float(prices[-1])
     end_price = float(forecast_points[-1]["predictedPrice"])
-    projected_delta_pct = round(((end_price - current_price) / current_price) * 100.0, 2) if current_price > 0 else 0.0
+    projected_delta_pct = (
+        round(((end_price - current_price) / current_price) * 100.0, 2)
+        if current_price > 0
+        else 0.0
+    )
 
     return {
         "commodity": commodity,
@@ -180,5 +197,5 @@ def generate_forecast(
         "keyDrivers": key_drivers,
         "anomaly": anomaly,
         "metrics": metrics,
-        "generatedAt": datetime.utcnow().isoformat() + "Z",
+        "generatedAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
     }
