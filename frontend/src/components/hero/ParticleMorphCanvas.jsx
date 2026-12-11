@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react';
 import { useTheme } from '../../context/ThemeContext';
 import { SHAPES, sampleAllShapes } from './shapes';
 
-const SLOT_DURATION = 8.0;
-const HOLD_DURATION = 6.4;
+const SLOT_DURATION = 7.6;
+const HOLD_DURATION = 6.2;
 const LOOP_DURATION = SHAPES.length * SLOT_DURATION;
 
 const DARK_AMBIENT_COLORS = [
@@ -24,11 +24,11 @@ const LIGHT_AMBIENT_COLORS = [
 
 function getInitialParticleCount(width, compact) {
   const isMobile = width < 768;
-  if (compact) return isMobile ? 900 : 1800;
-  if (isMobile) return 3500;
+  if (compact) return isMobile ? 550 : 900;
+  if (isMobile) return 1800;
   const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 8 : 8;
-  if (cores <= 4) return 5500;
-  return 9000;
+  if (cores <= 4) return 2200;
+  return 4500;
 }
 
 function clamp(v, min, max) {
@@ -79,28 +79,35 @@ export default function ParticleMorphCanvas({
     const driftAmpY = new Float32Array(maxCount);
     const driftCyclesX = new Float32Array(maxCount);
     const driftCyclesY = new Float32Array(maxCount);
-    const ambR = new Float32Array(maxCount);
-    const ambG = new Float32Array(maxCount);
-    const ambB = new Float32Array(maxCount);
+    const baseAlphaArr = new Float32Array(maxCount);
+    const sizeArr = new Float32Array(maxCount);
+    const ambColorStr = new Array(maxCount);
 
     const ambientPalette = isDark ? DARK_AMBIENT_COLORS : LIGHT_AMBIENT_COLORS;
+    const baseScale = isDark ? 0.85 : 0.9;
+    const ambientCutoff = compact ? 0.05 : 0.14;
 
     for (let i = 0; i < maxCount; i++) {
+      const z = Math.random();
       ambNormX[i] = Math.random();
       ambNormY[i] = Math.random();
-      zDepth[i] = Math.random();
+      zDepth[i] = z;
       twinklePhase[i] = Math.random() * Math.PI * 2;
       twinkleCycles[i] = 1 + Math.floor(Math.random() * 4);
       delayArr[i] = Math.random();
-      driftAmpX[i] = 6 + Math.random() * 18;
-      driftAmpY[i] = 6 + Math.random() * 18;
+      driftAmpX[i] = 6 + Math.random() * 16;
+      driftAmpY[i] = 6 + Math.random() * 16;
       driftCyclesX[i] = 1 + Math.floor(Math.random() * 3);
       driftCyclesY[i] = 1 + Math.floor(Math.random() * 3);
 
+      const shapeWeight = i < maxCount * ambientCutoff ? 0 : 1;
+      const brightness = 0.28 + 0.72 * shapeWeight;
+      const depthAlpha = 0.4 + z * 0.6;
+      baseAlphaArr[i] = baseScale * brightness * depthAlpha;
+      sizeArr[i] = z > 0.78 ? 2.1 : z > 0.4 ? 1.6 : 1.25;
+
       const col = ambientPalette[i % ambientPalette.length];
-      ambR[i] = col[0];
-      ambG[i] = col[1];
-      ambB[i] = col[2];
+      ambColorStr[i] = `rgb(${col[0]},${col[1]},${col[2]})`;
     }
 
     let shapes = sampleAllShapes(maxCount, isDark ? 'dark' : 'light');
@@ -179,90 +186,73 @@ export default function ParticleMorphCanvas({
 
       const fromShape = shapes[fromIdx];
       const toShape = shapes[toIdx];
-      const ambientCutoff = compact ? 0.05 : 0.14;
+      const ambientLimit = Math.floor(activeCount * ambientCutoff);
+      const jitterBase = compact ? 1.1 : 1.4;
+      const jitterSpan = compact ? 1.1 : 2.0;
 
       for (let i = 0; i < activeCount; i++) {
         const z = zDepth[i];
-        const delay = delayArr[i];
-
-        const ambX =
-          ambNormX[i] * width +
-          Math.sin(phaseNorm * driftCyclesX[i] * 2 + twinklePhase[i]) * driftAmpX[i] * (0.4 + z * 0.6);
-        const ambY =
-          ambNormY[i] * height +
-          Math.cos(phaseNorm * driftCyclesY[i] * 2 + twinklePhase[i]) * driftAmpY[i] * (0.4 + z * 0.6);
+        const phase = twinklePhase[i];
+        const twinkle = 0.78 + 0.22 * Math.sin(phaseNorm * twinkleCycles[i] * 4 + phase);
+        const alpha = clamp(baseAlphaArr[i] * twinkle, 0.12, 0.95);
+        const dotSize = sizeArr[i];
+        const half = dotSize * 0.5;
 
         let px;
         let py;
-        let cr;
-        let cg;
-        let cb;
-        let shapeWeight = 1;
+        let fillStyle;
 
-        if (i < activeCount * ambientCutoff) {
-          px = ambX;
-          py = ambY;
-          cr = ambR[i];
-          cg = ambG[i];
-          cb = ambB[i];
-          shapeWeight = 0;
+        if (i < ambientLimit) {
+          const driftScale = 0.4 + z * 0.6;
+          px =
+            ambNormX[i] * width +
+            Math.sin(phaseNorm * driftCyclesX[i] * 2 + phase) * driftAmpX[i] * driftScale;
+          py =
+            ambNormY[i] * height +
+            Math.cos(phaseNorm * driftCyclesY[i] * 2 + phase) * driftAmpY[i] * driftScale;
+          fillStyle = ambColorStr[i];
         } else {
           const fnx = fromShape.nx[i];
           const fny = fromShape.ny[i];
-          const rfx = fnx * cosR - fny * sinR;
-          const rfy = fnx * sinR + fny * cosR;
-          const sx = shapeCenterX + rfx * shapeScale;
-          const sy = shapeCenterY + rfy * shapeScale;
+          const sx = shapeCenterX + (fnx * cosR - fny * sinR) * shapeScale;
+          const sy = shapeCenterY + (fnx * sinR + fny * cosR) * shapeScale;
 
           if (isTransition) {
+            const delay = delayArr[i];
             const tnx = toShape.nx[i];
             const tny = toShape.ny[i];
-            const rtx = tnx * cosR - tny * sinR;
-            const rty = tnx * sinR + tny * cosR;
-            const tx = shapeCenterX + rtx * shapeScale;
-            const ty = shapeCenterY + rty * shapeScale;
+            const tx = shapeCenterX + (tnx * cosR - tny * sinR) * shapeScale;
+            const ty = shapeCenterY + (tnx * sinR + tny * cosR) * shapeScale;
 
-            const u = clamp((progress - delay * 0.35) / 0.65, 0, 1);
+            const u = clamp((progress - delay * 0.28) / 0.72, 0, 1);
             const e = u * u * (3 - 2 * u);
 
             const dx = tx - sx;
             const dy = ty - sy;
             const dist = Math.hypot(dx, dy) || 1;
-            const perpX = -dy / dist;
-            const perpY = dx / dist;
-            const swirl = Math.sin(Math.PI * e) * 75 * (delay - 0.5) * 2;
+            const swirl = Math.sin(Math.PI * e) * 65 * (delay - 0.5) * 2;
 
-            px = sx + dx * e + perpX * swirl;
-            py = sy + dy * e + perpY * swirl;
-            cr = fromShape.r[i] + (toShape.r[i] - fromShape.r[i]) * e;
-            cg = fromShape.g[i] + (toShape.g[i] - fromShape.g[i]) * e;
-            cb = fromShape.b[i] + (toShape.b[i] - fromShape.b[i]) * e;
+            px = sx + dx * e + (-dy / dist) * swirl;
+            py = sy + dy * e + (dx / dist) * swirl;
+
+            const cr = (fromShape.r[i] + (toShape.r[i] - fromShape.r[i]) * e) | 0;
+            const cg = (fromShape.g[i] + (toShape.g[i] - fromShape.g[i]) * e) | 0;
+            const cb = (fromShape.b[i] + (toShape.b[i] - fromShape.b[i]) * e) | 0;
+            fillStyle = `rgb(${cr},${cg},${cb})`;
           } else {
             px = sx;
             py = sy;
-            cr = fromShape.r[i];
-            cg = fromShape.g[i];
-            cb = fromShape.b[i];
+            fillStyle = `rgb(${fromShape.r[i] | 0},${fromShape.g[i] | 0},${fromShape.b[i] | 0})`;
           }
 
-          const jitterAmp = compact ? 1.2 + z * 1.2 : 1.5 + z * 2.2;
-          px += Math.sin(phaseNorm * 12 + twinklePhase[i] * 2) * jitterAmp;
-          py += Math.cos(phaseNorm * 8 + twinklePhase[i] * 3) * jitterAmp;
+          const jitterAmp = jitterBase + z * jitterSpan;
+          px += Math.sin(phaseNorm * 12 + phase * 2) * jitterAmp;
+          py += Math.cos(phaseNorm * 8 + phase * 3) * jitterAmp;
         }
 
-        const twinkle = 0.78 + 0.22 * Math.sin(phaseNorm * twinkleCycles[i] * 4 + twinklePhase[i]);
-        const brightness = 0.28 + (1.0 - 0.28) * shapeWeight;
-        const depthAlpha = 0.4 + z * 0.6;
-        const alpha = clamp(
-          (isDark ? 0.85 : 0.9) * brightness * twinkle * depthAlpha,
-          0.12,
-          0.95
-        );
-
-        const dotSize = z > 0.78 ? 2.1 : z > 0.4 ? 1.6 : 1.2;
         ctx.globalAlpha = alpha;
-        ctx.fillStyle = `rgb(${cr | 0},${cg | 0},${cb | 0})`;
-        ctx.fillRect(px - dotSize * 0.5, py - dotSize * 0.5, dotSize, dotSize);
+        ctx.fillStyle = fillStyle;
+        ctx.fillRect(px - half, py - half, dotSize, dotSize);
       }
 
       ctx.globalAlpha = 1;
@@ -282,8 +272,8 @@ export default function ParticleMorphCanvas({
         slowFrameCount += 1;
         if (slowFrameAccum >= 1000) {
           const avgDt = slowFrameAccum / slowFrameCount;
-          if (avgDt > 24 && activeCount > 2500) {
-            activeCount = Math.max(2500, Math.floor(activeCount * 0.7));
+          if (avgDt > 22 && activeCount > 1500) {
+            activeCount = Math.max(1500, Math.floor(activeCount * 0.7));
           }
           slowFrameAccum = 0;
           slowFrameCount = 0;
@@ -331,6 +321,9 @@ export default function ParticleMorphCanvas({
 
     intersectionObserver.observe(container);
     document.addEventListener('visibilitychange', handleVisibility);
+
+    // Paint frame 0 immediately on mount before queuing animation frames
+    renderFrame(0);
     startLoop();
 
     return () => {
@@ -350,7 +343,7 @@ export default function ParticleMorphCanvas({
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className={`block w-full h-full transition-opacity duration-200 ${
+        className={`block w-full h-full transition-opacity duration-150 ${
           compact ? 'opacity-90' : 'opacity-45 md:opacity-100'
         }`}
       />

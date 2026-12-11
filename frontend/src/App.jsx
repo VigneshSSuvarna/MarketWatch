@@ -17,8 +17,8 @@ import AlertsPage from './pages/AlertsPage';
 import NotificationsPage from './pages/NotificationsPage';
 import NotFoundPage from './pages/NotFoundPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
+import LandingPage from './pages/LandingPage';
 
-const LandingPage = lazy(() => import('./pages/LandingPage'));
 const CommodityDetailPage = lazy(() => import('./pages/CommodityDetailPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
 
@@ -61,14 +61,6 @@ function ProtectedAppRoute({ children, requireAdmin = false }) {
   );
 }
 
-function PublicLandingRoute() {
-  return (
-    <Suspense fallback={<div className="min-h-dvh bg-bg" aria-hidden="true" />}>
-      <LandingPage />
-    </Suspense>
-  );
-}
-
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
@@ -77,9 +69,9 @@ export default function App() {
           <AuthProvider>
             <BrowserRouter>
               <Routes>
-                {/* Public Landing Page on "/" and "/welcome" */}
-                <Route path="/" element={<PublicLandingRoute />} />
-                <Route path="/welcome" element={<PublicLandingRoute />} />
+                {/* Instant public landing page on "/" and "/welcome" */}
+                <Route path="/" element={<LandingPage />} />
+                <Route path="/welcome" element={<LandingPage />} />
 
                 {/* Auth Routes */}
                 <Route path="/login" element={<LoginPage />} />
