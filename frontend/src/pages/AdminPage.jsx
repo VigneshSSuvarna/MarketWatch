@@ -257,7 +257,7 @@ export default function AdminPage() {
             <Badge tone={syncingFeed ? 'warn' : 'up'}>
               {syncingFeed ? 'Syncing Now' : 'Cron Active · Every 6h'}
             </Badge>
-            <span className="font-mono text-[11px] text-ink-muted">0 */6 * * *</span>
+            <span className="font-mono text-[11px] text-ink-muted"></span>
             <span className="text-ink-muted">· Next run ~{nextRunLabel}</span>
             {lastSyncAt && (
               <span className="text-ink-secondary">
