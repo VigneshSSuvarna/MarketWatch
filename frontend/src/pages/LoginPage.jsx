@@ -131,6 +131,41 @@ export default function LoginPage() {
   const requiresCaptcha = securityState.attempts >= CAPTCHA_THRESHOLD;
   const isAuthenticated = Boolean(user && (token || user._id || user.id || user.email));
 
+  // Normalize current history entry on /login and guard Back/Forward navigation
+  useEffect(() => {
+    try {
+      window.history.replaceState(null, '', `${location.pathname}${location.search}`);
+    } catch {
+      // ignore history restrictions
+    }
+
+    const onPopState = () => {
+      if (!authLoading && isAuthenticated && !allowLandingView) {
+        const dest = getAuthenticatedDestination(
+          user,
+          selectedDashboard,
+          location.state?.from?.pathname
+        );
+        navigate(dest, { replace: true, state: null });
+      } else {
+        navigate('/login', { replace: true, state: { fromLanding: allowLandingView } });
+      }
+    };
+
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [
+    authLoading,
+    isAuthenticated,
+    allowLandingView,
+    user,
+    selectedDashboard,
+    location.pathname,
+    location.search,
+    location.state,
+    navigate,
+  ]);
+
   // Bounce authenticated users away from /login unless explicitly opened via Get Started from landing
   useEffect(() => {
     if (authLoading || !isAuthenticated || submitting || allowLandingView) return;
@@ -144,7 +179,7 @@ export default function LoginPage() {
     } catch {
       // ignore history errors
     }
-    navigate(dest, { replace: true });
+    navigate(dest, { replace: true, state: null });
   }, [
     authLoading,
     isAuthenticated,
@@ -155,21 +190,6 @@ export default function LoginPage() {
     location.state,
     navigate,
   ]);
-
-  // Extra popstate listener so browser Back/Forward never leaves user stuck on /login
-  useEffect(() => {
-    if (!isAuthenticated || allowLandingView) return;
-    const onPopState = () => {
-      const dest = getAuthenticatedDestination(
-        user,
-        selectedDashboard,
-        location.state?.from?.pathname
-      );
-      navigate(dest, { replace: true });
-    };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, [isAuthenticated, allowLandingView, user, selectedDashboard, location.state, navigate]);
 
   // Countdown timer for temporary brute-force lockout
   useEffect(() => {
