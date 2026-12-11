@@ -12,10 +12,12 @@ const SIZES = {
   xl: 'w-16 h-16 text-xl rounded-2xl',
 };
 
+const NEUTRAL_DEFAULT = '#52525b';
+
 export default function Avatar({
   name = '',
   src = '',
-  color = '#14b8a6',
+  color = '',
   size = 'md',
   className = '',
 }) {
@@ -31,10 +33,18 @@ export default function Avatar({
     );
   }
 
+  const normalized = String(color || '').trim().toLowerCase();
+  const resolvedColor =
+    !normalized || normalized === '#14b8a6' ? NEUTRAL_DEFAULT : color;
+
   return (
     <span
       aria-label={name ? `${name} initials` : 'User initials'}
-      style={{ backgroundColor: `${color}22`, borderColor: `${color}55`, color }}
+      style={{
+        backgroundColor: `${resolvedColor}18`,
+        borderColor: `${resolvedColor}40`,
+        color: resolvedColor,
+      }}
       className={`${sizeClass} border font-semibold inline-flex items-center justify-center shrink-0 select-none ${className}`}
     >
       {getInitials(name)}
