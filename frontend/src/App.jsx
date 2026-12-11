@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider, StatCardSkeleton, Skeleton } from './components/ui';
 import { RouteProgress, Stagger, Reveal } from './components/motion';
@@ -17,6 +17,7 @@ import AlertsPage from './pages/AlertsPage';
 import NotificationsPage from './pages/NotificationsPage';
 import NotFoundPage from './pages/NotFoundPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
+
 const LandingPage = lazy(() => import('./pages/LandingPage'));
 const CommodityDetailPage = lazy(() => import('./pages/CommodityDetailPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
@@ -60,17 +61,7 @@ function ProtectedAppRoute({ children, requireAdmin = false }) {
   );
 }
 
-function HomeRoute() {
-  const { user, loading } = useAuth();
-
-  if (loading) {
-    return <div className="min-h-dvh bg-bg" aria-hidden="true" />;
-  }
-
-  if (user) {
-    return <Navigate to={user.role === 'admin' ? '/admin/dashboard' : '/dashboard'} replace />;
-  }
-
+function PublicLandingRoute() {
   return (
     <Suspense fallback={<div className="min-h-dvh bg-bg" aria-hidden="true" />}>
       <LandingPage />
@@ -86,9 +77,9 @@ export default function App() {
           <AuthProvider>
             <BrowserRouter>
               <Routes>
-                {/* Public landing page on "/" for logged-out users; logged-in users redirect to dashboard */}
-                <Route path="/" element={<HomeRoute />} />
-                <Route path="/welcome" element={<HomeRoute />} />
+                {/* Public Landing Page on "/" and "/welcome" */}
+                <Route path="/" element={<PublicLandingRoute />} />
+                <Route path="/welcome" element={<PublicLandingRoute />} />
 
                 {/* Auth Routes */}
                 <Route path="/login" element={<LoginPage />} />
