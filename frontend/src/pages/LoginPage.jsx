@@ -71,7 +71,7 @@ function isSafeInternalPath(path) {
 export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login, logout } = useAuth();
+  const { user, loading: authLoading, login, logout } = useAuth();
   const { toast } = useToast();
   const prefersReduced = useReducedMotion();
 
@@ -97,6 +97,13 @@ export default function LoginPage() {
   const isAdminPortal = selectedDashboard === 'admin';
   const isLockedOut = secondsLeft > 0;
   const requiresCaptcha = securityState.attempts >= CAPTCHA_THRESHOLD;
+
+  // If already signed in, never show /login—replace history entry with dashboard
+  useEffect(() => {
+    if (authLoading || !user || submitting) return;
+    const defaultDest = user.role === 'admin' ? '/admin/dashboard' : '/dashboard';
+    navigate(defaultDest, { replace: true });
+  }, [user, authLoading, submitting, navigate]);
 
   // Countdown timer for temporary brute-force lockout
   useEffect(() => {
@@ -217,6 +224,7 @@ export default function LoginPage() {
         isSafeInternalPath(from) &&
         from !== '/' &&
         from !== '/welcome' &&
+        from !== '/login' &&
         !from.startsWith('/admin')
           ? from
           : '/dashboard';
@@ -233,6 +241,10 @@ export default function LoginPage() {
       setSubmitting(false);
     }
   };
+
+  if (authLoading || user) {
+    return null;
+  }
 
   return (
     <AuthShell
