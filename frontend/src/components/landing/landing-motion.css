@@ -1,0 +1,159 @@
+/* Scoped Motion UI styles for the MarketWatch Landing Page only */
+
+.landing-theme {
+  --mw-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  scroll-behavior: smooth;
+}
+
+.landing-theme :is(a, button, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--mw-accent);
+  outline-offset: 3px;
+}
+
+/* Page-load stagger: 18px rise + fade, 600ms, 80ms steps */
+@keyframes mw-hero-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.landing-theme .mw-load-stagger {
+  opacity: 0;
+  animation: mw-hero-rise 600ms var(--mw-ease) var(--stagger-delay, 0ms) forwards;
+}
+
+/* Gentle floating motion on the hero tomato wrapper (7s loop) */
+@keyframes mw-hero-float-y {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+.landing-theme .mw-hero-float {
+  animation: mw-hero-float-y 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Section scroll reveal (transform + opacity only, <= 600ms) */
+.landing-theme .mw-section-reveal {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition:
+    opacity 600ms var(--mw-ease),
+    transform 600ms var(--mw-ease);
+}
+
+.landing-theme .mw-section-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Section divider draw left-to-right */
+.landing-theme .mw-divider-draw {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 650ms var(--mw-ease);
+}
+
+.landing-theme .is-visible .mw-divider-draw,
+.landing-theme .mw-divider-draw.is-visible {
+  transform: scaleX(1);
+}
+
+/* Icon pop-in on scroll */
+.landing-theme .mw-icon-pop {
+  opacity: 0;
+  transform: scale(0.84) rotate(-8deg);
+  transition:
+    opacity 500ms var(--mw-ease) 120ms,
+    transform 500ms var(--mw-ease) 120ms;
+}
+
+.landing-theme .is-visible .mw-icon-pop {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+/* Card hover lift (-4px) + soft cursor-following spotlight */
+.landing-theme .mw-card-spotlight {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 240ms var(--mw-ease),
+    border-color 240ms var(--mw-ease);
+}
+
+.landing-theme .mw-card-spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    240px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    var(--mw-accent-soft),
+    transparent 70%
+  );
+  transition: opacity 240ms var(--mw-ease);
+}
+
+.landing-theme .mw-card-spotlight:hover {
+  transform: translate3d(0, -4px, 0);
+}
+
+.landing-theme .mw-card-spotlight:hover::before {
+  opacity: 1;
+}
+
+/* Magnetic pill button */
+.landing-theme .mw-magnetic {
+  transition:
+    transform 220ms var(--mw-ease),
+    background-color 200ms ease,
+    border-color 200ms ease,
+    opacity 200ms ease;
+  will-change: transform;
+}
+
+.landing-theme .mw-magnetic:active {
+  transform: scale(0.97) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-theme {
+    scroll-behavior: auto;
+  }
+
+  .landing-theme .mw-load-stagger {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .landing-theme .mw-hero-float {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .landing-theme .mw-section-reveal,
+  .landing-theme .mw-divider-draw,
+  .landing-theme .mw-icon-pop {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: opacity 150ms ease !important;
+  }
+
+  .landing-theme .mw-card-spotlight:hover,
+  .landing-theme .mw-magnetic:active {
+    transform: none !important;
+  }
+}

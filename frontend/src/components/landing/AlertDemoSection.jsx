@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BellRing } from 'lucide-react';
 import ScrollRevealHeading from './ScrollRevealHeading';
+import { ScrollReveal } from './MotionPrimitives';
 
 export default function AlertDemoSection() {
   const sectionRef = useRef(null);
@@ -88,9 +89,9 @@ export default function AlertDemoSection() {
     <section
       id="alerts"
       ref={sectionRef}
-      className="relative py-20 sm:py-28 border-b border-line"
+      className="relative py-20 sm:py-28"
     >
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <ScrollReveal divider className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         <div className="lg:col-span-5 space-y-5">
           <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-accent">
             03 · Price Alerts
@@ -108,7 +109,7 @@ export default function AlertDemoSection() {
           <div className="rounded-panel border border-line bg-surface/80 p-4 space-y-3 max-w-sm">
             <div className="flex items-center justify-between text-xs font-mono">
               <label htmlFor="landing-alert-slider" className="text-ink-secondary">
-                Target threshold (Tomato · Kolar)
+                Target threshold (Tomato · Bangalore)
               </label>
               <span className="text-accent font-semibold tabular-nums">₹{targetPrice}/kg</span>
             </div>
@@ -134,7 +135,7 @@ export default function AlertDemoSection() {
         <div className="lg:col-span-7 flex justify-center">
           <div className="w-full max-w-md rounded-panel border border-line bg-surface/80 backdrop-blur-sm p-5 sm:p-6 shadow-elevated space-y-4">
             <div className="flex items-center justify-between text-xs font-mono text-ink-muted">
-              <span>Live Watch · Kolar Mandi</span>
+              <span>Live Watch · Bangalore Mandi</span>
               <span className="tabular-nums text-ink font-medium">Now: ₹{currentPrice}/kg</span>
             </div>
 
@@ -179,7 +180,7 @@ export default function AlertDemoSection() {
             >
               <div className="flex items-start gap-3">
                 <span
-                  className={`mt-0.5 w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                  className={`mw-icon-pop mt-0.5 w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                     triggered ? 'bg-up/20 text-up' : 'bg-surface border border-line text-ink-muted'
                   }`}
                 >
@@ -189,7 +190,7 @@ export default function AlertDemoSection() {
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-xs font-semibold text-ink truncate">
                       {triggered
-                        ? `Tomato crossed ₹${targetPrice}/kg in Kolar`
+                        ? `Tomato crossed ₹${targetPrice}/kg in Bangalore`
                         : `Watching Tomato · target ₹${targetPrice}/kg`}
                     </p>
                     <span className="text-[10px] font-mono text-ink-muted shrink-0">Sample data</span>
@@ -204,7 +205,7 @@ export default function AlertDemoSection() {
             </div>
           </div>
         </div>
-      </div>
+      </ScrollReveal>
     </section>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import ScrollRevealHeading from './ScrollRevealHeading';
+import { ScrollReveal, SpotlightCard } from './MotionPrimitives';
 
 // Approximate dot-matrix silhouette of India (normalized 0..100 x, 0..110 y)
 const INDIA_DOT_ROWS = [
@@ -21,13 +22,10 @@ const INDIA_DOT_ROWS = [
 ];
 
 const MANDIS = [
-  { id: 'delhi', name: 'Azadpur, Delhi', x: 42, y: 26, commodity: 'Onion', price: '₹29/kg', delta: '+1.4%', up: true },
-  { id: 'nashik', name: 'Lasalgaon, MH', x: 28, y: 54, commodity: 'Onion', price: '₹28/kg', delta: '+3.2%', up: true },
-  { id: 'hyderabad', name: 'Hyderabad, TS', x: 46, y: 62, commodity: 'Chilli', price: '₹62/kg', delta: '+2.1%', up: true },
-  { id: 'kolar', name: 'Kolar, KA', x: 42, y: 76, commodity: 'Tomato', price: '₹32/kg', delta: '+2.4%', up: true },
-  { id: 'bengaluru', name: 'Bengaluru, KA', x: 39, y: 77, commodity: 'Potato', price: '₹24/kg', delta: '-0.8%', up: false },
-  { id: 'mysuru', name: 'Mysuru, KA', x: 36, y: 80, commodity: 'Cabbage', price: '₹19/kg', delta: '-0.9%', up: false },
-  { id: 'chennai', name: 'Chennai, TN', x: 50, y: 78, commodity: 'Brinjal', price: '₹36/kg', delta: '+4.0%', up: true },
+  { id: 'hyderabad', name: 'Hyderabad', x: 46, y: 62, commodity: 'Chilli', price: '₹62/kg', delta: '+2.1%', up: true },
+  { id: 'bangalore', name: 'Bangalore', x: 39, y: 76, commodity: 'Tomato', price: '₹32/kg', delta: '+2.4%', up: true },
+  { id: 'mysore', name: 'Mysore', x: 35, y: 80, commodity: 'Cabbage', price: '₹19/kg', delta: '-0.9%', up: false },
+  { id: 'chennai', name: 'Chennai', x: 50, y: 78, commodity: 'Brinjal', price: '₹36/kg', delta: '+4.0%', up: true },
 ];
 
 export default function TrackMandiSection() {
@@ -36,7 +34,7 @@ export default function TrackMandiSection() {
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
-  const [activeMandi, setActiveMandi] = useState(MANDIS[3]); // Kolar default
+  const [activeMandi, setActiveMandi] = useState(MANDIS[1]); // Bangalore default
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -59,9 +57,9 @@ export default function TrackMandiSection() {
     <section
       id="track"
       ref={sectionRef}
-      className="relative py-20 sm:py-28 border-b border-line"
+      className="relative py-20 sm:py-28"
     >
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <ScrollReveal divider className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         <div className="lg:col-span-5 space-y-5">
           <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-accent">
             01 · Track Mandis
@@ -77,7 +75,7 @@ export default function TrackMandiSection() {
           </p>
 
           {/* Active Mandi Sample Card */}
-          <div className="rounded-panel border border-line bg-surface/85 backdrop-blur-sm p-4 shadow-card space-y-2 max-w-sm">
+          <SpotlightCard className="rounded-panel border border-line bg-surface/85 backdrop-blur-sm p-4 shadow-card space-y-2 max-w-sm">
             <div className="flex items-center justify-between text-[11px] font-mono text-ink-muted">
               <span className="uppercase tracking-wider">{activeMandi.name}</span>
               <span className="px-2 py-0.5 rounded-full border border-line bg-surface-subtle text-[10px]">
@@ -93,7 +91,7 @@ export default function TrackMandiSection() {
                 </span>
               </div>
             </div>
-          </div>
+          </SpotlightCard>
         </div>
 
         {/* Dot-matrix India map */}
@@ -103,7 +101,7 @@ export default function TrackMandiSection() {
               viewBox="0 0 100 108"
               className="w-full h-full overflow-visible"
               role="img"
-              aria-label="Dot-matrix map of Indian mandi hubs"
+              aria-label="Dot-matrix map of Chennai, Bangalore, Mysore, and Hyderabad mandi hubs"
             >
               {/* Base grid dots */}
               {INDIA_DOT_ROWS.map((row, rIdx) =>
@@ -158,7 +156,7 @@ export default function TrackMandiSection() {
             </svg>
           </div>
         </div>
-      </div>
+      </ScrollReveal>
     </section>
   );
 }

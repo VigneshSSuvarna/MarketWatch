@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import ScrollRevealHeading from './ScrollRevealHeading';
+import { ScrollReveal, SpotlightCard } from './MotionPrimitives';
 
 const COMMODITIES = [
-  { name: 'Tomato', mandi: 'Kolar', price: '₹32/kg', delta: '+2.4%', up: true, series: [26, 27, 29, 28, 30, 31, 32] },
-  { name: 'Onion', mandi: 'Lasalgaon', price: '₹28/kg', delta: '+3.2%', up: true, series: [24, 24.5, 25, 26, 25.5, 27, 28] },
-  { name: 'Potato', mandi: 'Bengaluru', price: '₹22/kg', delta: '-1.1%', up: false, series: [24, 23.8, 23.2, 23, 22.8, 22.4, 22] },
+  { name: 'Tomato', mandi: 'Bangalore', price: '₹32/kg', delta: '+2.4%', up: true, series: [26, 27, 29, 28, 30, 31, 32] },
+  { name: 'Onion', mandi: 'Hyderabad', price: '₹28/kg', delta: '+3.2%', up: true, series: [24, 24.5, 25, 26, 25.5, 27, 28] },
+  { name: 'Potato', mandi: 'Mysore', price: '₹22/kg', delta: '-1.1%', up: false, series: [24, 23.8, 23.2, 23, 22.8, 22.4, 22] },
   { name: 'Brinjal', mandi: 'Chennai', price: '₹36/kg', delta: '+4.0%', up: true, series: [30, 31, 31.5, 33, 34, 35, 36] },
   { name: 'Chilli', mandi: 'Hyderabad', price: '₹64/kg', delta: '+1.8%', up: true, series: [58, 59, 61, 60, 62, 63, 64] },
-  { name: 'Cabbage', mandi: 'Mysuru', price: '₹19/kg', delta: '-0.9%', up: false, series: [20.5, 20.2, 20, 19.6, 19.8, 19.3, 19] },
-  { name: 'Carrot', mandi: 'Ooty', price: '₹42/kg', delta: '+1.5%', up: true, series: [38, 39, 38.5, 40, 41, 41.2, 42] },
-  { name: 'Capsicum', mandi: 'Bengaluru', price: '₹48/kg', delta: '+2.1%', up: true, series: [43, 44, 45, 44.5, 46, 47, 48] },
+  { name: 'Cabbage', mandi: 'Mysore', price: '₹19/kg', delta: '-0.9%', up: false, series: [20.5, 20.2, 20, 19.6, 19.8, 19.3, 19] },
+  { name: 'Carrot', mandi: 'Bangalore', price: '₹42/kg', delta: '+1.5%', up: true, series: [38, 39, 38.5, 40, 41, 41.2, 42] },
+  { name: 'Capsicum', mandi: 'Chennai', price: '₹48/kg', delta: '+2.1%', up: true, series: [43, 44, 45, 44.5, 46, 47, 48] },
 ];
 
 function MiniSparkline({ series, up, active }) {
@@ -76,9 +77,9 @@ export default function CommodityExplorerSection() {
     <section
       id="explorer"
       ref={sectionRef}
-      className="relative py-20 sm:py-28 border-b border-line"
+      className="relative py-20 sm:py-28"
     >
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 space-y-10">
+      <ScrollReveal divider className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 space-y-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-4 max-w-xl">
             <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-accent">
@@ -121,7 +122,8 @@ export default function CommodityExplorerSection() {
           className="mw-no-scrollbar flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2 focus-visible:outline-accent"
         >
           {COMMODITIES.map((item) => (
-            <article
+            <SpotlightCard
+              as="article"
               key={item.name}
               className="snap-start shrink-0 w-60 rounded-panel border border-line bg-surface/80 p-5 space-y-3"
             >
@@ -141,10 +143,10 @@ export default function CommodityExplorerSection() {
                   {item.up ? '▲' : '▼'} {item.delta.replace(/^[+-]/, '')}
                 </span>
               </div>
-            </article>
+            </SpotlightCard>
           ))}
         </div>
-      </div>
+      </ScrollReveal>
     </section>
   );
 }

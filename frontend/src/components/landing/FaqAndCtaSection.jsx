@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import ParticleMorphCanvas from '../hero/ParticleMorphCanvas';
 import ScrollRevealHeading from './ScrollRevealHeading';
+import { MagneticLink, ScrollReveal } from './MotionPrimitives';
 
 const FAQS = [
   {
@@ -27,13 +27,14 @@ const FAQS = [
   },
 ];
 
-export default function FaqAndCtaSection() {
+export default function FaqAndCtaSection({ showFaq = true }) {
   const [openIdx, setOpenIdx] = useState(0);
 
   return (
     <>
       {/* FAQ Accordion */}
-      <section id="faq" className="relative py-20 sm:py-28 border-b border-line">
+      {showFaq && (
+        <section id="faq" className="relative py-20 sm:py-28 border-b border-line">
         <div className="max-w-4xl mx-auto px-5 sm:px-8 lg:px-12 space-y-10">
           <div className="space-y-4">
             <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-accent">
@@ -88,10 +89,11 @@ export default function FaqAndCtaSection() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Closing CTA with calm compact point cloud */}
       <section className="relative overflow-hidden py-24 sm:py-32">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
+        <ScrollReveal className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
           <div className="md:col-span-7 space-y-6 relative z-10">
             <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-accent">
               Ready when you are
@@ -107,27 +109,27 @@ export default function FaqAndCtaSection() {
             </p>
 
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
-              <Link
+              <MagneticLink
                 to="/register"
-                className="mw-pill-btn inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-2.5 rounded-full bg-ink text-bg dark:bg-white dark:text-[#090d11] hover:opacity-90 text-sm font-medium shadow-sm transition-all"
+                className="mw-pill-btn inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-2.5 rounded-full bg-accent text-accent-fg hover:bg-accent-hover text-sm font-medium shadow-sm"
               >
                 <span>Get Started</span>
                 <ArrowRight className="mw-pill-arrow w-4 h-4" aria-hidden="true" />
-              </Link>
+              </MagneticLink>
 
-              <Link
+              <MagneticLink
                 to="/login"
-                className="inline-flex items-center justify-center min-h-[46px] px-6 py-2.5 rounded-full border border-line-strong bg-surface/35 backdrop-blur-sm text-ink hover:bg-surface-elevated/70 text-sm font-medium transition-colors"
+                className="inline-flex items-center justify-center min-h-[46px] px-6 py-2.5 rounded-full border border-line-strong bg-surface/65 backdrop-blur-sm text-ink hover:bg-surface-elevated text-sm font-medium"
               >
                 Sign in
-              </Link>
+              </MagneticLink>
             </div>
           </div>
 
           <div className="md:col-span-5 relative h-56 sm:h-64">
             <ParticleMorphCanvas compact />
           </div>
-        </div>
+        </ScrollReveal>
       </section>
     </>
   );

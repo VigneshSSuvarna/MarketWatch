@@ -1,11 +1,11 @@
 const TICKER_SAMPLES = [
-  { commodity: 'Tomato', mandi: 'Kolar', price: '₹32/kg', delta: '+2.4%', up: true },
-  { commodity: 'Onion', mandi: 'Lasalgaon', price: '₹28/kg', delta: '+3.2%', up: true },
-  { commodity: 'Potato', mandi: 'Agra', price: '₹22/kg', delta: '-1.1%', up: false },
-  { commodity: 'Chilli', mandi: 'Guntur', price: '₹64/kg', delta: '+1.8%', up: true },
-  { commodity: 'Brinjal', mandi: 'Bengaluru', price: '₹36/kg', delta: '+4.0%', up: true },
-  { commodity: 'Cabbage', mandi: 'Mysuru', price: '₹19/kg', delta: '-0.9%', up: false },
-  { commodity: 'Carrot', mandi: 'Ooty', price: '₹42/kg', delta: '+1.5%', up: true },
+  { commodity: 'Tomato', mandi: 'Bangalore', price: '₹32/kg', delta: '+2.4%', up: true },
+  { commodity: 'Onion', mandi: 'Hyderabad', price: '₹28/kg', delta: '+3.2%', up: true },
+  { commodity: 'Potato', mandi: 'Mysore', price: '₹22/kg', delta: '-1.1%', up: false },
+  { commodity: 'Chilli', mandi: 'Chennai', price: '₹64/kg', delta: '+1.8%', up: true },
+  { commodity: 'Brinjal', mandi: 'Chennai', price: '₹36/kg', delta: '+4.0%', up: true },
+  { commodity: 'Cabbage', mandi: 'Mysore', price: '₹19/kg', delta: '-0.9%', up: false },
+  { commodity: 'Carrot', mandi: 'Bangalore', price: '₹42/kg', delta: '+1.5%', up: true },
   { commodity: 'Wheat', mandi: 'Hyderabad', price: '₹2,640/qtl', delta: '+0.8%', up: true },
 ];
 
@@ -15,7 +15,7 @@ export default function PriceTickerStrip() {
   return (
     <section
       aria-label="Sample mandi price ticker"
-      className="relative z-10 border-y border-line bg-surface-subtle/70 backdrop-blur-sm py-3"
+      className="relative z-10 border-y border-line bg-surface-subtle/75 backdrop-blur-sm py-3"
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 flex items-center gap-4">
         <span className="shrink-0 text-[10px] font-mono uppercase tracking-[0.18em] text-ink-muted border border-line rounded-full px-2.5 py-0.5 bg-surface/60">

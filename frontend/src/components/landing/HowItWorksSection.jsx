@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import ScrollRevealHeading from './ScrollRevealHeading';
+import { ScrollReveal, SpotlightCard } from './MotionPrimitives';
 
 const STEPS = [
   {
@@ -149,9 +150,9 @@ export default function HowItWorksSection() {
     <section
       id="how-it-works"
       ref={sectionRef}
-      className="relative py-20 sm:py-28 border-b border-line"
+      className="relative py-20 sm:py-28"
     >
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 space-y-12">
+      <ScrollReveal divider className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 space-y-12">
         <div className="max-w-2xl space-y-4">
           <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-accent">
             04 · Pipeline
@@ -179,7 +180,7 @@ export default function HowItWorksSection() {
             {STEPS.map((step, idx) => {
               const active = progress >= (idx + 0.5) / STEPS.length;
               return (
-                <div
+                <SpotlightCard
                   key={step.num}
                   className={`relative rounded-panel border p-5 transition-colors duration-300 ${
                     active
@@ -189,16 +190,18 @@ export default function HowItWorksSection() {
                 >
                   <div className="flex items-center justify-between mb-4">
                     <span className="text-xs font-mono text-accent">{step.num}</span>
-                    <StepDotGlyph type={step.glyph} active={active} />
+                    <span className="mw-icon-pop inline-flex">
+                      <StepDotGlyph type={step.glyph} active={active} />
+                    </span>
                   </div>
                   <h3 className="text-base font-medium text-ink">{step.title}</h3>
                   <p className="text-sm text-ink-muted mt-2 leading-relaxed">{step.description}</p>
-                </div>
+                </SpotlightCard>
               );
             })}
           </div>
         </div>
-      </div>
+      </ScrollReveal>
     </section>
   );
 }

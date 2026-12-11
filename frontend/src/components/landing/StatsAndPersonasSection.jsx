@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import ScrollRevealHeading from './ScrollRevealHeading';
+import { ScrollReveal, SpotlightCard } from './MotionPrimitives';
 
 const STATS = [
-  { label: 'Sample mandi hubs', value: 4, suffix: '', note: 'Bengaluru · Chennai · Hyd · Mysuru' },
+  { label: 'Sample mandi hubs', value: 4, suffix: '', note: 'Chennai · Bangalore · Mysore · Hyderabad' },
   { label: 'Core sample crops', value: 5, suffix: '+', note: 'CSV-extensible catalog' },
   { label: 'Forecast horizons', value: 14, suffix: 'd', note: '7-day & 14-day bands' },
   { label: 'Alert check cycle', value: 15, suffix: 'm', note: 'Background evaluator' },
@@ -90,17 +91,11 @@ export default function StatsAndPersonasSection() {
     return () => observer.disconnect();
   }, [statsInView]);
 
-  const handleSpotMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--spot-x', `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty('--spot-y', `${e.clientY - rect.top}px`);
-  };
-
   return (
     <>
       {/* Animated Stats Band */}
-      <section ref={statsRef} className="relative py-16 sm:py-20 border-b border-line bg-surface-subtle/40">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 space-y-6">
+      <section ref={statsRef} className="relative py-16 sm:py-20 bg-surface-subtle/40">
+        <ScrollReveal divider className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 space-y-6">
           <div className="flex items-center justify-between gap-4">
             <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-ink-muted">
               Platform baseline
@@ -112,22 +107,22 @@ export default function StatsAndPersonasSection() {
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
             {STATS.map((stat) => (
-              <div
+              <SpotlightCard
                 key={stat.label}
                 className="rounded-panel border border-line bg-surface/75 p-5 space-y-1.5"
               >
                 <CountUpNumber target={stat.value} suffix={stat.suffix} active={statsInView} />
                 <p className="text-sm font-medium text-ink">{stat.label}</p>
                 <p className="text-xs font-mono text-ink-muted">{stat.note}</p>
-              </div>
+              </SpotlightCard>
             ))}
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* Who It's For Cards */}
-      <section id="who-its-for" className="relative py-20 sm:py-28 border-b border-line">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 space-y-12">
+      <section id="who-its-for" className="relative py-20 sm:py-28">
+        <ScrollReveal divider className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 space-y-12">
           <div className="max-w-2xl space-y-4">
             <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-accent">
               05 · Built For
@@ -141,14 +136,9 @@ export default function StatsAndPersonasSection() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {PERSONAS.map((persona) => (
-              <div
+              <SpotlightCard
                 key={persona.role}
-                onPointerMove={handleSpotMove}
-                className="group relative overflow-hidden rounded-panel border border-line bg-surface/70 p-6 sm:p-7 transition-transform duration-200 hover:-translate-y-1"
-                style={{
-                  backgroundImage:
-                    'radial-gradient(240px circle at var(--spot-x, 50%) var(--spot-y, 50%), var(--mw-accent-soft), transparent 70%)',
-                }}
+                className="group relative overflow-hidden rounded-panel border border-line bg-surface/70 p-6 sm:p-7"
               >
                 <div className="flex items-center justify-between mb-6">
                   <span className="text-xs font-mono uppercase tracking-wider text-accent">
@@ -167,10 +157,10 @@ export default function StatsAndPersonasSection() {
                 <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
                   {persona.benefit}
                 </p>
-              </div>
+              </SpotlightCard>
             ))}
           </div>
-        </div>
+        </ScrollReveal>
       </section>
     </>
   );

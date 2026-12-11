@@ -13,10 +13,12 @@ import HowItWorksSection from '../components/landing/HowItWorksSection';
 import StatsAndPersonasSection from '../components/landing/StatsAndPersonasSection';
 import CommodityExplorerSection from '../components/landing/CommodityExplorerSection';
 import FaqAndCtaSection from '../components/landing/FaqAndCtaSection';
+import { MagneticLink } from '../components/landing/MotionPrimitives';
+import '../components/landing/landing-motion.css';
 
 const FLOATING_TAGS = [
-  { label: 'Kolar · ₹32/kg', top: '24%', right: '8%', depth: 18 },
-  { label: 'Lasalgaon · ▲ 3.2%', top: '68%', right: '11%', depth: 26 },
+  { label: 'Bangalore · ₹32/kg', top: '24%', right: '8%', depth: 18 },
+  { label: 'Hyderabad · ▲ 3.2%', top: '68%', right: '11%', depth: 26 },
   { label: '7d Band · 90% CI', top: '34%', right: '34%', depth: 12 },
 ];
 
@@ -26,9 +28,12 @@ export default function LandingPage() {
 
   const [activeShape, setActiveShape] = useState(SHAPES[0]);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
   const [navHidden, setNavHidden] = useState(false);
   const lastScrollY = useRef(0);
   const heroTagsRef = useRef([]);
+  const heroGlowRef = useRef(null);
+  const heroCanvasWrapRef = useRef(null);
 
   useEffect(() => {
     const onScroll = () => {
@@ -38,6 +43,7 @@ export default function LandingPage() {
         document.documentElement.scrollHeight - window.innerHeight
       );
       setScrollProgress(Math.min(1, Math.max(0, y / maxScroll)));
+      setScrolled(y > 24);
 
       if (y > 90 && y > lastScrollY.current + 6) {
         setNavHidden(true);
@@ -65,6 +71,12 @@ export default function LandingPage() {
         const depth = FLOATING_TAGS[idx]?.depth || 16;
         el.style.transform = `translate3d(${(nx * depth).toFixed(1)}px, ${(ny * depth * 0.75).toFixed(1)}px, 0)`;
       });
+      if (heroGlowRef.current) {
+        heroGlowRef.current.style.transform = `translate3d(${(nx * 12).toFixed(1)}px, ${(ny * 9).toFixed(1)}px, 0)`;
+      }
+      if (heroCanvasWrapRef.current) {
+        heroCanvasWrapRef.current.style.transform = `translate3d(${(nx * 10).toFixed(1)}px, ${(ny * 8).toFixed(1)}px, 0)`;
+      }
     };
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
@@ -72,7 +84,7 @@ export default function LandingPage() {
   }, []);
 
   return (
-    <div className="relative min-h-dvh w-full bg-bg text-ink theme-transition flex flex-col selection:bg-accent/30">
+    <div className="landing-theme relative min-h-dvh w-full bg-bg text-ink theme-transition flex flex-col selection:bg-accent/25">
       {/* Subtle grain overlay */}
       <div
         aria-hidden="true"
@@ -92,8 +104,14 @@ export default function LandingPage() {
           navHidden ? '-translate-y-full' : 'translate-y-0'
         }`}
       >
-        <div className="bg-bg/75 backdrop-blur-md border-b border-line/60">
-          <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-16 sm:h-20 flex items-center justify-between gap-4">
+        <div
+          className={`transition-colors duration-200 border-b ${
+            scrolled
+              ? 'bg-bg/85 backdrop-blur-lg border-line shadow-sm'
+              : 'bg-bg/60 backdrop-blur-md border-line/50'
+          }`}
+        >
+          <div className="mw-load-stagger max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-16 sm:h-20 flex items-center justify-between gap-4">
             <Link
               to="/"
               className="inline-flex items-center gap-2.5 text-ink font-semibold tracking-tight group"
@@ -118,9 +136,6 @@ export default function LandingPage() {
               <a href="#alerts" className="hover:text-ink transition-colors">
                 Alerts
               </a>
-              <a href="#faq" className="hover:text-ink transition-colors">
-                FAQ
-              </a>
             </nav>
 
             <div className="flex items-center gap-2.5">
@@ -128,7 +143,7 @@ export default function LandingPage() {
                 type="button"
                 onClick={toggleTheme}
                 aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-                className="w-9 h-9 rounded-full border border-line bg-surface/60 backdrop-blur-md hover:bg-surface-elevated text-ink-secondary hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
+                className="w-9 h-9 rounded-full border border-line bg-surface/75 backdrop-blur-md hover:bg-surface-elevated text-ink-secondary hover:text-ink active:scale-95 flex items-center justify-center transition-all cursor-pointer"
               >
                 {isDark ? (
                   <Sun className="w-4 h-4" aria-hidden="true" />
@@ -137,13 +152,13 @@ export default function LandingPage() {
                 )}
               </button>
 
-              <Link
+              <MagneticLink
                 to="/register"
-                className="mw-pill-btn inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-surface/80 backdrop-blur-md border border-line-strong hover:border-accent/50 hover:bg-surface-elevated text-ink text-xs sm:text-sm font-medium transition-colors"
+                className="mw-pill-btn inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-surface/85 backdrop-blur-md border border-line-strong hover:border-accent/60 hover:bg-surface-elevated text-ink text-xs sm:text-sm font-medium"
               >
                 <span>Get Started</span>
                 <ArrowRight className="mw-pill-arrow w-3.5 h-3.5 text-accent" aria-hidden="true" />
-              </Link>
+              </MagneticLink>
             </div>
           </div>
         </div>
@@ -151,16 +166,36 @@ export default function LandingPage() {
 
       {/* Approved Hero Section */}
       <section className="relative min-h-dvh w-full overflow-hidden flex flex-col justify-between pt-20">
-        <ParticleMorphCanvas onActiveShapeChange={setActiveShape} />
+        <div
+          ref={heroCanvasWrapRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 transition-transform duration-200 ease-out"
+        >
+          <div className="mw-hero-float absolute inset-0">
+            <ParticleMorphCanvas onActiveShapeChange={setActiveShape} />
+          </div>
+        </div>
 
-        {/* Faint teal radial glow behind the right-side shape area */}
+        {/* Slowly drifting warm gradient blob behind the hero */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
+          className="mw-landing-blob pointer-events-none absolute -top-24 right-[-10%] w-[52vmax] h-[52vmax] rounded-full blur-3xl opacity-55"
           style={{
             background: isDark
-              ? 'radial-gradient(circle 46vmax at 74% 50%, rgba(20, 184, 166, 0.12), transparent 68%)'
-              : 'radial-gradient(circle 46vmax at 74% 50%, rgba(13, 148, 136, 0.1), transparent 68%)',
+              ? 'radial-gradient(circle, rgba(255, 122, 77, 0.14) 0%, rgba(247, 178, 103, 0.08) 45%, transparent 72%)'
+              : 'radial-gradient(circle, rgba(228, 87, 46, 0.13) 0%, rgba(244, 162, 89, 0.1) 45%, transparent 72%)',
+          }}
+        />
+
+        {/* Soft radial glow behind the right-side shape area with mouse parallax */}
+        <div
+          ref={heroGlowRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 transition-transform duration-200 ease-out"
+          style={{
+            background: isDark
+              ? 'radial-gradient(circle 44vmax at 74% 50%, rgba(255, 122, 77, 0.16), rgba(142, 146, 255, 0.06) 45%, transparent 70%)'
+              : 'radial-gradient(circle 44vmax at 74% 50%, rgba(228, 87, 46, 0.13), rgba(43, 45, 110, 0.06) 45%, transparent 70%)',
           }}
         />
 
@@ -170,7 +205,7 @@ export default function LandingPage() {
           className="pointer-events-none absolute inset-0 hidden md:block"
           style={{
             background:
-              'linear-gradient(90deg, var(--mw-bg) 0%, color-mix(in srgb, var(--mw-bg) 88%, transparent) 38%, color-mix(in srgb, var(--mw-bg) 45%, transparent) 54%, transparent 68%)',
+              'linear-gradient(90deg, var(--mw-bg) 0%, color-mix(in srgb, var(--mw-bg) 90%, transparent) 38%, color-mix(in srgb, var(--mw-bg) 45%, transparent) 54%, transparent 68%)',
           }}
         />
 
@@ -180,8 +215,8 @@ export default function LandingPage() {
           className="pointer-events-none absolute inset-0"
           style={{
             background: isDark
-              ? 'radial-gradient(ellipse 90% 85% at 50% 50%, transparent 55%, rgba(4, 7, 10, 0.65) 100%)'
-              : 'radial-gradient(ellipse 90% 85% at 50% 50%, transparent 60%, rgba(15, 23, 42, 0.06) 100%)',
+              ? 'radial-gradient(ellipse 90% 85% at 50% 50%, transparent 55%, rgba(12, 9, 8, 0.6) 100%)'
+              : 'radial-gradient(ellipse 90% 85% at 50% 50%, transparent 60%, rgba(31, 26, 23, 0.06) 100%)',
           }}
         />
 
@@ -194,7 +229,7 @@ export default function LandingPage() {
                 heroTagsRef.current[idx] = el;
               }}
               style={{ top: tag.top, right: tag.right }}
-              className="absolute rounded-full border border-line bg-surface/65 backdrop-blur-md px-3 py-1 text-[11px] font-mono text-ink-secondary shadow-card transition-transform duration-150 ease-out"
+              className="absolute rounded-full border border-line bg-surface/75 backdrop-blur-md px-3 py-1 text-[11px] font-mono text-ink-secondary shadow-card transition-transform duration-150 ease-out"
             >
               {tag.label}
             </div>
@@ -205,39 +240,45 @@ export default function LandingPage() {
         <div className="relative z-10 flex-1 flex items-center">
           <div className="w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
             <Stagger className="max-w-2xl md:max-w-[52%] space-y-6 text-left" stagger={0.08}>
-              <Reveal>
+              <Reveal delay={0.08}>
                 <h1
-                  className="font-sans font-medium tracking-[-0.03em] leading-[1.03]"
-                  style={{ fontSize: 'clamp(2.5rem, 6vw, 5.75rem)' }}
+                  className="mw-load-stagger font-sans font-medium tracking-[-0.03em] leading-[1.03]"
+                  style={{ fontSize: 'clamp(2.5rem, 6vw, 5.75rem)', '--stagger-delay': '80ms' }}
                 >
                   <span className="block text-ink">Track Every Mandi.</span>
                   <span className="block text-[var(--mw-accent-hover)]">Predict Every Price.</span>
                 </h1>
               </Reveal>
 
-              <Reveal delay={0.08}>
-                <p className="text-base sm:text-lg text-ink-muted max-w-lg leading-relaxed">
+              <Reveal delay={0.16}>
+                <p
+                  className="mw-load-stagger text-base sm:text-lg text-ink-muted max-w-lg leading-relaxed"
+                  style={{ '--stagger-delay': '160ms' }}
+                >
                   Live mandi prices, price alerts and ML-powered 7/14-day forecasts for the
                   vegetables you buy and sell.
                 </p>
               </Reveal>
 
-              <Reveal delay={0.16}>
-                <div className="flex flex-wrap items-center gap-3.5 pt-2">
-                  <Link
+              <Reveal delay={0.24}>
+                <div
+                  className="mw-load-stagger flex flex-wrap items-center gap-3.5 pt-2"
+                  style={{ '--stagger-delay': '240ms' }}
+                >
+                  <MagneticLink
                     to="/register"
-                    className="mw-pill-btn inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-2.5 rounded-full bg-ink text-bg dark:bg-white dark:text-[#090d11] hover:opacity-90 text-sm font-medium shadow-sm transition-all"
+                    className="mw-pill-btn inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-2.5 rounded-full bg-accent text-accent-fg hover:bg-accent-hover text-sm font-medium shadow-sm"
                   >
                     <span>Get Started</span>
                     <ArrowRight className="mw-pill-arrow w-4 h-4" aria-hidden="true" />
-                  </Link>
+                  </MagneticLink>
 
-                  <Link
+                  <MagneticLink
                     to="/login"
-                    className="inline-flex items-center justify-center min-h-[46px] px-6 py-2.5 rounded-full border border-line-strong bg-surface/35 backdrop-blur-sm text-ink hover:bg-surface-elevated/70 text-sm font-medium transition-colors"
+                    className="inline-flex items-center justify-center min-h-[46px] px-6 py-2.5 rounded-full border border-line-strong bg-surface/60 backdrop-blur-sm text-ink hover:bg-surface-elevated text-sm font-medium"
                   >
                     Sign in
-                  </Link>
+                  </MagneticLink>
                 </div>
               </Reveal>
             </Stagger>
@@ -247,15 +288,18 @@ export default function LandingPage() {
         {/* Bottom caption strip + cross-fading active vegetable sample chip */}
         <div className="relative z-10 w-full">
           <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pb-7 pt-2 flex flex-wrap items-center justify-between gap-4">
-            <Reveal delay={0.24}>
-              <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-ink-muted/85">
+            <Reveal delay={0.32}>
+              <p
+                className="mw-load-stagger text-[11px] font-mono uppercase tracking-[0.2em] text-ink-muted/90"
+                style={{ '--stagger-delay': '320ms' }}
+              >
                 LIVE MANDI PRICES · ML FORECASTS · PRICE ALERTS
               </p>
             </Reveal>
 
             <div
               key={activeShape.id}
-              className="inline-flex items-center gap-2.5 rounded-full border border-line bg-surface/75 backdrop-blur-md px-3.5 py-1.5 text-xs font-mono tabular-nums animate-page-in"
+              className="inline-flex items-center gap-2.5 rounded-full border border-line bg-surface/80 backdrop-blur-md px-3.5 py-1.5 text-xs font-mono tabular-nums animate-page-in"
             >
               <span className="text-ink font-medium">{activeShape.label}</span>
               <span className="text-ink-muted">·</span>
@@ -280,14 +324,13 @@ export default function LandingPage() {
         <HowItWorksSection />
         <StatsAndPersonasSection />
         <CommodityExplorerSection />
-        <FaqAndCtaSection />
+        <FaqAndCtaSection showFaq={false} />
       </main>
 
       {/* Minimal Footer */}
-      <footer className="relative z-10 border-t border-line bg-surface-subtle/50 py-8">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-ink-muted">
-          <span>MarketWatch · Agricultural Price Intelligence</span>
-          <span>All landing page previews use illustrative sample data</span>
+      <footer className="relative z-10 border-t border-line bg-surface-subtle/60 py-7">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 text-xs font-mono text-ink-muted">
+          © 2026 Vignesh Suvarna
         </div>
       </footer>
     </div>

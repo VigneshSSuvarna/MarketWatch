@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import ScrollRevealHeading from './ScrollRevealHeading';
+import { ScrollReveal } from './MotionPrimitives';
 
 const HISTORY_POINTS = [
   { label: 'D-14', price: 26 },
@@ -100,16 +101,16 @@ export default function PredictForecastSection() {
     <section
       id="predict"
       ref={sectionRef}
-      className="relative py-20 sm:py-28 border-b border-line"
+      className="relative py-20 sm:py-28"
     >
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <ScrollReveal divider className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         {/* Chart Visual */}
         <div className="lg:col-span-7 order-2 lg:order-1">
           <div className="rounded-panel border border-line bg-surface/75 backdrop-blur-sm p-5 sm:p-6 shadow-card space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <span className="text-xs font-mono uppercase tracking-wider text-ink-muted">
-                  Tomato · Kolar · ₹/kg
+                  Tomato · Bangalore · ₹/kg
                 </span>
                 <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full border border-line bg-surface-subtle text-ink-muted">
                   Sample data
@@ -249,7 +250,7 @@ export default function PredictForecastSection() {
             or stock.
           </p>
         </div>
-      </div>
+      </ScrollReveal>
     </section>
   );
 }
