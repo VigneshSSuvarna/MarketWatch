@@ -65,6 +65,7 @@ export default function ParticleMorphCanvas({
     let width = container.clientWidth || window.innerWidth;
     let height = container.clientHeight || window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let hasValidSize = container.clientWidth > 0 && container.clientHeight > 0;
 
     const maxCount = getInitialParticleCount(width, compact);
     let activeCount = maxCount;
@@ -110,28 +111,8 @@ export default function ParticleMorphCanvas({
       ambColorStr[i] = `rgb(${col[0]},${col[1]},${col[2]})`;
     }
 
-    let shapes = sampleAllShapes(maxCount, isDark ? 'dark' : 'light');
-
-    const updateCanvasSize = () => {
-      width = container.clientWidth || window.innerWidth;
-      height = container.clientHeight || window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-      canvas.width = Math.max(1, Math.floor(width * dpr));
-      canvas.height = Math.max(1, Math.floor(height * dpr));
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    updateCanvasSize();
-
-    const resizeObserver = new ResizeObserver(() => {
-      updateCanvasSize();
-      shapes = sampleAllShapes(maxCount, isDark ? 'dark' : 'light');
-      if (prefersReduced) renderFrame(0);
-    });
-    resizeObserver.observe(container);
+    const colorMode = isDark ? 'dark' : 'light';
+    let shapes = sampleAllShapes(maxCount, colorMode);
 
     let isVisible = true;
     let isTabVisible = typeof document !== 'undefined' ? !document.hidden : true;
@@ -143,6 +124,8 @@ export default function ParticleMorphCanvas({
     let lastEmittedShapeIdx = -1;
 
     const renderFrame = (t) => {
+      if (!width || !height || !shapes || !shapes.length) return;
+
       const isMobile = width < 768;
       const shapeCenterX = compact ? width * 0.5 : isMobile ? width * 0.5 : width * 0.74;
       const shapeCenterY = compact ? height * 0.5 : isMobile ? height * 0.52 : height * 0.5;
@@ -186,6 +169,8 @@ export default function ParticleMorphCanvas({
 
       const fromShape = shapes[fromIdx];
       const toShape = shapes[toIdx];
+      if (!fromShape || !toShape) return;
+
       const ambientLimit = Math.floor(activeCount * ambientCutoff);
       const jitterBase = compact ? 1.1 : 1.4;
       const jitterSpan = compact ? 1.1 : 2.0;
@@ -258,10 +243,32 @@ export default function ParticleMorphCanvas({
       ctx.globalAlpha = 1;
     };
 
+    const updateCanvasSize = () => {
+      const nextW = container.clientWidth || window.innerWidth;
+      const nextH = container.clientHeight || window.innerHeight;
+      if (nextW <= 0 || nextH <= 0) return false;
+
+      width = nextW;
+      height = nextH;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      hasValidSize = true;
+      return true;
+    };
+
     const tick = (now) => {
       if (!isVisible || !isTabVisible) {
         rafId = null;
         return;
+      }
+
+      if (!hasValidSize) {
+        updateCanvasSize();
       }
 
       const dt = now - lastFrameTime;
@@ -303,30 +310,57 @@ export default function ParticleMorphCanvas({
       }
     };
 
+    updateCanvasSize();
+    renderFrame(0);
+    startLoop();
+
+    // Re-sample once fonts/assets settle in case shapes.js draws offscreen canvas glyphs/paths
+    let cancelled = false;
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (cancelled) return;
+        shapes = sampleAllShapes(maxCount, colorMode);
+        const elapsedSec = ((performance.now() - startTime) / 1000) % LOOP_DURATION;
+        renderFrame(elapsedSec);
+      });
+    }
+
+    const resizeObserver = new ResizeObserver(() => {
+      if (updateCanvasSize()) {
+        shapes = sampleAllShapes(maxCount, colorMode);
+        const elapsedSec = ((performance.now() - startTime) / 1000) % LOOP_DURATION;
+        renderFrame(elapsedSec);
+        startLoop();
+      }
+    });
+    resizeObserver.observe(container);
+
     const handleVisibility = () => {
       isTabVisible = !document.hidden;
-      if (isTabVisible && isVisible) startLoop();
-      else stopLoop();
+      if (isTabVisible && isVisible) {
+        updateCanvasSize();
+        startLoop();
+      } else {
+        stopLoop();
+      }
     };
 
     const intersectionObserver = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
-        isVisible = Boolean(entry?.isIntersecting);
+        if (!entry) return;
+        isVisible = entry.isIntersecting;
         if (isVisible && isTabVisible) startLoop();
         else stopLoop();
       },
-      { threshold: 0.02 }
+      { threshold: 0 }
     );
 
     intersectionObserver.observe(container);
     document.addEventListener('visibilitychange', handleVisibility);
 
-    // Paint frame 0 immediately on mount before queuing animation frames
-    renderFrame(0);
-    startLoop();
-
     return () => {
+      cancelled = true;
       stopLoop();
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
@@ -343,7 +377,7 @@ export default function ParticleMorphCanvas({
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className={`block w-full h-full transition-opacity duration-150 ${
+        className={`block w-full h-full ${
           compact ? 'opacity-90' : 'opacity-45 md:opacity-100'
         }`}
       />
