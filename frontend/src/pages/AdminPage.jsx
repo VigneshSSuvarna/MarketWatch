@@ -461,14 +461,15 @@ export default function AdminPage() {
                       <span className="text-xs font-medium text-ink truncate">{file.name}</span>
                       <Badge tone="neutral">{(file.size / 1024).toFixed(1)} KB</Badge>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => selectFile(null)}
-                      aria-label="Remove selected file"
-                      className="p-1 rounded-lg text-ink-muted hover:text-ink cursor-pointer"
-                    >
-                      <X className="w-4 h-4" aria-hidden="true" />
-                    </button>
+                    <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => navigate('/dashboard')}
+                    className="inline-flex items-center gap-1.5"
+                  >
+                    <span>View Dashboard</span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </Button>
                   </motion.div>
                 )}
               </AnimatePresence>
