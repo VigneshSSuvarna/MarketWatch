@@ -37,13 +37,17 @@ export default function Switch({
         className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border p-0.5 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${
           checked
             ? 'bg-accent border-accent justify-end'
-            : 'bg-surface-elevated border-line-strong justify-start'
+            : 'bg-ink/15 border-line-strong justify-start'
         }`}
       >
         <motion.span
           layout
           transition={prefersReduced ? { duration: 0 } : SPRINGS.snappy}
-          className="h-4.5 w-4.5 rounded-full bg-white shadow-sm block"
+          className={`h-4.5 w-4.5 rounded-full block shadow-xs border ${
+            checked
+              ? 'bg-white border-white/80'
+              : 'bg-surface border-line-strong'
+          }`}
         />
       </button>
     </div>
