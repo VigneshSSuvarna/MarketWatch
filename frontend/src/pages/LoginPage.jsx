@@ -79,8 +79,8 @@ function isSafeInternalPath(path) {
   );
 }
 
-function getAuthenticatedDestination(user, fromPath) {
-  if (user?.role === 'admin') {
+function getAuthenticatedDestination(user, portalMode, fromPath) {
+  if (portalMode === 'admin' && user?.role === 'admin') {
     return isSafeInternalPath(fromPath) && fromPath.startsWith('/admin')
       ? fromPath
       : '/admin/dashboard';
@@ -129,25 +129,33 @@ export default function LoginPage() {
   // Immediately bounce authenticated users away from /login (including via Back/Forward buttons)
   useEffect(() => {
     if (authLoading || !isAuthenticated || submitting) return;
-    const dest = getAuthenticatedDestination(user, location.state?.from?.pathname);
+    const dest = getAuthenticatedDestination(
+      user,
+      selectedDashboard,
+      location.state?.from?.pathname
+    );
     try {
       window.history.replaceState(null, '', dest);
     } catch {
       // ignore history errors
     }
     navigate(dest, { replace: true });
-  }, [authLoading, isAuthenticated, submitting, user, location.state, navigate]);
+  }, [authLoading, isAuthenticated, submitting, user, selectedDashboard, location.state, navigate]);
 
   // Extra popstate listener so browser Back/Forward never leaves user stuck on /login
   useEffect(() => {
     if (!isAuthenticated) return;
     const onPopState = () => {
-      const dest = user?.role === 'admin' ? '/admin/dashboard' : '/dashboard';
+      const dest = getAuthenticatedDestination(
+        user,
+        selectedDashboard,
+        location.state?.from?.pathname
+      );
       navigate(dest, { replace: true });
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, [isAuthenticated, user, navigate]);
+  }, [isAuthenticated, user, selectedDashboard, location.state, navigate]);
 
   // Countdown timer for temporary brute-force lockout
   useEffect(() => {
@@ -261,7 +269,6 @@ export default function LoginPage() {
       const res = await login({ email: normalizedEmail, password });
       const loggedInUser = res?.user || res;
 
-      // Reject incomplete/unverified login responses so invalid sessions cannot enter the dashboard
       if (!loggedInUser || (!loggedInUser.email && !loggedInUser._id && !loggedInUser.id)) {
         logout?.();
         recordFailedAttempt('Authentication could not be verified.');
@@ -282,7 +289,11 @@ export default function LoginPage() {
 
       clearSecurityState();
       toast({ message: 'Signed in successfully', tone: 'success' });
-      const dest = getAuthenticatedDestination(loggedInUser, location.state?.from?.pathname);
+      const dest = getAuthenticatedDestination(
+        loggedInUser,
+        'user',
+        location.state?.from?.pathname
+      );
       navigate(dest, { replace: true });
     } catch (err) {
       const status = err.response?.status;
