@@ -31,16 +31,32 @@ function PageFallback() {
           <Skeleton className="h-8 w-64" />
         </Reveal>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Reveal><StatCardSkeleton /></Reveal>
-          <Reveal><StatCardSkeleton /></Reveal>
-          <Reveal><StatCardSkeleton /></Reveal>
-          <Reveal><StatCardSkeleton /></Reveal>
+          <Reveal>
+            <StatCardSkeleton />
+          </Reveal>
+          <Reveal>
+            <StatCardSkeleton />
+          </Reveal>
+          <Reveal>
+            <StatCardSkeleton />
+          </Reveal>
+          <Reveal>
+            <StatCardSkeleton />
+          </Reveal>
         </div>
         <Reveal>
           <Skeleton className="h-80 w-full rounded-card" />
         </Reveal>
       </Stagger>
     </>
+  );
+}
+
+function ProtectedAppRoute({ children, requireAdmin = false }) {
+  return (
+    <ProtectedRoute requireAdmin={requireAdmin}>
+      <AppLayout>{children}</AppLayout>
+    </ProtectedRoute>
   );
 }
 
@@ -52,84 +68,77 @@ export default function App() {
           <AuthProvider>
             <BrowserRouter>
               <Routes>
+                {/* Auth Routes */}
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
                 <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                 <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
+
+                {/* Main App Routes */}
                 <Route
                   path="/"
                   element={
-                    <ProtectedRoute>
-                      <AppLayout>
-                        <DashboardPage />
-                      </AppLayout>
-                    </ProtectedRoute>
+                    <ProtectedAppRoute>
+                      <DashboardPage />
+                    </ProtectedAppRoute>
                   }
                 />
                 <Route
                   path="/commodities/:id"
                   element={
-                    <ProtectedRoute>
-                      <AppLayout>
-                        <Suspense fallback={<PageFallback />}>
-                          <CommodityDetailPage />
-                        </Suspense>
-                      </AppLayout>
-                    </ProtectedRoute>
+                    <ProtectedAppRoute>
+                      <Suspense fallback={<PageFallback />}>
+                        <CommodityDetailPage />
+                      </Suspense>
+                    </ProtectedAppRoute>
                   }
                 />
                 <Route
                   path="/alerts"
                   element={
-                    <ProtectedRoute>
-                      <AppLayout>
-                        <AlertsPage />
-                      </AppLayout>
-                    </ProtectedRoute>
+                    <ProtectedAppRoute>
+                      <AlertsPage />
+                    </ProtectedAppRoute>
                   }
                 />
                 <Route
                   path="/notifications"
                   element={
-                    <ProtectedRoute>
-                      <AppLayout>
-                        <NotificationsPage />
-                      </AppLayout>
-                    </ProtectedRoute>
+                    <ProtectedAppRoute>
+                      <NotificationsPage />
+                    </ProtectedAppRoute>
                   }
                 />
                 <Route
                   path="/profile"
                   element={
-                    <ProtectedRoute>
-                      <AppLayout>
-                        <ProfilePage />
-                      </AppLayout>
-                    </ProtectedRoute>
+                    <ProtectedAppRoute>
+                      <ProfilePage />
+                    </ProtectedAppRoute>
                   }
                 />
+
+                {/* Admin Routes */}
                 <Route
                   path="/admin/dashboard"
                   element={
-                    <ProtectedRoute requireAdmin>
-                      <AppLayout>
-                        <AdminDashboardPage />
-                      </AppLayout>
-                    </ProtectedRoute>
+                    <ProtectedAppRoute requireAdmin>
+                      <AdminDashboardPage />
+                    </ProtectedAppRoute>
                   }
                 />
                 <Route
                   path="/admin"
                   element={
-                    <ProtectedRoute requireAdmin>
-                      <AppLayout>
-                        <Suspense fallback={<PageFallback />}>
-                          <AdminPage />
-                        </Suspense>
-                      </AppLayout>
-                    </ProtectedRoute>
+                    <ProtectedAppRoute requireAdmin>
+                      <Suspense fallback={<PageFallback />}>
+                        <AdminPage />
+                      </Suspense>
+                    </ProtectedAppRoute>
                   }
                 />
+
+                {/* Fallback Route */}
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </BrowserRouter>

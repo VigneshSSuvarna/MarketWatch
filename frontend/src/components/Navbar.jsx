@@ -7,12 +7,14 @@ import {
   ChevronDown,
   LayoutDashboard,
   LogOut,
+  Menu,
   Moon,
   ShieldCheck,
   Sprout,
   Star,
   Sun,
   User,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -21,10 +23,11 @@ import { Avatar } from './ui';
 import { DURATIONS, EASINGS, SPRINGS, listItem, staggerContainer } from '../lib/motion';
 import { formatRelativeTime } from '../utils/formatters';
 
-export default function Navbar() {
+export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const prefersReduced = useReducedMotion();
+  const [internalSidebarOpen, setInternalSidebarOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -34,6 +37,22 @@ export default function Navbar() {
   const menuRef = useRef(null);
   const notifRef = useRef(null);
   const location = useLocation();
+
+  const isDrawerOpen = typeof setSidebarOpen === 'function' ? sidebarOpen : internalSidebarOpen;
+  const updateDrawerOpen = (next) => {
+    if (typeof setSidebarOpen === 'function') {
+      setSidebarOpen(next);
+    } else {
+      setInternalSidebarOpen(next);
+    }
+  };
+
+  // Close sidebar drawer on route/hash change when self-managed
+  useEffect(() => {
+    if (typeof setSidebarOpen !== 'function') {
+      setInternalSidebarOpen(false);
+    }
+  }, [location.pathname, location.hash, setSidebarOpen]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -71,7 +90,7 @@ export default function Navbar() {
   }, [user]);
 
   useEffect(() => {
-    if (!menuOpen && !notifOpen) return;
+    if (!menuOpen && !notifOpen && !isDrawerOpen) return;
     const handleClickOutside = (e) => {
       if (menuRef.current && !menuRef.current.contains(e.target)) {
         setMenuOpen(false);
@@ -84,6 +103,7 @@ export default function Navbar() {
       if (e.key === 'Escape') {
         setMenuOpen(false);
         setNotifOpen(false);
+        updateDrawerOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -92,7 +112,7 @@ export default function Navbar() {
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleEsc);
     };
-  }, [menuOpen, notifOpen]);
+  }, [menuOpen, notifOpen, isDrawerOpen]);
 
   const toggleNotifDropdown = async () => {
     const next = !notifOpen;
@@ -143,7 +163,7 @@ export default function Navbar() {
   ];
 
   const headerHeightClass = scrolled ? 'h-12' : 'h-14';
-  const sidebarTopClass = scrolled ? 'top-12' : 'top-14';
+  const sidebarTopClass = scrolled ? 'sm:top-12' : 'sm:top-14';
 
   return (
     <>
@@ -158,20 +178,44 @@ export default function Navbar() {
         <div
           className={`w-full px-4 sm:px-6 flex items-center justify-between gap-4 transition-[height] duration-200 ${headerHeightClass}`}
         >
-          <Link
-            to="/"
-            className="flex items-center gap-2.5 text-ink font-semibold tracking-tight group"
-          >
-            <motion.span
-              whileHover={prefersReduced ? undefined : { rotate: -8, scale: 1.08 }}
-              whileTap={prefersReduced ? undefined : { scale: 0.94 }}
-              transition={SPRINGS.snappy}
-              className="w-8 h-8 rounded-xl bg-accent-soft border border-accent/30 flex items-center justify-center text-accent"
+          <div className="flex items-center gap-2.5">
+            {user && (
+              <motion.button
+                type="button"
+                whileTap={prefersReduced ? undefined : { scale: 0.92 }}
+                onClick={() => {
+                  updateDrawerOpen(!isDrawerOpen);
+                  setMenuOpen(false);
+                  setNotifOpen(false);
+                }}
+                aria-expanded={isDrawerOpen}
+                aria-controls="mw-sidebar-drawer"
+                aria-label={isDrawerOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                className="w-9 h-9 rounded-xl border border-line bg-surface hover:bg-surface-elevated text-ink-secondary hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
+              >
+                {isDrawerOpen ? (
+                  <X className="w-4 h-4" aria-hidden="true" />
+                ) : (
+                  <Menu className="w-4 h-4" aria-hidden="true" />
+                )}
+              </motion.button>
+            )}
+
+            <Link
+              to="/"
+              className="flex items-center gap-2.5 text-ink font-semibold tracking-tight group"
             >
-              <Sprout className="w-4 h-4" aria-hidden="true" />
-            </motion.span>
-            <span className="text-base font-semibold tracking-tight">MarketWatch</span>
-          </Link>
+              <motion.span
+                whileHover={prefersReduced ? undefined : { rotate: -8, scale: 1.08 }}
+                whileTap={prefersReduced ? undefined : { scale: 0.94 }}
+                transition={SPRINGS.snappy}
+                className="w-8 h-8 rounded-xl bg-accent-soft border border-accent/30 flex items-center justify-center text-accent"
+              >
+                <Sprout className="w-4 h-4" aria-hidden="true" />
+              </motion.span>
+              <span className="text-base font-semibold tracking-tight">MarketWatch</span>
+            </Link>
+          </div>
 
           <div className="flex items-center gap-2">
             {/* Notification Bell */}
@@ -423,48 +467,105 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* Fixed Left Sidebar Rail (Desktop/Tablet) */}
-      {user && (
-        <aside
-          aria-label="Primary Sidebar"
-          className={`hidden sm:flex sm:flex-col sm:fixed sm:left-0 sm:bottom-0 sm:w-56 z-20 border-r border-line bg-surface/85 backdrop-blur-md px-3 py-4 justify-between transition-[top] duration-200 ${sidebarTopClass}`}
-        >
-          <nav aria-label="Primary" className="space-y-1.5">
-            {navLinks.map((item) => {
-              const Icon = item.icon;
-              return (
-                <NavLink key={item.to} to={item.to} end={item.end} className={sideNavClass}>
-                  {({ isActive }) => (
-                    <>
-                      {isActive && (
-                        <motion.span
-                          layoutId="mw-desktop-side-pill"
-                          transition={prefersReduced ? { duration: 0 } : SPRINGS.snappy}
-                          aria-hidden="true"
-                          className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-accent"
-                        />
-                      )}
-                      <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span className="relative z-10">{item.label}</span>
-                    </>
-                  )}
-                </NavLink>
-              );
-            })}
-          </nav>
+      {/* Collapsible Push/Slide Sidebar */}
+      <AnimatePresence>
+        {user && isDrawerOpen && (
+          <>
+            {/* Backdrop on mobile only so desktop content shifts cleanly and stays interactive */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: DURATIONS.fast }}
+              onClick={() => updateDrawerOpen(false)}
+              aria-hidden="true"
+              className="sm:hidden fixed inset-0 z-40 bg-black/40 backdrop-blur-[1px]"
+            />
 
-          <div className="pt-3 border-t border-line">
-            <button
-              type="button"
-              onClick={logout}
-              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-ink-muted hover:text-down hover:bg-down-soft transition-colors cursor-pointer text-left"
+            {/* Sidebar Panel */}
+            <motion.aside
+              id="mw-sidebar-drawer"
+              aria-label="Primary Sidebar"
+              initial={prefersReduced ? { opacity: 0 } : { x: '-100%' }}
+              animate={prefersReduced ? { opacity: 1 } : { x: 0 }}
+              exit={prefersReduced ? { opacity: 0 } : { x: '-100%' }}
+              transition={prefersReduced ? { duration: 0.12 } : SPRINGS.snappy}
+              className={`fixed top-0 left-0 bottom-0 w-64 z-50 sm:z-20 border-r border-line bg-surface/95 backdrop-blur-xl shadow-elevated sm:shadow-none flex flex-col justify-between transition-[top] duration-200 ${sidebarTopClass}`}
             >
-              <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Logout</span>
-            </button>
-          </div>
-        </aside>
-      )}
+              <div>
+                {/* Mobile-only Drawer Header */}
+                <div className="sm:hidden h-14 px-4 border-b border-line flex items-center justify-between">
+                  <Link
+                    to="/"
+                    onClick={() => updateDrawerOpen(false)}
+                    className="flex items-center gap-2.5 text-ink font-semibold tracking-tight"
+                  >
+                    <span className="w-8 h-8 rounded-xl bg-accent-soft border border-accent/30 flex items-center justify-center text-accent">
+                      <Sprout className="w-4 h-4" aria-hidden="true" />
+                    </span>
+                    <span className="text-base font-semibold tracking-tight">MarketWatch</span>
+                  </Link>
+
+                  <button
+                    type="button"
+                    onClick={() => updateDrawerOpen(false)}
+                    aria-label="Close sidebar"
+                    className="w-8 h-8 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-elevated flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <X className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+
+                {/* Sidebar Navigation Links */}
+                <nav aria-label="Primary" className="px-3 py-4 space-y-1.5">
+                  {navLinks.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <NavLink
+                        key={item.to}
+                        to={item.to}
+                        end={item.end}
+                        onClick={() => updateDrawerOpen(false)}
+                        className={sideNavClass}
+                      >
+                        {({ isActive }) => (
+                          <>
+                            {isActive && (
+                              <motion.span
+                                layoutId="mw-drawer-side-pill"
+                                transition={prefersReduced ? { duration: 0 } : SPRINGS.snappy}
+                                aria-hidden="true"
+                                className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-accent"
+                              />
+                            )}
+                            <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                            <span className="relative z-10">{item.label}</span>
+                          </>
+                        )}
+                      </NavLink>
+                    );
+                  })}
+                </nav>
+              </div>
+
+              {/* Sidebar Footer Logout */}
+              <div className="p-3 border-t border-line">
+                <button
+                  type="button"
+                  onClick={() => {
+                    updateDrawerOpen(false);
+                    logout();
+                  }}
+                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-ink-muted hover:text-down hover:bg-down-soft transition-colors cursor-pointer text-left"
+                >
+                  <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Logout</span>
+                </button>
+              </div>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
 
       {/* Mobile Bottom Tab Bar */}
       {user && (
