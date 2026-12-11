@@ -13574,361 +13574,6 @@ function startLiveFeedScheduler(io) {
 module.exports = { runLiveFeedSync, startLiveFeedScheduler };
 </file>
 
-<file path="frontend/src/components/hero/ParticleMorphCanvas.jsx">
-import { useEffect, useRef } from 'react';
-import { useTheme } from '../../context/ThemeContext';
-import { SHAPES, sampleAllShapes } from './shapes';
-
-const SLOT_DURATION = 7.6;
-const HOLD_DURATION = 6.2;
-const LOOP_DURATION = SHAPES.length * SLOT_DURATION;
-
-const DARK_AMBIENT_COLORS = [
-  [143, 176, 217], // #8FB0D9 ink blue
-  [217, 164, 65],  // #D9A441 ochre
-  [208, 138, 104], // #D08A68 brick
-  [154, 160, 154], // #9AA09A muted
-  [236, 231, 220], // #ECE7DC ink
-];
-
-const LIGHT_AMBIENT_COLORS = [
-  [35, 57, 91],    // #23395B ink blue
-  [184, 131, 42],  // #B8832A ochre
-  [156, 74, 47],   // #9C4A2F brick
-  [94, 101, 95],   // #5E655F muted
-  [27, 36, 32],    // #1B2420 ink
-];
-
-function getInitialParticleCount(width, compact) {
-  const isMobile = width < 768;
-  if (compact) return isMobile ? 550 : 900;
-  if (isMobile) return 1800;
-  const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 8 : 8;
-  if (cores <= 4) return 2200;
-  return 4500;
-}
-
-function clamp(v, min, max) {
-  return v < min ? min : v > max ? max : v;
-}
-
-export default function ParticleMorphCanvas({
-  className = '',
-  compact = false,
-  onActiveShapeChange,
-}) {
-  const containerRef = useRef(null);
-  const canvasRef = useRef(null);
-  const shapeCallbackRef = useRef(onActiveShapeChange);
-  const { theme } = useTheme();
-  const isDark = theme === 'dark';
-
-  useEffect(() => {
-    shapeCallbackRef.current = onActiveShapeChange;
-  }, [onActiveShapeChange]);
-
-  useEffect(() => {
-    const container = containerRef.current;
-    const canvas = canvasRef.current;
-    if (!container || !canvas) return;
-
-    const ctx = canvas.getContext('2d', { alpha: true });
-    if (!ctx) return;
-
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    let width = container.clientWidth || window.innerWidth;
-    let height = container.clientHeight || window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    const maxCount = getInitialParticleCount(width, compact);
-    let activeCount = maxCount;
-
-    const ambNormX = new Float32Array(maxCount);
-    const ambNormY = new Float32Array(maxCount);
-    const zDepth = new Float32Array(maxCount);
-    const twinklePhase = new Float32Array(maxCount);
-    const twinkleCycles = new Float32Array(maxCount);
-    const delayArr = new Float32Array(maxCount);
-    const driftAmpX = new Float32Array(maxCount);
-    const driftAmpY = new Float32Array(maxCount);
-    const driftCyclesX = new Float32Array(maxCount);
-    const driftCyclesY = new Float32Array(maxCount);
-    const baseAlphaArr = new Float32Array(maxCount);
-    const sizeArr = new Float32Array(maxCount);
-    const ambColorStr = new Array(maxCount);
-
-    const ambientPalette = isDark ? DARK_AMBIENT_COLORS : LIGHT_AMBIENT_COLORS;
-    const baseScale = isDark ? 0.85 : 0.9;
-    const ambientCutoff = compact ? 0.05 : 0.14;
-
-    for (let i = 0; i < maxCount; i++) {
-      const z = Math.random();
-      ambNormX[i] = Math.random();
-      ambNormY[i] = Math.random();
-      zDepth[i] = z;
-      twinklePhase[i] = Math.random() * Math.PI * 2;
-      twinkleCycles[i] = 1 + Math.floor(Math.random() * 4);
-      delayArr[i] = Math.random();
-      driftAmpX[i] = 6 + Math.random() * 16;
-      driftAmpY[i] = 6 + Math.random() * 16;
-      driftCyclesX[i] = 1 + Math.floor(Math.random() * 3);
-      driftCyclesY[i] = 1 + Math.floor(Math.random() * 3);
-
-      const shapeWeight = i < maxCount * ambientCutoff ? 0 : 1;
-      const brightness = 0.28 + 0.72 * shapeWeight;
-      const depthAlpha = 0.4 + z * 0.6;
-      baseAlphaArr[i] = baseScale * brightness * depthAlpha;
-      sizeArr[i] = z > 0.78 ? 2.1 : z > 0.4 ? 1.6 : 1.25;
-
-      const col = ambientPalette[i % ambientPalette.length];
-      ambColorStr[i] = `rgb(${col[0]},${col[1]},${col[2]})`;
-    }
-
-    let shapes = sampleAllShapes(maxCount, isDark ? 'dark' : 'light');
-
-    const updateCanvasSize = () => {
-      width = container.clientWidth || window.innerWidth;
-      height = container.clientHeight || window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-      canvas.width = Math.max(1, Math.floor(width * dpr));
-      canvas.height = Math.max(1, Math.floor(height * dpr));
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    updateCanvasSize();
-
-    const resizeObserver = new ResizeObserver(() => {
-      updateCanvasSize();
-      shapes = sampleAllShapes(maxCount, isDark ? 'dark' : 'light');
-      if (prefersReduced) renderFrame(0);
-    });
-    resizeObserver.observe(container);
-
-    let isVisible = true;
-    let isTabVisible = typeof document !== 'undefined' ? !document.hidden : true;
-    let rafId = null;
-    const startTime = performance.now();
-    let lastFrameTime = startTime;
-    let slowFrameAccum = 0;
-    let slowFrameCount = 0;
-    let lastEmittedShapeIdx = -1;
-
-    const renderFrame = (t) => {
-      const isMobile = width < 768;
-      const shapeCenterX = compact ? width * 0.5 : isMobile ? width * 0.5 : width * 0.74;
-      const shapeCenterY = compact ? height * 0.5 : isMobile ? height * 0.52 : height * 0.5;
-      const shapeScale = compact
-        ? Math.min(width * 0.65, height * 0.78)
-        : isMobile
-          ? Math.min(width * 0.78, height * 0.44)
-          : Math.min(height * 0.56, width * 0.42);
-
-      let fromIdx = 0;
-      let toIdx = 0;
-      let isTransition = false;
-      let progress = 1;
-
-      if (!compact) {
-        const slot = Math.floor(t / SLOT_DURATION) % SHAPES.length;
-        const slotT = t - slot * SLOT_DURATION;
-        fromIdx = slot;
-        toIdx = slot;
-        if (slotT > HOLD_DURATION) {
-          isTransition = true;
-          toIdx = (slot + 1) % SHAPES.length;
-          progress = (slotT - HOLD_DURATION) / (SLOT_DURATION - HOLD_DURATION);
-        }
-        const displayIdx = isTransition && progress > 0.45 ? toIdx : fromIdx;
-        if (displayIdx !== lastEmittedShapeIdx) {
-          lastEmittedShapeIdx = displayIdx;
-          shapeCallbackRef.current?.(SHAPES[displayIdx]);
-        }
-      }
-
-      const phaseNorm = (t / LOOP_DURATION) * Math.PI * 2;
-      const rotAngle = compact
-        ? Math.sin(phaseNorm * 3) * 0.03
-        : Math.sin(phaseNorm * SHAPES.length) * 0.055;
-      const cosR = Math.cos(rotAngle);
-      const sinR = Math.sin(rotAngle);
-
-      ctx.clearRect(0, 0, width, height);
-      ctx.globalCompositeOperation = 'source-over';
-
-      const fromShape = shapes[fromIdx];
-      const toShape = shapes[toIdx];
-      const ambientLimit = Math.floor(activeCount * ambientCutoff);
-      const jitterBase = compact ? 1.1 : 1.4;
-      const jitterSpan = compact ? 1.1 : 2.0;
-
-      for (let i = 0; i < activeCount; i++) {
-        const z = zDepth[i];
-        const phase = twinklePhase[i];
-        const twinkle = 0.78 + 0.22 * Math.sin(phaseNorm * twinkleCycles[i] * 4 + phase);
-        const alpha = clamp(baseAlphaArr[i] * twinkle, 0.12, 0.95);
-        const dotSize = sizeArr[i];
-        const half = dotSize * 0.5;
-
-        let px;
-        let py;
-        let fillStyle;
-
-        if (i < ambientLimit) {
-          const driftScale = 0.4 + z * 0.6;
-          px =
-            ambNormX[i] * width +
-            Math.sin(phaseNorm * driftCyclesX[i] * 2 + phase) * driftAmpX[i] * driftScale;
-          py =
-            ambNormY[i] * height +
-            Math.cos(phaseNorm * driftCyclesY[i] * 2 + phase) * driftAmpY[i] * driftScale;
-          fillStyle = ambColorStr[i];
-        } else {
-          const fnx = fromShape.nx[i];
-          const fny = fromShape.ny[i];
-          const sx = shapeCenterX + (fnx * cosR - fny * sinR) * shapeScale;
-          const sy = shapeCenterY + (fnx * sinR + fny * cosR) * shapeScale;
-
-          if (isTransition) {
-            const delay = delayArr[i];
-            const tnx = toShape.nx[i];
-            const tny = toShape.ny[i];
-            const tx = shapeCenterX + (tnx * cosR - tny * sinR) * shapeScale;
-            const ty = shapeCenterY + (tnx * sinR + tny * cosR) * shapeScale;
-
-            const u = clamp((progress - delay * 0.28) / 0.72, 0, 1);
-            const e = u * u * (3 - 2 * u);
-
-            const dx = tx - sx;
-            const dy = ty - sy;
-            const dist = Math.hypot(dx, dy) || 1;
-            const swirl = Math.sin(Math.PI * e) * 65 * (delay - 0.5) * 2;
-
-            px = sx + dx * e + (-dy / dist) * swirl;
-            py = sy + dy * e + (dx / dist) * swirl;
-
-            const cr = (fromShape.r[i] + (toShape.r[i] - fromShape.r[i]) * e) | 0;
-            const cg = (fromShape.g[i] + (toShape.g[i] - fromShape.g[i]) * e) | 0;
-            const cb = (fromShape.b[i] + (toShape.b[i] - fromShape.b[i]) * e) | 0;
-            fillStyle = `rgb(${cr},${cg},${cb})`;
-          } else {
-            px = sx;
-            py = sy;
-            fillStyle = `rgb(${fromShape.r[i] | 0},${fromShape.g[i] | 0},${fromShape.b[i] | 0})`;
-          }
-
-          const jitterAmp = jitterBase + z * jitterSpan;
-          px += Math.sin(phaseNorm * 12 + phase * 2) * jitterAmp;
-          py += Math.cos(phaseNorm * 8 + phase * 3) * jitterAmp;
-        }
-
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = fillStyle;
-        ctx.fillRect(px - half, py - half, dotSize, dotSize);
-      }
-
-      ctx.globalAlpha = 1;
-    };
-
-    const tick = (now) => {
-      if (!isVisible || !isTabVisible) {
-        rafId = null;
-        return;
-      }
-
-      const dt = now - lastFrameTime;
-      lastFrameTime = now;
-
-      if (dt > 0 && dt < 250) {
-        slowFrameAccum += dt;
-        slowFrameCount += 1;
-        if (slowFrameAccum >= 1000) {
-          const avgDt = slowFrameAccum / slowFrameCount;
-          if (avgDt > 22 && activeCount > 1500) {
-            activeCount = Math.max(1500, Math.floor(activeCount * 0.7));
-          }
-          slowFrameAccum = 0;
-          slowFrameCount = 0;
-        }
-      }
-
-      const elapsedSec = ((now - startTime) / 1000) % LOOP_DURATION;
-      renderFrame(elapsedSec);
-      rafId = requestAnimationFrame(tick);
-    };
-
-    const startLoop = () => {
-      if (prefersReduced) {
-        renderFrame(0);
-        return;
-      }
-      if (!rafId && isVisible && isTabVisible) {
-        lastFrameTime = performance.now();
-        rafId = requestAnimationFrame(tick);
-      }
-    };
-
-    const stopLoop = () => {
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-    };
-
-    const handleVisibility = () => {
-      isTabVisible = !document.hidden;
-      if (isTabVisible && isVisible) startLoop();
-      else stopLoop();
-    };
-
-    const intersectionObserver = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        isVisible = Boolean(entry?.isIntersecting);
-        if (isVisible && isTabVisible) startLoop();
-        else stopLoop();
-      },
-      { threshold: 0.02 }
-    );
-
-    intersectionObserver.observe(container);
-    document.addEventListener('visibilitychange', handleVisibility);
-
-    // Paint frame 0 immediately on mount before queuing animation frames
-    renderFrame(0);
-    startLoop();
-
-    return () => {
-      stopLoop();
-      resizeObserver.disconnect();
-      intersectionObserver.disconnect();
-      document.removeEventListener('visibilitychange', handleVisibility);
-    };
-  }, [isDark, compact]);
-
-  return (
-    <div
-      ref={containerRef}
-      aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}
-    >
-      <canvas
-        ref={canvasRef}
-        aria-hidden="true"
-        className={`block w-full h-full transition-opacity duration-150 ${
-          compact ? 'opacity-90' : 'opacity-45 md:opacity-100'
-        }`}
-      />
-    </div>
-  );
-}
-</file>
-
 <file path="frontend/src/components/landing/FaqAndCtaSection.jsx">
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -15317,6 +14962,395 @@ const fetchPrediction = async ({ commodity, market, horizon = 7, history = [] })
 };
 
 module.exports = { fetchPrediction };
+</file>
+
+<file path="frontend/src/components/hero/ParticleMorphCanvas.jsx">
+import { useEffect, useRef } from 'react';
+import { useTheme } from '../../context/ThemeContext';
+import { SHAPES, sampleAllShapes } from './shapes';
+
+const SLOT_DURATION = 7.6;
+const HOLD_DURATION = 6.2;
+const LOOP_DURATION = SHAPES.length * SLOT_DURATION;
+
+const DARK_AMBIENT_COLORS = [
+  [143, 176, 217], // #8FB0D9 ink blue
+  [217, 164, 65],  // #D9A441 ochre
+  [208, 138, 104], // #D08A68 brick
+  [154, 160, 154], // #9AA09A muted
+  [236, 231, 220], // #ECE7DC ink
+];
+
+const LIGHT_AMBIENT_COLORS = [
+  [35, 57, 91],    // #23395B ink blue
+  [184, 131, 42],  // #B8832A ochre
+  [156, 74, 47],   // #9C4A2F brick
+  [94, 101, 95],   // #5E655F muted
+  [27, 36, 32],    // #1B2420 ink
+];
+
+function getInitialParticleCount(width, compact) {
+  const isMobile = width < 768;
+  if (compact) return isMobile ? 550 : 900;
+  if (isMobile) return 1800;
+  const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 8 : 8;
+  if (cores <= 4) return 2200;
+  return 4500;
+}
+
+function clamp(v, min, max) {
+  return v < min ? min : v > max ? max : v;
+}
+
+export default function ParticleMorphCanvas({
+  className = '',
+  compact = false,
+  onActiveShapeChange,
+}) {
+  const containerRef = useRef(null);
+  const canvasRef = useRef(null);
+  const shapeCallbackRef = useRef(onActiveShapeChange);
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
+
+  useEffect(() => {
+    shapeCallbackRef.current = onActiveShapeChange;
+  }, [onActiveShapeChange]);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    const canvas = canvasRef.current;
+    if (!container || !canvas) return;
+
+    const ctx = canvas.getContext('2d', { alpha: true });
+    if (!ctx) return;
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let width = container.clientWidth || window.innerWidth;
+    let height = container.clientHeight || window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let hasValidSize = container.clientWidth > 0 && container.clientHeight > 0;
+
+    const maxCount = getInitialParticleCount(width, compact);
+    let activeCount = maxCount;
+
+    const ambNormX = new Float32Array(maxCount);
+    const ambNormY = new Float32Array(maxCount);
+    const zDepth = new Float32Array(maxCount);
+    const twinklePhase = new Float32Array(maxCount);
+    const twinkleCycles = new Float32Array(maxCount);
+    const delayArr = new Float32Array(maxCount);
+    const driftAmpX = new Float32Array(maxCount);
+    const driftAmpY = new Float32Array(maxCount);
+    const driftCyclesX = new Float32Array(maxCount);
+    const driftCyclesY = new Float32Array(maxCount);
+    const baseAlphaArr = new Float32Array(maxCount);
+    const sizeArr = new Float32Array(maxCount);
+    const ambColorStr = new Array(maxCount);
+
+    const ambientPalette = isDark ? DARK_AMBIENT_COLORS : LIGHT_AMBIENT_COLORS;
+    const baseScale = isDark ? 0.85 : 0.9;
+    const ambientCutoff = compact ? 0.05 : 0.14;
+
+    for (let i = 0; i < maxCount; i++) {
+      const z = Math.random();
+      ambNormX[i] = Math.random();
+      ambNormY[i] = Math.random();
+      zDepth[i] = z;
+      twinklePhase[i] = Math.random() * Math.PI * 2;
+      twinkleCycles[i] = 1 + Math.floor(Math.random() * 4);
+      delayArr[i] = Math.random();
+      driftAmpX[i] = 6 + Math.random() * 16;
+      driftAmpY[i] = 6 + Math.random() * 16;
+      driftCyclesX[i] = 1 + Math.floor(Math.random() * 3);
+      driftCyclesY[i] = 1 + Math.floor(Math.random() * 3);
+
+      const shapeWeight = i < maxCount * ambientCutoff ? 0 : 1;
+      const brightness = 0.28 + 0.72 * shapeWeight;
+      const depthAlpha = 0.4 + z * 0.6;
+      baseAlphaArr[i] = baseScale * brightness * depthAlpha;
+      sizeArr[i] = z > 0.78 ? 2.1 : z > 0.4 ? 1.6 : 1.25;
+
+      const col = ambientPalette[i % ambientPalette.length];
+      ambColorStr[i] = `rgb(${col[0]},${col[1]},${col[2]})`;
+    }
+
+    const colorMode = isDark ? 'dark' : 'light';
+    let shapes = sampleAllShapes(maxCount, colorMode);
+
+    let isVisible = true;
+    let isTabVisible = typeof document !== 'undefined' ? !document.hidden : true;
+    let rafId = null;
+    const startTime = performance.now();
+    let lastFrameTime = startTime;
+    let slowFrameAccum = 0;
+    let slowFrameCount = 0;
+    let lastEmittedShapeIdx = -1;
+
+    const renderFrame = (t) => {
+      if (!width || !height || !shapes || !shapes.length) return;
+
+      const isMobile = width < 768;
+      const shapeCenterX = compact ? width * 0.5 : isMobile ? width * 0.5 : width * 0.74;
+      const shapeCenterY = compact ? height * 0.5 : isMobile ? height * 0.52 : height * 0.5;
+      const shapeScale = compact
+        ? Math.min(width * 0.65, height * 0.78)
+        : isMobile
+          ? Math.min(width * 0.78, height * 0.44)
+          : Math.min(height * 0.56, width * 0.42);
+
+      let fromIdx = 0;
+      let toIdx = 0;
+      let isTransition = false;
+      let progress = 1;
+
+      if (!compact) {
+        const slot = Math.floor(t / SLOT_DURATION) % SHAPES.length;
+        const slotT = t - slot * SLOT_DURATION;
+        fromIdx = slot;
+        toIdx = slot;
+        if (slotT > HOLD_DURATION) {
+          isTransition = true;
+          toIdx = (slot + 1) % SHAPES.length;
+          progress = (slotT - HOLD_DURATION) / (SLOT_DURATION - HOLD_DURATION);
+        }
+        const displayIdx = isTransition && progress > 0.45 ? toIdx : fromIdx;
+        if (displayIdx !== lastEmittedShapeIdx) {
+          lastEmittedShapeIdx = displayIdx;
+          shapeCallbackRef.current?.(SHAPES[displayIdx]);
+        }
+      }
+
+      const phaseNorm = (t / LOOP_DURATION) * Math.PI * 2;
+      const rotAngle = compact
+        ? Math.sin(phaseNorm * 3) * 0.03
+        : Math.sin(phaseNorm * SHAPES.length) * 0.055;
+      const cosR = Math.cos(rotAngle);
+      const sinR = Math.sin(rotAngle);
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.globalCompositeOperation = 'source-over';
+
+      const fromShape = shapes[fromIdx];
+      const toShape = shapes[toIdx];
+      if (!fromShape || !toShape) return;
+
+      const ambientLimit = Math.floor(activeCount * ambientCutoff);
+      const jitterBase = compact ? 1.1 : 1.4;
+      const jitterSpan = compact ? 1.1 : 2.0;
+
+      for (let i = 0; i < activeCount; i++) {
+        const z = zDepth[i];
+        const phase = twinklePhase[i];
+        const twinkle = 0.78 + 0.22 * Math.sin(phaseNorm * twinkleCycles[i] * 4 + phase);
+        const alpha = clamp(baseAlphaArr[i] * twinkle, 0.12, 0.95);
+        const dotSize = sizeArr[i];
+        const half = dotSize * 0.5;
+
+        let px;
+        let py;
+        let fillStyle;
+
+        if (i < ambientLimit) {
+          const driftScale = 0.4 + z * 0.6;
+          px =
+            ambNormX[i] * width +
+            Math.sin(phaseNorm * driftCyclesX[i] * 2 + phase) * driftAmpX[i] * driftScale;
+          py =
+            ambNormY[i] * height +
+            Math.cos(phaseNorm * driftCyclesY[i] * 2 + phase) * driftAmpY[i] * driftScale;
+          fillStyle = ambColorStr[i];
+        } else {
+          const fnx = fromShape.nx[i];
+          const fny = fromShape.ny[i];
+          const sx = shapeCenterX + (fnx * cosR - fny * sinR) * shapeScale;
+          const sy = shapeCenterY + (fnx * sinR + fny * cosR) * shapeScale;
+
+          if (isTransition) {
+            const delay = delayArr[i];
+            const tnx = toShape.nx[i];
+            const tny = toShape.ny[i];
+            const tx = shapeCenterX + (tnx * cosR - tny * sinR) * shapeScale;
+            const ty = shapeCenterY + (tnx * sinR + tny * cosR) * shapeScale;
+
+            const u = clamp((progress - delay * 0.28) / 0.72, 0, 1);
+            const e = u * u * (3 - 2 * u);
+
+            const dx = tx - sx;
+            const dy = ty - sy;
+            const dist = Math.hypot(dx, dy) || 1;
+            const swirl = Math.sin(Math.PI * e) * 65 * (delay - 0.5) * 2;
+
+            px = sx + dx * e + (-dy / dist) * swirl;
+            py = sy + dy * e + (dx / dist) * swirl;
+
+            const cr = (fromShape.r[i] + (toShape.r[i] - fromShape.r[i]) * e) | 0;
+            const cg = (fromShape.g[i] + (toShape.g[i] - fromShape.g[i]) * e) | 0;
+            const cb = (fromShape.b[i] + (toShape.b[i] - fromShape.b[i]) * e) | 0;
+            fillStyle = `rgb(${cr},${cg},${cb})`;
+          } else {
+            px = sx;
+            py = sy;
+            fillStyle = `rgb(${fromShape.r[i] | 0},${fromShape.g[i] | 0},${fromShape.b[i] | 0})`;
+          }
+
+          const jitterAmp = jitterBase + z * jitterSpan;
+          px += Math.sin(phaseNorm * 12 + phase * 2) * jitterAmp;
+          py += Math.cos(phaseNorm * 8 + phase * 3) * jitterAmp;
+        }
+
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = fillStyle;
+        ctx.fillRect(px - half, py - half, dotSize, dotSize);
+      }
+
+      ctx.globalAlpha = 1;
+    };
+
+    const updateCanvasSize = () => {
+      const nextW = container.clientWidth || window.innerWidth;
+      const nextH = container.clientHeight || window.innerHeight;
+      if (nextW <= 0 || nextH <= 0) return false;
+
+      width = nextW;
+      height = nextH;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      hasValidSize = true;
+      return true;
+    };
+
+    const tick = (now) => {
+      if (!isVisible || !isTabVisible) {
+        rafId = null;
+        return;
+      }
+
+      if (!hasValidSize) {
+        updateCanvasSize();
+      }
+
+      const dt = now - lastFrameTime;
+      lastFrameTime = now;
+
+      if (dt > 0 && dt < 250) {
+        slowFrameAccum += dt;
+        slowFrameCount += 1;
+        if (slowFrameAccum >= 1000) {
+          const avgDt = slowFrameAccum / slowFrameCount;
+          if (avgDt > 22 && activeCount > 1500) {
+            activeCount = Math.max(1500, Math.floor(activeCount * 0.7));
+          }
+          slowFrameAccum = 0;
+          slowFrameCount = 0;
+        }
+      }
+
+      const elapsedSec = ((now - startTime) / 1000) % LOOP_DURATION;
+      renderFrame(elapsedSec);
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (prefersReduced) {
+        renderFrame(0);
+        return;
+      }
+      if (!rafId && isVisible && isTabVisible) {
+        lastFrameTime = performance.now();
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
+    updateCanvasSize();
+    renderFrame(0);
+    startLoop();
+
+    // Re-sample once fonts/assets settle in case shapes.js draws offscreen canvas glyphs/paths
+    let cancelled = false;
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (cancelled) return;
+        shapes = sampleAllShapes(maxCount, colorMode);
+        const elapsedSec = ((performance.now() - startTime) / 1000) % LOOP_DURATION;
+        renderFrame(elapsedSec);
+      });
+    }
+
+    const resizeObserver = new ResizeObserver(() => {
+      if (updateCanvasSize()) {
+        shapes = sampleAllShapes(maxCount, colorMode);
+        const elapsedSec = ((performance.now() - startTime) / 1000) % LOOP_DURATION;
+        renderFrame(elapsedSec);
+        startLoop();
+      }
+    });
+    resizeObserver.observe(container);
+
+    const handleVisibility = () => {
+      isTabVisible = !document.hidden;
+      if (isTabVisible && isVisible) {
+        updateCanvasSize();
+        startLoop();
+      } else {
+        stopLoop();
+      }
+    };
+
+    const intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        isVisible = entry.isIntersecting;
+        if (isVisible && isTabVisible) startLoop();
+        else stopLoop();
+      },
+      { threshold: 0 }
+    );
+
+    intersectionObserver.observe(container);
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      cancelled = true;
+      stopLoop();
+      resizeObserver.disconnect();
+      intersectionObserver.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [isDark, compact]);
+
+  return (
+    <div
+      ref={containerRef}
+      aria-hidden="true"
+      className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}
+    >
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className={`block w-full h-full ${
+          compact ? 'opacity-90' : 'opacity-45 md:opacity-100'
+        }`}
+      />
+    </div>
+  );
+}
 </file>
 
 <file path="frontend/src/utils/formatters.js">
@@ -17457,258 +17491,6 @@ export default function AlertsPage() {
 }
 </file>
 
-<file path="frontend/src/pages/LandingPage.jsx">
-import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, Moon, Sun } from 'lucide-react';
-import ParticleMorphCanvas from '../components/hero/ParticleMorphCanvas';
-import { SHAPES } from '../components/hero/shapes';
-import { useTheme } from '../context/ThemeContext';
-import PriceTickerStrip from '../components/landing/PriceTickerStrip';
-import TrackMandiSection from '../components/landing/TrackMandiSection';
-import PredictForecastSection from '../components/landing/PredictForecastSection';
-import AlertDemoSection from '../components/landing/AlertDemoSection';
-import HowItWorksSection from '../components/landing/HowItWorksSection';
-import StatsAndPersonasSection from '../components/landing/StatsAndPersonasSection';
-import CommodityExplorerSection from '../components/landing/CommodityExplorerSection';
-import FaqAndCtaSection from '../components/landing/FaqAndCtaSection';
-import '../components/landing/landing-motion.css';
-
-const FLOATING_TAGS = [
-  { label: 'Bangalore · ₹32/kg', top: '24%', right: '8%' },
-  { label: 'Hyderabad · ▲ 3.2%', top: '68%', right: '11%' },
-  { label: '7d Band · 90% CI', top: '34%', right: '34%' },
-];
-
-export default function LandingPage() {
-  const { theme, toggleTheme } = useTheme();
-  const isDark = theme === 'dark';
-
-  const [activeShape, setActiveShape] = useState(SHAPES[0]);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [scrolled, setScrolled] = useState(false);
-  const [navHidden, setNavHidden] = useState(false);
-  const lastScrollY = useRef(0);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY || 0;
-      const maxScroll = Math.max(
-        1,
-        document.documentElement.scrollHeight - window.innerHeight
-      );
-      setScrollProgress(Math.min(1, Math.max(0, y / maxScroll)));
-      setScrolled(y > 24);
-
-      if (y > 90 && y > lastScrollY.current + 6) {
-        setNavHidden(true);
-      } else if (y < lastScrollY.current - 6 || y <= 40) {
-        setNavHidden(false);
-      }
-      lastScrollY.current = y;
-    };
-
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  return (
-    <div className="landing-theme relative min-h-dvh w-full bg-bg text-ink theme-transition flex flex-col">
-      {/* Thin top scroll-progress bar */}
-      <div
-        aria-hidden="true"
-        className="fixed top-0 left-0 right-0 h-0.5 z-50 bg-accent origin-left transition-transform duration-75"
-        style={{ transform: `scaleX(${scrollProgress})` }}
-      />
-
-      {/* Sticky Header */}
-      <header
-        className={`fixed top-0 left-0 right-0 z-30 transition-transform duration-200 ${
-          navHidden ? '-translate-y-full' : 'translate-y-0'
-        }`}
-      >
-        <div
-          className={`transition-colors duration-150 border-b ${
-            scrolled
-              ? 'bg-bg border-line'
-              : 'bg-bg border-transparent'
-          }`}
-        >
-          <div
-            className="mw-load-stagger max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-16 sm:h-20 flex items-center justify-between gap-4"
-            style={{ '--stagger-delay': '0ms' }}
-          >
-            <Link
-              to="/"
-              className="inline-flex items-center gap-2.5 text-ink font-semibold tracking-tight"
-            >
-              <span
-                aria-hidden="true"
-                className="w-2.5 h-2.5 rounded-full bg-accent"
-              />
-              <span className="text-base sm:text-lg font-medium tracking-tight">MarketWatch</span>
-            </Link>
-
-            <nav
-              aria-label="Landing sections"
-              className="hidden md:flex items-center gap-7 text-xs font-mono uppercase tracking-wider text-ink-muted"
-            >
-              <a href="#track" className="hover:text-ink transition-colors">
-                Track
-              </a>
-              <a href="#predict" className="hover:text-ink transition-colors">
-                Predict
-              </a>
-              <a href="#alerts" className="hover:text-ink transition-colors">
-                Alerts
-              </a>
-            </nav>
-
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-                className="w-9 h-9 rounded-[4px] border border-line bg-surface hover:bg-surface-elevated text-ink-secondary hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
-              >
-                {isDark ? (
-                  <Sun className="w-4 h-4" aria-hidden="true" />
-                ) : (
-                  <Moon className="w-4 h-4" aria-hidden="true" />
-                )}
-              </button>
-
-              <Link
-                to="/login"
-                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-[4px] bg-surface border border-line hover:bg-surface-elevated hover:border-line-strong text-ink text-xs sm:text-sm font-medium transition-colors"
-              >
-                <span>Get Started</span>
-                <ArrowRight className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* Flat Paper & Ink Hero Section */}
-      <section className="relative min-h-dvh w-full overflow-hidden flex flex-col justify-between pt-20">
-        {/* Flat surface-2 geometric backdrop behind the tomato */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none hidden md:block absolute top-1/2 left-[74%] -translate-x-1/2 -translate-y-1/2 w-[38vmax] h-[38vmax] rounded-full bg-surface-elevated border border-line"
-        />
-
-        <ParticleMorphCanvas onActiveShapeChange={setActiveShape} />
-
-        {/* Static sample price tags around the point cloud (desktop) */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden lg:block z-10">
-          {FLOATING_TAGS.map((tag) => (
-            <div
-              key={tag.label}
-              style={{ top: tag.top, right: tag.right }}
-              className="absolute rounded-[4px] border border-line bg-surface px-3 py-1 text-[11px] font-mono text-ink-muted"
-            >
-              {tag.label}
-            </div>
-          ))}
-        </div>
-
-        {/* Main Hero Content */}
-        <div className="relative z-10 flex-1 flex items-center">
-          <div className="w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
-            <div className="max-w-2xl md:max-w-[52%] space-y-6 text-left">
-              <h1
-                className="mw-load-stagger font-sans font-medium tracking-[-0.03em] leading-[1.03]"
-                style={{ fontSize: 'clamp(2.5rem, 6vw, 5.75rem)', '--stagger-delay': '40ms' }}
-              >
-                <span className="block text-ink">Track Every Mandi.</span>
-                <span className="block text-accent">Predict Every Price.</span>
-              </h1>
-
-              <p
-                className="mw-load-stagger text-base sm:text-lg text-ink-muted max-w-lg leading-relaxed"
-                style={{ '--stagger-delay': '80ms' }}
-              >
-                Live mandi prices, price alerts and ML-powered 7/14-day forecasts for the
-                vegetables you buy and sell.
-              </p>
-
-              <div
-                className="mw-load-stagger flex flex-wrap items-center gap-3.5 pt-2"
-                style={{ '--stagger-delay': '120ms' }}
-              >
-                <Link
-                  to="/login"
-                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-[4px] bg-accent text-accent-fg hover:bg-accent-hover text-sm font-medium transition-colors"
-                >
-                  <span>Get Started</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </Link>
-
-                <Link
-                  to="/register"
-                  className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-[4px] border border-line bg-surface text-ink hover:bg-surface-elevated hover:border-line-strong text-sm font-medium transition-colors"
-                >
-                  Create account
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom caption strip + cross-fading active vegetable sample chip */}
-        <div className="relative z-10 w-full">
-          <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pb-7 pt-2 flex flex-wrap items-center justify-between gap-4">
-            <p
-              className="mw-load-stagger text-[11px] font-mono uppercase tracking-[0.2em] text-ink-muted"
-              style={{ '--stagger-delay': '120ms' }}
-            >
-              LIVE MANDI PRICES · ML FORECASTS · PRICE ALERTS
-            </p>
-
-            <div
-              key={activeShape.id}
-              className="inline-flex items-center gap-2.5 rounded-[4px] border border-line bg-surface px-3.5 py-1.5 text-xs font-mono tabular-nums animate-page-in"
-            >
-              <span className="text-ink font-medium">{activeShape.label}</span>
-              <span className="text-ink-muted">·</span>
-              <span className="text-ink">{activeShape.samplePrice}</span>
-              <span className={activeShape.up ? 'text-up' : 'text-down'}>
-                {activeShape.up ? '▲ +' : '▼ -'}
-                {activeShape.sampleDelta}
-              </span>
-              <span className="text-[10px] uppercase tracking-wider text-ink-muted border-l border-line pl-2">
-                Sample data
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Extended Sections */}
-      <main className="relative z-10 flex-1">
-        <PriceTickerStrip />
-        <TrackMandiSection />
-        <PredictForecastSection />
-        <AlertDemoSection />
-        <HowItWorksSection />
-        <StatsAndPersonasSection />
-        <CommodityExplorerSection />
-        <FaqAndCtaSection showFaq={false} />
-      </main>
-
-      {/* Minimal Footer */}
-      <footer className="relative z-10 border-t border-line bg-surface-subtle py-7">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 text-xs font-mono text-ink-muted">
-          © 2026 Vignesh Suvarna
-        </div>
-      </footer>
-    </div>
-  );
-}
-</file>
-
 <file path="frontend/src/index.css">
 @import "tailwindcss";
 
@@ -18016,6 +17798,273 @@ export default function AppLayout({ children }) {
           {children}
         </PageTransition>
       </div>
+    </div>
+  );
+}
+</file>
+
+<file path="frontend/src/pages/LandingPage.jsx">
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Moon, Sun } from 'lucide-react';
+import ParticleMorphCanvas from '../components/hero/ParticleMorphCanvas';
+import { SHAPES } from '../components/hero/shapes';
+import { useTheme } from '../context/ThemeContext';
+import PriceTickerStrip from '../components/landing/PriceTickerStrip';
+import TrackMandiSection from '../components/landing/TrackMandiSection';
+import PredictForecastSection from '../components/landing/PredictForecastSection';
+import AlertDemoSection from '../components/landing/AlertDemoSection';
+import HowItWorksSection from '../components/landing/HowItWorksSection';
+import StatsAndPersonasSection from '../components/landing/StatsAndPersonasSection';
+import CommodityExplorerSection from '../components/landing/CommodityExplorerSection';
+import FaqAndCtaSection from '../components/landing/FaqAndCtaSection';
+import '../components/landing/landing-motion.css';
+
+const FLOATING_TAGS = [
+  { label: 'Bangalore · ₹32/kg', top: '24%', right: '8%' },
+  { label: 'Hyderabad · ▲ 3.2%', top: '68%', right: '11%' },
+  { label: '7d Band · 90% CI', top: '34%', right: '34%' },
+];
+
+export default function LandingPage() {
+  const { theme, toggleTheme } = useTheme();
+  const isDark = theme === 'dark';
+
+  const [activeShape, setActiveShape] = useState(SHAPES[0]);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
+  const [navHidden, setNavHidden] = useState(false);
+  const [canvasKey, setCanvasKey] = useState(0);
+  const lastScrollY = useRef(0);
+
+  // Trigger a clean layout pass after initial mount so ParticleMorphCanvas paints immediately
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      setCanvasKey(1);
+    });
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY || 0;
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      setScrollProgress(Math.min(1, Math.max(0, y / maxScroll)));
+      setScrolled(y > 24);
+
+      if (y > 90 && y > lastScrollY.current + 6) {
+        setNavHidden(true);
+      } else if (y < lastScrollY.current - 6 || y <= 40) {
+        setNavHidden(false);
+      }
+      lastScrollY.current = y;
+    };
+
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return (
+    <div className="landing-theme relative min-h-dvh w-full bg-bg text-ink theme-transition flex flex-col">
+      {/* Thin top scroll-progress bar */}
+      <div
+        aria-hidden="true"
+        className="fixed top-0 left-0 right-0 h-0.5 z-50 bg-accent origin-left transition-transform duration-75"
+        style={{ transform: `scaleX(${scrollProgress})` }}
+      />
+
+      {/* Sticky Header */}
+      <header
+        className={`fixed top-0 left-0 right-0 z-30 transition-transform duration-200 ${
+          navHidden ? '-translate-y-full' : 'translate-y-0'
+        }`}
+      >
+        <div
+          className={`transition-colors duration-150 border-b ${
+            scrolled
+              ? 'bg-bg border-line'
+              : 'bg-bg border-transparent'
+          }`}
+        >
+          <div
+            className="mw-load-stagger max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-16 sm:h-20 flex items-center justify-between gap-4"
+            style={{ '--stagger-delay': '0ms' }}
+          >
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2.5 text-ink font-semibold tracking-tight"
+            >
+              <span
+                aria-hidden="true"
+                className="w-2.5 h-2.5 rounded-full bg-accent"
+              />
+              <span className="text-base sm:text-lg font-medium tracking-tight">MarketWatch</span>
+            </Link>
+
+            <nav
+              aria-label="Landing sections"
+              className="hidden md:flex items-center gap-7 text-xs font-mono uppercase tracking-wider text-ink-muted"
+            >
+              <a href="#track" className="hover:text-ink transition-colors">
+                Track
+              </a>
+              <a href="#predict" className="hover:text-ink transition-colors">
+                Predict
+              </a>
+              <a href="#alerts" className="hover:text-ink transition-colors">
+                Alerts
+              </a>
+            </nav>
+
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+                className="w-9 h-9 rounded-[4px] border border-line bg-surface hover:bg-surface-elevated text-ink-secondary hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
+              >
+                {isDark ? (
+                  <Sun className="w-4 h-4" aria-hidden="true" />
+                ) : (
+                  <Moon className="w-4 h-4" aria-hidden="true" />
+                )}
+              </button>
+
+              <Link
+                to="/login"
+                state={{ fromLanding: true }}
+                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-[4px] bg-surface border border-line hover:bg-surface-elevated hover:border-line-strong text-ink text-xs sm:text-sm font-medium transition-colors"
+              >
+                <span>Get Started</span>
+                <ArrowRight className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Flat Paper & Ink Hero Section */}
+      <section className="relative min-h-dvh w-full overflow-hidden flex flex-col justify-between pt-20">
+        {/* Flat surface-2 geometric backdrop behind the particle shape */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none hidden md:block z-0 absolute top-1/2 left-[74%] -translate-x-1/2 -translate-y-1/2 w-[38vmax] h-[38vmax] rounded-full bg-surface-elevated border border-line"
+        />
+
+        <ParticleMorphCanvas
+          key={canvasKey}
+          className="z-[1]"
+          onActiveShapeChange={setActiveShape}
+        />
+
+        {/* Static sample price tags around the point cloud (desktop) */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden lg:block z-10">
+          {FLOATING_TAGS.map((tag) => (
+            <div
+              key={tag.label}
+              style={{ top: tag.top, right: tag.right }}
+              className="absolute rounded-[4px] border border-line bg-surface px-3 py-1 text-[11px] font-mono text-ink-muted"
+            >
+              {tag.label}
+            </div>
+          ))}
+        </div>
+
+        {/* Main Hero Content */}
+        <div className="relative z-10 flex-1 flex items-center">
+          <div className="w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
+            <div className="max-w-2xl md:max-w-[52%] space-y-6 text-left">
+              <h1
+                className="mw-load-stagger font-sans font-medium tracking-[-0.03em] leading-[1.03]"
+                style={{ fontSize: 'clamp(2.5rem, 6vw, 5.75rem)', '--stagger-delay': '40ms' }}
+              >
+                <span className="block text-ink">Track Every Mandi.</span>
+                <span className="block text-accent">Predict Every Price.</span>
+              </h1>
+
+              <p
+                className="mw-load-stagger text-base sm:text-lg text-ink-muted max-w-lg leading-relaxed"
+                style={{ '--stagger-delay': '80ms' }}
+              >
+                Live mandi prices, price alerts and ML-powered 7/14-day forecasts for the
+                vegetables you buy and sell.
+              </p>
+
+              <div
+                className="mw-load-stagger flex flex-wrap items-center gap-3.5 pt-2"
+                style={{ '--stagger-delay': '120ms' }}
+              >
+                <Link
+                  to="/login"
+                  state={{ fromLanding: true }}
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-[4px] bg-accent text-accent-fg hover:bg-accent-hover text-sm font-medium transition-colors"
+                >
+                  <span>Get Started</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
+
+                <Link
+                  to="/register"
+                  className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-[4px] border border-line bg-surface text-ink hover:bg-surface-elevated hover:border-line-strong text-sm font-medium transition-colors"
+                >
+                  Create account
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom caption strip + cross-fading active vegetable sample chip */}
+        <div className="relative z-10 w-full">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pb-7 pt-2 flex flex-wrap items-center justify-between gap-4">
+            <p
+              className="mw-load-stagger text-[11px] font-mono uppercase tracking-[0.2em] text-ink-muted"
+              style={{ '--stagger-delay': '120ms' }}
+            >
+              LIVE MANDI PRICES · ML FORECASTS · PRICE ALERTS
+            </p>
+
+            <div
+              key={activeShape.id}
+              className="inline-flex items-center gap-2.5 rounded-[4px] border border-line bg-surface px-3.5 py-1.5 text-xs font-mono tabular-nums animate-page-in"
+            >
+              <span className="text-ink font-medium">{activeShape.label}</span>
+              <span className="text-ink-muted">·</span>
+              <span className="text-ink">{activeShape.samplePrice}</span>
+              <span className={activeShape.up ? 'text-up' : 'text-down'}>
+                {activeShape.up ? '▲ +' : '▼ -'}
+                {activeShape.sampleDelta}
+              </span>
+              <span className="text-[10px] uppercase tracking-wider text-ink-muted border-l border-line pl-2">
+                Sample data
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Extended Sections */}
+      <main className="relative z-10 flex-1">
+        <PriceTickerStrip />
+        <TrackMandiSection />
+        <PredictForecastSection />
+        <AlertDemoSection />
+        <HowItWorksSection />
+        <StatsAndPersonasSection />
+        <CommodityExplorerSection />
+        <FaqAndCtaSection showFaq={false} />
+      </main>
+
+      {/* Minimal Footer */}
+      <footer className="relative z-10 border-t border-line bg-surface-subtle py-7">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 text-xs font-mono text-ink-muted">
+          © 2026 Vignesh Suvarna
+        </div>
+      </footer>
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { Avatar, Button, Input, Modal, Select, Textarea, useToast } from '../ui'
 import { profileService } from '../../services/profileService';
 
 const AVATAR_COLORS = [
-  '#14b8a6',
+  '#52525b',
   '#059669',
   '#0284c7',
   '#6366f1',
@@ -23,8 +23,7 @@ export default function EditProfileModal({ open, onClose, user, onSaved }) {
   const [district, setDistrict] = useState(user?.district || '');
   const [userType, setUserType] = useState(user?.userType || 'farmer');
   const [bio, setBio] = useState(user?.bio || '');
-  const [avatarColor, setAvatarColor] = useState(user?.avatarColor || '#14b8a6');
-  const [avatar, setAvatar] = useState(user?.avatar || '');
+const [avatarColor, setAvatarColor] = useState(user?.avatarColor || '#52525b');  const [avatar, setAvatar] = useState(user?.avatar || '');
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
 
