@@ -268,7 +268,7 @@ export default function LoginPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (isLockedOut || submitting || isAuthenticated) return;
+    if (isLockedOut || submitting) return;
 
     setError('');
     if (!validate()) return;
@@ -293,7 +293,7 @@ export default function LoginPage() {
         }
         clearSecurityState();
         toast({ message: 'Signed in to Admin Dashboard', tone: 'success' });
-        navigate('/admin/dashboard', { replace: true });
+        navigate('/admin/dashboard', { replace: true, state: null });
         return;
       }
 
@@ -304,14 +304,14 @@ export default function LoginPage() {
         'user',
         location.state?.from?.pathname
       );
-      navigate(dest, { replace: true });
+      navigate(dest, { replace: true, state: null });
     } catch (err) {
       const status = err.response?.status;
       if (status === 429) {
         setError('Server rate limit reached. Please wait a moment and try again.');
         setShakeKey((k) => k + 1);
       } else {
-        recordFailedAttempt('Invalid email or password.');
+        recordFailedAttempt(err.response?.data?.message || 'Invalid email or password.');
       }
     } finally {
       setSubmitting(false);
