@@ -28,7 +28,16 @@ export default function LandingPage() {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [scrolled, setScrolled] = useState(false);
   const [navHidden, setNavHidden] = useState(false);
+  const [canvasKey, setCanvasKey] = useState(0);
   const lastScrollY = useRef(0);
+
+  // Trigger a clean layout pass after initial mount so ParticleMorphCanvas paints immediately
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      setCanvasKey(1);
+    });
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   useEffect(() => {
     const onScroll = () => {
@@ -121,6 +130,7 @@ export default function LandingPage() {
 
               <Link
                 to="/login"
+                state={{ fromLanding: true }}
                 className="inline-flex items-center gap-1.5 h-9 px-4 rounded-[4px] bg-surface border border-line hover:bg-surface-elevated hover:border-line-strong text-ink text-xs sm:text-sm font-medium transition-colors"
               >
                 <span>Get Started</span>
@@ -133,13 +143,17 @@ export default function LandingPage() {
 
       {/* Flat Paper & Ink Hero Section */}
       <section className="relative min-h-dvh w-full overflow-hidden flex flex-col justify-between pt-20">
-        {/* Flat surface-2 geometric backdrop behind the tomato */}
+        {/* Flat surface-2 geometric backdrop behind the particle shape */}
         <div
           aria-hidden="true"
-          className="pointer-events-none hidden md:block absolute top-1/2 left-[74%] -translate-x-1/2 -translate-y-1/2 w-[38vmax] h-[38vmax] rounded-full bg-surface-elevated border border-line"
+          className="pointer-events-none hidden md:block z-0 absolute top-1/2 left-[74%] -translate-x-1/2 -translate-y-1/2 w-[38vmax] h-[38vmax] rounded-full bg-surface-elevated border border-line"
         />
 
-        <ParticleMorphCanvas onActiveShapeChange={setActiveShape} />
+        <ParticleMorphCanvas
+          key={canvasKey}
+          className="z-[1]"
+          onActiveShapeChange={setActiveShape}
+        />
 
         {/* Static sample price tags around the point cloud (desktop) */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden lg:block z-10">
@@ -180,6 +194,7 @@ export default function LandingPage() {
               >
                 <Link
                   to="/login"
+                  state={{ fromLanding: true }}
                   className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-[4px] bg-accent text-accent-fg hover:bg-accent-hover text-sm font-medium transition-colors"
                 >
                   <span>Get Started</span>
