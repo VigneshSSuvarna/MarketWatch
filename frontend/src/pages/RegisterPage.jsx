@@ -24,7 +24,9 @@ export default function RegisterPage() {
   const [submitting, setSubmitting] = useState(false);
   const [succeeded, setSucceeded] = useState(false);
 
-  const allowLandingView = Boolean(location.state?.fromLanding);
+  const searchParams = new URLSearchParams(location.search);
+  const allowLandingView =
+    Boolean(location.state?.fromLanding) || searchParams.get('from') === 'landing';
 
   // Redirect already-authenticated users away from /register unless explicitly opened from landing
   useEffect(() => {

@@ -125,7 +125,9 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [shakeKey, setShakeKey] = useState(0);
 
-  const allowLandingView = Boolean(location.state?.fromLanding);
+  const searchParams = new URLSearchParams(location.search);
+  const allowLandingView =
+    Boolean(location.state?.fromLanding) || searchParams.get('from') === 'landing';
   const isAdminPortal = selectedDashboard === 'admin';
   const isLockedOut = secondsLeft > 0;
   const requiresCaptcha = securityState.attempts >= CAPTCHA_THRESHOLD;
