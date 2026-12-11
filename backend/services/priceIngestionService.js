@@ -82,8 +82,14 @@ async function triggerMlRetrain(savedDocs = [], affectedPairs = []) {
         commodity: doc.name,
         market: h.marketName,
         modal_price: price,
-        min_price: Number.isFinite(Number(h.minPrice)) && Number(h.minPrice) > 0 ? Number(h.minPrice) : price,
-        max_price: Number.isFinite(Number(h.maxPrice)) && Number(h.maxPrice) > 0 ? Number(h.maxPrice) : price,
+        min_price:
+          Number.isFinite(Number(h.minPrice)) && Number(h.minPrice) > 0
+            ? Number(h.minPrice)
+            : price,
+        max_price:
+          Number.isFinite(Number(h.maxPrice)) && Number(h.maxPrice) > 0
+            ? Number(h.maxPrice)
+            : price,
       });
     }
   }
@@ -92,31 +98,50 @@ async function triggerMlRetrain(savedDocs = [], affectedPairs = []) {
     return null;
   }
 
+  // Wake Render free-tier ML service before sending retrain payload
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 30000);
-    const res = await fetch(`${baseUrl}/retrain`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        pairs: affectedPairs,
-        records: trainingRecords,
-      }),
-      signal: controller.signal,
-    });
-    clearTimeout(timer);
-
-    if (!res.ok) {
-      const errText = await res.text().catch(() => '');
-      console.error(`[ML Retrain] HTTP ${res.status}: ${errText}`);
-      return null;
-    }
-
-    return await res.json();
-  } catch (err) {
-    console.error('[ML Retrain] Failed to trigger retrain:', err.message);
-    return null;
+    await fetch(`${baseUrl}/health`, { signal: AbortSignal.timeout(45000) });
+  } catch {
+    // Proceed to /retrain attempt even if wake ping timed out
   }
+
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      const res = await fetch(`${baseUrl}/retrain`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          pairs: affectedPairs,
+          records: trainingRecords,
+        }),
+        signal: AbortSignal.timeout(60000),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        console.log(`[ML Retrain] Updated ${data.retrainedCount ?? 0} models`);
+        return data;
+      }
+
+      if (res.status === 502 || res.status === 503 || res.status === 504) {
+        console.warn(`[ML Retrain] Attempt ${attempt} received HTTP ${res.status}, retrying in 5s...`);
+        await new Promise((r) => setTimeout(r, 5000));
+        continue;
+      }
+
+      const errText = await res.text().catch(() => '');
+      console.error(`[ML Retrain] HTTP ${res.status}: ${errText.slice(0, 200)}`);
+      return null;
+    } catch (err) {
+      if (attempt === 2) {
+        console.error('[ML Retrain] Failed to trigger retrain:', err.message);
+      } else {
+        await new Promise((r) => setTimeout(r, 5000));
+      }
+    }
+  }
+
+  return null;
 }
 
 /**

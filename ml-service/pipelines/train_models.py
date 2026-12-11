@@ -1,3 +1,4 @@
+import gc
 import json
 import re
 from pathlib import Path
@@ -39,7 +40,7 @@ def build_estimator() -> VotingRegressor:
             (
                 "hgb",
                 HistGradientBoostingRegressor(
-                    max_iter=200,
+                    max_iter=150,
                     learning_rate=0.05,
                     max_depth=5,
                     min_samples_leaf=5,
@@ -49,11 +50,11 @@ def build_estimator() -> VotingRegressor:
             (
                 "rf",
                 RandomForestRegressor(
-                    n_estimators=180,
+                    n_estimators=100,
                     max_depth=8,
                     min_samples_leaf=2,
                     random_state=42,
-                    n_jobs=-1,
+                    n_jobs=1,
                 ),
             ),
             (
@@ -62,6 +63,7 @@ def build_estimator() -> VotingRegressor:
             ),
         ],
         weights=[0.45, 0.35, 0.20],
+        n_jobs=1,
     )
 
 
@@ -150,7 +152,10 @@ def _train_pair_group(commodity: str, market: str, grp: pd.DataFrame) -> dict | 
         .assign(date=lambda d: d["date"].dt.strftime("%Y-%m-%d"))
         .to_dict(orient="records"),
     }
-    joblib.dump(artifact, artifact_path)
+    joblib.dump(artifact, artifact_path, compress=3)
+
+    del model, full_model
+    gc.collect()
 
     print(
         f"[train_models] {commodity} ({market}) -> "
@@ -175,11 +180,15 @@ def train_all(
     MODEL_STORE_DIR.mkdir(parents=True, exist_ok=True)
 
     if df is None:
-        if not FEATURES_FILE.exists():
-            df = run_prepare()
-        else:
+        if FEATURES_FILE.exists():
             df = pd.read_csv(FEATURES_FILE)
             df["date"] = pd.to_datetime(df["date"])
+            required_cols = set(FEATURE_COLS) | {"target_delta"}
+            if not required_cols.issubset(df.columns):
+                print("[train_models] Stale features.csv schema detected; regenerating...")
+                df = run_prepare()
+        else:
+            df = run_prepare()
 
     registry = {"models": {}}
     if target_pairs and REGISTRY_FILE.exists():
