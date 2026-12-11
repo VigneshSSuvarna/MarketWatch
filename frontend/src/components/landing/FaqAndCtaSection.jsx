@@ -112,6 +112,7 @@ export default function FaqAndCtaSection({ showFaq = true }) {
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
               <Link
                 to="/login"
+                state={{ fromLanding: true }}
                 className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-[4px] bg-accent text-accent-fg hover:bg-accent-hover text-sm font-medium transition-colors"
               >
                 <span>Get Started</span>
@@ -120,6 +121,7 @@ export default function FaqAndCtaSection({ showFaq = true }) {
 
               <Link
                 to="/register"
+                state={{ fromLanding: true }}
                 className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-[4px] border border-line bg-surface text-ink hover:bg-surface-elevated hover:border-line-strong text-sm font-medium transition-colors"
               >
                 Create account

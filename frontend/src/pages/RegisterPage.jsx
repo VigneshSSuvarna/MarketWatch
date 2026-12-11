@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import { AlertTriangle, CheckCircle2, Lock, Mail, ShieldAlert, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -11,6 +11,7 @@ import { errorShake, listItem } from '../lib/motion';
 export default function RegisterPage() {
   const { user, loading: authLoading, register } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const prefersReduced = useReducedMotion();
 
   const [name, setName] = useState('');
@@ -23,12 +24,14 @@ export default function RegisterPage() {
   const [submitting, setSubmitting] = useState(false);
   const [succeeded, setSucceeded] = useState(false);
 
-  // Redirect already-authenticated users away from /register using replace
+  const allowLandingView = Boolean(location.state?.fromLanding);
+
+  // Redirect already-authenticated users away from /register unless explicitly opened from landing
   useEffect(() => {
-    if (authLoading || !user || submitting || succeeded) return;
+    if (authLoading || !user || submitting || succeeded || allowLandingView) return;
     const defaultDest = user.role === 'admin' ? '/admin/dashboard' : '/dashboard';
-    navigate(defaultDest, { replace: true });
-  }, [user, authLoading, submitting, succeeded, navigate]);
+    navigate(defaultDest, { replace: true, state: null });
+  }, [user, authLoading, submitting, succeeded, allowLandingView, navigate]);
 
   const handlePasswordKeyEvent = (e) => {
     if (typeof e.getModifierState === 'function') {
@@ -81,7 +84,7 @@ export default function RegisterPage() {
       setSubmitting(false);
       setSucceeded(true);
       setTimeout(() => {
-        navigate('/dashboard', { replace: true });
+        navigate('/dashboard', { replace: true, state: null });
       }, prefersReduced ? 50 : 320);
     } catch (err) {
       setSubmitting(false);
@@ -95,7 +98,7 @@ export default function RegisterPage() {
     }
   };
 
-  if (authLoading || (user && !succeeded)) {
+  if (authLoading || (user && !succeeded && !allowLandingView)) {
     return null;
   }
 
