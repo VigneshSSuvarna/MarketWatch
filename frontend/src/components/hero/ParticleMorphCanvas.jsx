@@ -1,41 +1,27 @@
 import { useEffect, useRef } from 'react';
 import { useTheme } from '../../context/ThemeContext';
-import { sampleAllShapes } from './shapes';
+import { SHAPES, sampleAllShapes } from './shapes';
 
-const LOOP_DURATION = 12.0;
-
-// Timeline segments in seconds: [start, end, fromState, toState]
-// State -1 = ambient nebula, 0..3 = SHAPES index (tomato, carrot, chilli, chart)
-const TIMELINE = [
-  [0.0, 0.9, -1, -1],
-  [0.9, 2.0, -1, 0],
-  [2.0, 3.3, 0, 0],
-  [3.3, 4.3, 0, 1],
-  [4.3, 5.6, 1, 1],
-  [5.6, 6.6, 1, 2],
-  [6.6, 7.9, 2, 2],
-  [7.9, 8.9, 2, 3],
-  [8.9, 10.2, 3, 3],
-  [10.2, 11.3, 3, -1],
-  [11.3, 12.0, -1, -1],
-];
+const SLOT_DURATION = 8.0; // ~8 seconds per vegetable
+const HOLD_DURATION = 6.4; // 6.4s hold, 1.6s morph to next vegetable
+const LOOP_DURATION = SHAPES.length * SLOT_DURATION;
 
 const DARK_AMBIENT_COLORS = [
-  [20, 184, 166],  // #14b8a6
-  [45, 212, 191],  // #2dd4bf
-  [94, 234, 212],  // #5eead4
-  [56, 189, 248],  // #38bdf8
-  [167, 243, 208], // #a7f3d0
-  [241, 245, 249], // near-white
+  [20, 184, 166],
+  [45, 212, 191],
+  [94, 234, 212],
+  [56, 189, 248],
+  [167, 243, 208],
+  [241, 245, 249],
 ];
 
 const LIGHT_AMBIENT_COLORS = [
-  [13, 148, 136],  // #0d9488
-  [15, 118, 110],  // #0f766e
-  [5, 150, 105],   // #059669
-  [2, 132, 199],   // #0284c7
-  [234, 88, 12],   // #ea580c
-  [51, 65, 85],    // #334155
+  [13, 148, 136],
+  [15, 118, 110],
+  [5, 150, 105],
+  [2, 132, 199],
+  [234, 88, 12],
+  [51, 65, 85],
 ];
 
 function createSoftSprite() {
@@ -54,8 +40,11 @@ function createSoftSprite() {
   return sprite;
 }
 
-function getInitialParticleCount(width) {
+function getInitialParticleCount(width, compact) {
   const isMobile = width < 768;
+  if (compact) {
+    return isMobile ? 900 : 1800;
+  }
   if (isMobile) return 3500;
   const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 8 : 8;
   if (cores <= 4) return 5500;
@@ -66,11 +55,20 @@ function clamp(v, min, max) {
   return v < min ? min : v > max ? max : v;
 }
 
-export default function ParticleMorphCanvas({ className = '' }) {
+export default function ParticleMorphCanvas({
+  className = '',
+  compact = false,
+  onActiveShapeChange,
+}) {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
+  const shapeCallbackRef = useRef(onActiveShapeChange);
   const { theme } = useTheme();
   const isDark = theme === 'dark';
+
+  useEffect(() => {
+    shapeCallbackRef.current = onActiveShapeChange;
+  }, [onActiveShapeChange]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -92,10 +90,9 @@ export default function ParticleMorphCanvas({ className = '' }) {
     let height = container.clientHeight || window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    const maxCount = getInitialParticleCount(width);
+    const maxCount = getInitialParticleCount(width, compact);
     let activeCount = maxCount;
 
-    // Typed arrays for particle state (no per-frame object allocations)
     const ambNormX = new Float32Array(maxCount);
     const ambNormY = new Float32Array(maxCount);
     const zDepth = new Float32Array(maxCount);
@@ -113,19 +110,17 @@ export default function ParticleMorphCanvas({ className = '' }) {
     const ambientPalette = isDark ? DARK_AMBIENT_COLORS : LIGHT_AMBIENT_COLORS;
 
     for (let i = 0; i < maxCount; i++) {
-      // Slightly bias ambient nebula toward center-right on desktop while covering full viewport
       ambNormX[i] = Math.random();
       ambNormY[i] = Math.random();
       zDepth[i] = Math.random();
       twinklePhase[i] = Math.random() * Math.PI * 2;
-      twinkleCycles[i] = 1 + Math.floor(Math.random() * 3);
+      twinkleCycles[i] = 1 + Math.floor(Math.random() * 4);
       delayArr[i] = Math.random();
-      driftAmpX[i] = 10 + Math.random() * 28;
-      driftAmpY[i] = 10 + Math.random() * 28;
-      driftCyclesX[i] = 1 + Math.floor(Math.random() * 2);
-      driftCyclesY[i] = 1 + Math.floor(Math.random() * 2);
+      driftAmpX[i] = 8 + Math.random() * 24;
+      driftAmpY[i] = 8 + Math.random() * 24;
+      driftCyclesX[i] = 1 + Math.floor(Math.random() * 3);
+      driftCyclesY[i] = 1 + Math.floor(Math.random() * 3);
 
-      // Weight toward teal/sky/mint, fewer near-white
       const roll = Math.random();
       const colorIdx =
         roll < 0.25 ? 0 : roll < 0.5 ? 1 : roll < 0.72 ? 2 : roll < 0.86 ? 3 : roll < 0.95 ? 4 : 5;
@@ -159,50 +154,97 @@ export default function ParticleMorphCanvas({ className = '' }) {
       updateCanvasSize();
       shapes = sampleAllShapes(maxCount, isDark ? 'dark' : 'light');
       if (prefersReduced) {
-        renderFrame(2.6);
+        renderFrame(0);
       }
     });
     resizeObserver.observe(container);
 
+    // Smooth mouse parallax state
+    let targetPtrX = 0;
+    let targetPtrY = 0;
+    let ptrX = 0;
+    let ptrY = 0;
+
+    const handlePointerMove = (e) => {
+      if (prefersReduced || compact) return;
+      targetPtrX = clamp((e.clientX / (window.innerWidth || 1) - 0.5) * 2, -1, 1);
+      targetPtrY = clamp((e.clientY / (window.innerHeight || 1) - 0.5) * 2, -1, 1);
+    };
+
+    if (!compact && typeof window !== 'undefined') {
+      window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    }
+
     let isVisible = true;
     let isTabVisible = typeof document !== 'undefined' ? !document.hidden : true;
     let rafId = null;
-    let startTime = performance.now();
+    const startTime = performance.now();
     let lastFrameTime = startTime;
     let slowFrameAccum = 0;
     let slowFrameCount = 0;
+    let lastEmittedShapeIdx = -1;
 
     const renderFrame = (t) => {
-      const isMobile = width < 768;
-      const shapeCenterX = isMobile ? width * 0.5 : width * 0.74;
-      const shapeCenterY = isMobile ? height * 0.52 : height * 0.5;
-      const shapeScale = isMobile
-        ? Math.min(width * 0.78, height * 0.44)
-        : Math.min(height * 0.56, width * 0.42);
+      // Smoothly lerp mouse parallax
+      ptrX += (targetPtrX - ptrX) * 0.06;
+      ptrY += (targetPtrY - ptrY) * 0.06;
 
-      // Find current timeline segment
-      let seg = TIMELINE[0];
-      for (let s = 0; s < TIMELINE.length; s++) {
-        if (t >= TIMELINE[s][0] && t <= TIMELINE[s][1]) {
-          seg = TIMELINE[s];
-          break;
+      const isMobile = width < 768;
+      const shapeCenterX = compact
+        ? width * 0.5
+        : isMobile
+          ? width * 0.5
+          : width * 0.74 + ptrX * 14;
+      const shapeCenterY = compact
+        ? height * 0.5
+        : isMobile
+          ? height * 0.52
+          : height * 0.5 + ptrY * 10;
+      const shapeScale = compact
+        ? Math.min(width * 0.65, height * 0.78)
+        : isMobile
+          ? Math.min(width * 0.78, height * 0.44)
+          : Math.min(height * 0.56, width * 0.42);
+
+      // Determine active shape & morph state
+      let fromIdx = 0;
+      let toIdx = 0;
+      let isTransition = false;
+      let progress = 1;
+
+      if (!compact) {
+        const slot = Math.floor(t / SLOT_DURATION) % SHAPES.length;
+        const slotT = t - slot * SLOT_DURATION;
+        fromIdx = slot;
+        toIdx = slot;
+        if (slotT > HOLD_DURATION) {
+          isTransition = true;
+          toIdx = (slot + 1) % SHAPES.length;
+          progress = (slotT - HOLD_DURATION) / (SLOT_DURATION - HOLD_DURATION);
+        }
+        const displayIdx = isTransition && progress > 0.45 ? toIdx : fromIdx;
+        if (displayIdx !== lastEmittedShapeIdx) {
+          lastEmittedShapeIdx = displayIdx;
+          shapeCallbackRef.current?.(SHAPES[displayIdx]);
         }
       }
 
-      const tStart = seg[0];
-      const tEnd = seg[1];
-      const fromState = seg[2];
-      const toState = seg[3];
-      const isTransition = fromState !== toState;
-      const progress = isTransition ? (t - tStart) / (tEnd - tStart) : 1;
-
       const phaseNorm = (t / LOOP_DURATION) * Math.PI * 2;
+      // Gentle slow rotation of the point cloud
+      const rotAngle = compact
+        ? Math.sin(phaseNorm * 3) * 0.04
+        : Math.sin(phaseNorm * SHAPES.length) * 0.075 + ptrX * 0.05;
+      const cosR = Math.cos(rotAngle);
+      const sinR = Math.sin(rotAngle);
 
       ctx.clearRect(0, 0, width, height);
       ctx.globalCompositeOperation = isDark ? 'lighter' : 'source-over';
 
-      const fromShape = fromState >= 0 ? shapes[fromState] : null;
-      const toShape = toState >= 0 ? shapes[toState] : null;
+      const fromShape = shapes[fromIdx];
+      const toShape = shapes[toIdx];
+
+      // Reserve ~14% of particles as ambient background stars/nebula on desktop hero
+      const ambientCutoff = compact ? 0.05 : 0.14;
 
       for (let i = 0; i < activeCount; i++) {
         const z = zDepth[i];
@@ -210,91 +252,79 @@ export default function ParticleMorphCanvas({ className = '' }) {
 
         const ambX =
           ambNormX[i] * width +
-          Math.sin(phaseNorm * driftCyclesX[i] + twinklePhase[i]) * driftAmpX[i] * (0.4 + z * 0.6);
+          Math.sin(phaseNorm * driftCyclesX[i] * 2 + twinklePhase[i]) * driftAmpX[i] * (0.4 + z * 0.6) +
+          ptrX * (6 + z * 18);
         const ambY =
           ambNormY[i] * height +
-          Math.cos(phaseNorm * driftCyclesY[i] + twinklePhase[i]) * driftAmpY[i] * (0.4 + z * 0.6);
-
-        let sx = ambX;
-        let sy = ambY;
-        let sr = ambR[i];
-        let sg = ambG[i];
-        let sb = ambB[i];
-        let sShapeWeight = 0;
-
-        if (fromShape) {
-          sx = shapeCenterX + fromShape.nx[i] * shapeScale;
-          sy = shapeCenterY + fromShape.ny[i] * shapeScale;
-          sr = fromShape.r[i];
-          sg = fromShape.g[i];
-          sb = fromShape.b[i];
-          sShapeWeight = 1;
-        }
-
-        let tx = ambX;
-        let ty = ambY;
-        let tr = ambR[i];
-        let tg = ambG[i];
-        let tb = ambB[i];
-        let tShapeWeight = 0;
-
-        if (toShape) {
-          tx = shapeCenterX + toShape.nx[i] * shapeScale;
-          ty = shapeCenterY + toShape.ny[i] * shapeScale;
-          tr = toShape.r[i];
-          tg = toShape.g[i];
-          tb = toShape.b[i];
-          tShapeWeight = 1;
-        }
+          Math.cos(phaseNorm * driftCyclesY[i] * 2 + twinklePhase[i]) * driftAmpY[i] * (0.4 + z * 0.6) +
+          ptrY * (6 + z * 14);
 
         let px;
         let py;
         let cr;
         let cg;
         let cb;
-        let shapeWeight;
+        let shapeWeight = 1;
 
-        if (isTransition) {
-          const u = clamp((progress - delay * 0.35) / 0.65, 0, 1);
-          const e = u * u * (3 - 2 * u);
-
-          const dx = tx - sx;
-          const dy = ty - sy;
-          const dist = Math.hypot(dx, dy) || 1;
-          const perpX = -dy / dist;
-          const perpY = dx / dist;
-          const swirl = Math.sin(Math.PI * e) * 90 * (delay - 0.5) * 2;
-
-          px = sx + dx * e + perpX * swirl;
-          py = sy + dy * e + perpY * swirl;
-          cr = sr + (tr - sr) * e;
-          cg = sg + (tg - sg) * e;
-          cb = sb + (tb - sb) * e;
-          shapeWeight = sShapeWeight + (tShapeWeight - sShapeWeight) * e;
+        if (i < activeCount * ambientCutoff) {
+          px = ambX;
+          py = ambY;
+          cr = ambR[i];
+          cg = ambG[i];
+          cb = ambB[i];
+          shapeWeight = 0;
         } else {
-          px = tx;
-          py = ty;
-          cr = tr;
-          cg = tg;
-          cb = tb;
-          shapeWeight = tShapeWeight;
+          const fnx = fromShape.nx[i];
+          const fny = fromShape.ny[i];
+          const rfx = fnx * cosR - fny * sinR;
+          const rfy = fnx * sinR + fny * cosR;
+          const sx = shapeCenterX + rfx * shapeScale + ptrX * z * 10;
+          const sy = shapeCenterY + rfy * shapeScale + ptrY * z * 8;
+
+          if (isTransition) {
+            const tnx = toShape.nx[i];
+            const tny = toShape.ny[i];
+            const rtx = tnx * cosR - tny * sinR;
+            const rty = tnx * sinR + tny * cosR;
+            const tx = shapeCenterX + rtx * shapeScale + ptrX * z * 10;
+            const ty = shapeCenterY + rty * shapeScale + ptrY * z * 8;
+
+            const u = clamp((progress - delay * 0.35) / 0.65, 0, 1);
+            const e = u * u * (3 - 2 * u);
+
+            const dx = tx - sx;
+            const dy = ty - sy;
+            const dist = Math.hypot(dx, dy) || 1;
+            const perpX = -dy / dist;
+            const perpY = dx / dist;
+            const swirl = Math.sin(Math.PI * e) * 85 * (delay - 0.5) * 2;
+
+            px = sx + dx * e + perpX * swirl;
+            py = sy + dy * e + perpY * swirl;
+            cr = fromShape.r[i] + (toShape.r[i] - fromShape.r[i]) * e;
+            cg = fromShape.g[i] + (toShape.g[i] - fromShape.g[i]) * e;
+            cb = fromShape.b[i] + (toShape.b[i] - fromShape.b[i]) * e;
+          } else {
+            px = sx;
+            py = sy;
+            cr = fromShape.r[i];
+            cg = fromShape.g[i];
+            cb = fromShape.b[i];
+          }
+
+          // Gentle living breath/jitter inside formed shapes
+          const jitterAmp = compact ? 1.5 + z * 1.5 : 2 + z * 2.8;
+          px += Math.sin(phaseNorm * 12 + twinklePhase[i] * 2) * jitterAmp;
+          py += Math.cos(phaseNorm * 8 + twinklePhase[i] * 3) * jitterAmp;
         }
 
-        // Subtle living breath/jitter inside formed shapes (integer cycles -> seamless)
-        if (shapeWeight > 0.01) {
-          const jitterAmp = (2 + z * 3) * shapeWeight;
-          px += Math.sin(phaseNorm * 3 + twinklePhase[i] * 2) * jitterAmp;
-          py += Math.cos(phaseNorm * 2 + twinklePhase[i] * 3) * jitterAmp;
-        }
-
-        // Twinkle + brightness scaling (ambient ~0.38, shape ~1.3)
-        const twinkle = 0.72 + 0.28 * Math.sin(phaseNorm * twinkleCycles[i] + twinklePhase[i]);
-        const brightness = 0.38 + (1.3 - 0.38) * shapeWeight;
+        const twinkle = 0.72 + 0.28 * Math.sin(phaseNorm * twinkleCycles[i] * 4 + twinklePhase[i]);
+        const brightness = 0.38 + (1.28 - 0.38) * shapeWeight;
         const depthAlpha = 0.35 + z * 0.65;
         const alpha = clamp(
-          (isDark ? 0.58 : 0.68) * brightness * twinkle * depthAlpha,
+          (isDark ? 0.56 : 0.68) * brightness * twinkle * depthAlpha,
           0.08,
-          isDark ? 0.95 : 0.92
+          isDark ? 0.94 : 0.9
         );
 
         const rInt = cr | 0;
@@ -302,9 +332,8 @@ export default function ParticleMorphCanvas({ className = '' }) {
         const bInt = cb | 0;
 
         if (z < 0.42) {
-          // Far particle: soft pre-rendered radial sprite + subtle core
           const spriteSize = 6 + (1 - z) * 10;
-          ctx.globalAlpha = alpha * (isDark ? 0.42 : 0.22);
+          ctx.globalAlpha = alpha * (isDark ? 0.4 : 0.2);
           ctx.drawImage(
             softSprite,
             px - spriteSize * 0.5,
@@ -316,7 +345,6 @@ export default function ParticleMorphCanvas({ className = '' }) {
           ctx.fillStyle = `rgb(${rInt},${gInt},${bInt})`;
           ctx.fillRect(px - 0.75, py - 0.75, 1.5, 1.5);
         } else {
-          // Near particle: sharp 1-2px dot
           const dotSize = z > 0.8 ? 2 : 1.4;
           ctx.globalAlpha = alpha;
           ctx.fillStyle = `rgb(${rInt},${gInt},${bInt})`;
@@ -324,14 +352,13 @@ export default function ParticleMorphCanvas({ className = '' }) {
         }
       }
 
-      // Cheap downscaled bloom pass
       if (bloomCtx && bloomCanvas.width > 0 && bloomCanvas.height > 0) {
         bloomCtx.clearRect(0, 0, bloomCanvas.width, bloomCanvas.height);
         bloomCtx.drawImage(canvas, 0, 0, bloomCanvas.width, bloomCanvas.height);
 
         ctx.save();
         ctx.globalCompositeOperation = isDark ? 'lighter' : 'source-over';
-        ctx.globalAlpha = isDark ? 0.32 : 0.1;
+        ctx.globalAlpha = isDark ? 0.3 : 0.1;
         ctx.filter = 'blur(8px)';
         ctx.drawImage(bloomCanvas, 0, 0, width, height);
         ctx.restore();
@@ -350,7 +377,6 @@ export default function ParticleMorphCanvas({ className = '' }) {
       const dt = now - lastFrameTime;
       lastFrameTime = now;
 
-      // Auto-degrade if average frame time > 24ms for ~1s
       if (dt > 0 && dt < 250) {
         slowFrameAccum += dt;
         slowFrameCount += 1;
@@ -371,7 +397,7 @@ export default function ParticleMorphCanvas({ className = '' }) {
 
     const startLoop = () => {
       if (prefersReduced) {
-        renderFrame(2.6);
+        renderFrame(0);
         return;
       }
       if (!rafId && isVisible && isTabVisible) {
@@ -418,8 +444,11 @@ export default function ParticleMorphCanvas({ className = '' }) {
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       document.removeEventListener('visibilitychange', handleVisibility);
+      if (!compact && typeof window !== 'undefined') {
+        window.removeEventListener('pointermove', handlePointerMove);
+      }
     };
-  }, [isDark]);
+  }, [isDark, compact]);
 
   return (
     <div
@@ -430,7 +459,9 @@ export default function ParticleMorphCanvas({ className = '' }) {
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className="block w-full h-full opacity-45 md:opacity-100 transition-opacity duration-300"
+        className={`block w-full h-full transition-opacity duration-300 ${
+          compact ? 'opacity-90' : 'opacity-45 md:opacity-100'
+        }`}
       />
     </div>
   );
