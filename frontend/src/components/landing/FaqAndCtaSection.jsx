@@ -36,60 +36,60 @@ export default function FaqAndCtaSection({ showFaq = true }) {
       {/* FAQ Accordion */}
       {showFaq && (
         <section id="faq" className="relative py-20 sm:py-28 border-b border-line">
-        <div className="max-w-4xl mx-auto px-5 sm:px-8 lg:px-12 space-y-10">
-          <div className="space-y-4">
-            <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-accent">
-              07 · Questions
-            </p>
-            <ScrollRevealHeading
-              primary="Clear answers,"
-              accent="no guesswork."
-              className="text-3xl sm:text-5xl text-ink"
-            />
-          </div>
+          <div className="max-w-4xl mx-auto px-5 sm:px-8 lg:px-12 space-y-10">
+            <div className="space-y-4">
+              <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-accent">
+                07 · Questions
+              </p>
+              <ScrollRevealHeading
+                primary="Clear answers,"
+                accent="no guesswork."
+                className="text-3xl sm:text-5xl text-ink"
+              />
+            </div>
 
-          <div className="divide-y divide-line border-y border-line">
-            {FAQS.map((item, idx) => {
-              const isOpen = openIdx === idx;
-              const panelId = `faq-panel-${idx}`;
-              const btnId = `faq-btn-${idx}`;
-              const cleanAnswer = item.a.replace(/<!--[\s\S]*?-->/g, '').trim();
+            <div className="divide-y divide-line border-y border-line">
+              {FAQS.map((item, idx) => {
+                const isOpen = openIdx === idx;
+                const panelId = `faq-panel-${idx}`;
+                const btnId = `faq-btn-${idx}`;
+                const cleanAnswer = item.a.replace(/<!--[\s\S]*?-->/g, '').trim();
 
-              return (
-                <div key={item.q} className="py-1">
-                  <button
-                    id={btnId}
-                    type="button"
-                    aria-expanded={isOpen}
-                    aria-controls={panelId}
-                    onClick={() => setOpenIdx(isOpen ? -1 : idx)}
-                    className="w-full py-5 flex items-center justify-between gap-4 text-left cursor-pointer group"
-                  >
-                    <span className="text-base sm:text-lg font-medium text-ink group-hover:text-accent transition-colors">
-                      {item.q}
-                    </span>
-                    <ChevronDown
-                      className={`w-4 h-4 text-ink-muted shrink-0 transition-transform duration-200 ${
-                        isOpen ? 'rotate-180 text-accent' : ''
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </button>
-                  <div
-                    id={panelId}
-                    role="region"
-                    aria-labelledby={btnId}
-                    hidden={!isOpen}
-                    className="pb-5 pr-8 text-sm sm:text-base text-ink-muted leading-relaxed"
-                  >
-                    {cleanAnswer}
+                return (
+                  <div key={item.q} className="py-1">
+                    <button
+                      id={btnId}
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      onClick={() => setOpenIdx(isOpen ? -1 : idx)}
+                      className="w-full py-5 flex items-center justify-between gap-4 text-left cursor-pointer group"
+                    >
+                      <span className="text-base sm:text-lg font-medium text-ink group-hover:text-accent transition-colors">
+                        {item.q}
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-ink-muted shrink-0 transition-transform duration-200 ${
+                          isOpen ? 'rotate-180 text-accent' : ''
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                    <div
+                      id={panelId}
+                      role="region"
+                      aria-labelledby={btnId}
+                      hidden={!isOpen}
+                      className="pb-5 pr-8 text-sm sm:text-base text-ink-muted leading-relaxed"
+                    >
+                      {cleanAnswer}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
       )}
 
       {/* Closing CTA with calm compact point cloud */}
@@ -105,13 +105,13 @@ export default function FaqAndCtaSection({ showFaq = true }) {
               className="text-3xl sm:text-5xl text-ink"
             />
             <p className="text-sm sm:text-base text-ink-muted max-w-lg leading-relaxed">
-              Create a free workspace account to explore live mandi dashboards, ML forecast bands,
+              Sign in to your workspace account to explore live mandi dashboards, ML forecast bands,
               and automated price alerts.
             </p>
 
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
               <Link
-                to="/register"
+                to="/login"
                 className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-[4px] bg-accent text-accent-fg hover:bg-accent-hover text-sm font-medium transition-colors"
               >
                 <span>Get Started</span>
@@ -119,10 +119,10 @@ export default function FaqAndCtaSection({ showFaq = true }) {
               </Link>
 
               <Link
-                to="/login"
+                to="/register"
                 className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-[4px] border border-line bg-surface text-ink hover:bg-surface-elevated hover:border-line-strong text-sm font-medium transition-colors"
               >
-                Sign in
+                Create account
               </Link>
             </div>
           </div>

@@ -117,7 +117,7 @@ export default function LandingPage() {
               </button>
 
               <Link
-                to="/register"
+                to="/login"
                 className="inline-flex items-center gap-1.5 h-9 px-4 rounded-[4px] bg-surface border border-line hover:bg-surface-elevated hover:border-line-strong text-ink text-xs sm:text-sm font-medium transition-colors"
               >
                 <span>Get Started</span>
@@ -176,7 +176,7 @@ export default function LandingPage() {
                 style={{ '--stagger-delay': '240ms' }}
               >
                 <Link
-                  to="/register"
+                  to="/login"
                   className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-[4px] bg-accent text-accent-fg hover:bg-accent-hover text-sm font-medium transition-colors"
                 >
                   <span>Get Started</span>
@@ -184,10 +184,10 @@ export default function LandingPage() {
                 </Link>
 
                 <Link
-                  to="/login"
+                  to="/register"
                   className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-[4px] border border-line bg-surface text-ink hover:bg-surface-elevated hover:border-line-strong text-sm font-medium transition-colors"
                 >
-                  Sign in
+                  Create account
                 </Link>
               </div>
             </div>
