@@ -304,6 +304,16 @@ Base URL: `http://localhost:5000/api`. 🔒 means a `Bearer <token>` header is r
 
 </details>
 
+## 🎨 Landing hero
+
+The public landing page (`/`) renders a full-viewport 2D particle morph canvas ([`ParticleMorphCanvas.jsx`](frontend/src/components/hero/ParticleMorphCanvas.jsx)) that drifts as a glowing nebula and seamlessly morphs between crops and a rising price chart in a 12-second loop.
+
+**How to add a new shape:**
+
+1. Open `frontend/src/components/hero/shapes.js`.
+2. Add a draw function `drawMyShape(ctx, size, mode, palettes)` that renders both the `'outline'` (stroke-only) and `'fill'` passes on an `800×800` canvas.
+3. Append `{ id: 'my-shape', label: 'My Shape', draw: drawMyShape }` to the exported `SHAPES` array, and add its hold/morph window to `TIMELINE` in `ParticleMorphCanvas.jsx`.
+
 ## 🧪 Scripts
 
 | Where | Command | Purpose |

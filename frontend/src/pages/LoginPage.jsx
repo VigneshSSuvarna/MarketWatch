@@ -12,13 +12,13 @@ const DASHBOARD_OPTIONS = [
     value: 'user',
     label: 'User Dashboard',
     icon: User,
-    redirectTo: '/',
+    redirectTo: '/dashboard',
   },
   {
     value: 'admin',
     label: 'Admin Dashboard',
     icon: ShieldCheck,
-    redirectTo: '/admin/dashboard', // Match the route for AdminDashboardPage in App.jsx
+    redirectTo: '/admin/dashboard',
   },
 ];
 
@@ -62,7 +62,6 @@ export default function LoginPage() {
 
     setSubmitting(true);
     try {
-      // Adjust arguments if your AuthContext.login expects (email, password) instead of an object
       const res = await login({ email: email.trim(), password });
       const loggedInUser = res?.user || res;
 
@@ -80,7 +79,10 @@ export default function LoginPage() {
 
       toast({ message: 'Signed in successfully', tone: 'success' });
       const from = location.state?.from?.pathname;
-      const target = from && !from.startsWith('/admin') ? from : '/';
+      const target =
+        from && from !== '/' && from !== '/welcome' && !from.startsWith('/admin')
+          ? from
+          : '/dashboard';
       navigate(target, { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || 'Invalid email or password.');

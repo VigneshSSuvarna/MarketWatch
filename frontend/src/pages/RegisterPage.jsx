@@ -51,7 +51,7 @@ export default function RegisterPage() {
       setSubmitting(false);
       setSucceeded(true);
       setTimeout(() => {
-        navigate('/', { replace: true });
+        navigate('/dashboard', { replace: true });
       }, prefersReduced ? 50 : 320);
     } catch (err) {
       setSubmitting(false);

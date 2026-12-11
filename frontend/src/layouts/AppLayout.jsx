@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
@@ -8,11 +8,14 @@ export default function AppLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
   const { user } = useAuth();
+  const routeKey = `${location.pathname}${location.hash}`;
+  const [prevRouteKey, setPrevRouteKey] = useState(routeKey);
 
   // Automatically close the sidebar drawer on route or hash change
-  useEffect(() => {
+  if (routeKey !== prevRouteKey) {
+    setPrevRouteKey(routeKey);
     setSidebarOpen(false);
-  }, [location.pathname, location.hash]);
+  }
 
   return (
     <div className="min-h-dvh flex flex-col bg-bg text-ink theme-transition relative">

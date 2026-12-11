@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
@@ -39,20 +39,25 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
   const location = useLocation();
 
   const isDrawerOpen = typeof setSidebarOpen === 'function' ? sidebarOpen : internalSidebarOpen;
-  const updateDrawerOpen = (next) => {
-    if (typeof setSidebarOpen === 'function') {
-      setSidebarOpen(next);
-    } else {
-      setInternalSidebarOpen(next);
-    }
-  };
+  const updateDrawerOpen = useCallback(
+    (next) => {
+      if (typeof setSidebarOpen === 'function') {
+        setSidebarOpen(next);
+      } else {
+        setInternalSidebarOpen(next);
+      }
+    },
+    [setSidebarOpen]
+  );
 
-  // Close sidebar drawer on route/hash change when self-managed
-  useEffect(() => {
+  const navRouteKey = `${location.pathname}${location.hash}`;
+  const [prevNavRouteKey, setPrevNavRouteKey] = useState(navRouteKey);
+  if (navRouteKey !== prevNavRouteKey) {
+    setPrevNavRouteKey(navRouteKey);
     if (typeof setSidebarOpen !== 'function') {
       setInternalSidebarOpen(false);
     }
-  }, [location.pathname, location.hash, setSidebarOpen]);
+  }
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -61,7 +66,6 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Poll unread notification count every 60s, pausing when tab is hidden
   useEffect(() => {
     if (!user) return;
     let active = true;
@@ -112,7 +116,7 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleEsc);
     };
-  }, [menuOpen, notifOpen, isDrawerOpen]);
+  }, [menuOpen, notifOpen, isDrawerOpen, updateDrawerOpen]);
 
   const toggleNotifDropdown = async () => {
     const next = !notifOpen;
@@ -154,7 +158,7 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
   const isProfileActive = location.pathname === '/profile' && location.hash !== '#watchlist';
 
   const navLinks = [
-    { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+    { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
     { to: '/alerts', label: 'Alerts', icon: Bell, end: false },
     { to: '/profile', label: 'Profile', icon: User, end: false },
     ...(user?.role === 'admin'
@@ -202,7 +206,7 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
             )}
 
             <Link
-              to="/"
+              to="/welcome"
               className="flex items-center gap-2.5 text-ink font-semibold tracking-tight group"
             >
               <motion.span
@@ -471,7 +475,6 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
       <AnimatePresence>
         {user && isDrawerOpen && (
           <>
-            {/* Backdrop on mobile only so desktop content shifts cleanly and stays interactive */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -482,7 +485,6 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
               className="sm:hidden fixed inset-0 z-40 bg-black/40 backdrop-blur-[1px]"
             />
 
-            {/* Sidebar Panel */}
             <motion.aside
               id="mw-sidebar-drawer"
               aria-label="Primary Sidebar"
@@ -493,10 +495,9 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
               className={`fixed top-0 left-0 bottom-0 w-64 z-50 sm:z-20 border-r border-line bg-surface/95 backdrop-blur-xl shadow-elevated sm:shadow-none flex flex-col justify-between transition-[top] duration-200 ${sidebarTopClass}`}
             >
               <div>
-                {/* Mobile-only Drawer Header */}
                 <div className="sm:hidden h-14 px-4 border-b border-line flex items-center justify-between">
                   <Link
-                    to="/"
+                    to="/welcome"
                     onClick={() => updateDrawerOpen(false)}
                     className="flex items-center gap-2.5 text-ink font-semibold tracking-tight"
                   >
@@ -516,7 +517,6 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
                   </button>
                 </div>
 
-                {/* Sidebar Navigation Links */}
                 <nav aria-label="Primary" className="px-3 py-4 space-y-1.5">
                   {navLinks.map((item) => {
                     const Icon = item.icon;
@@ -548,7 +548,6 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
                 </nav>
               </div>
 
-              {/* Sidebar Footer Logout */}
               <div className="p-3 border-t border-line">
                 <button
                   type="button"
@@ -575,7 +574,7 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
         >
           <div className="grid grid-cols-4 h-16 px-1">
             <NavLink
-              to="/"
+              to="/dashboard"
               end
               className={({ isActive }) =>
                 `relative flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors min-h-[44px] ${
