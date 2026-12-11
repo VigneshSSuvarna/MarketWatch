@@ -121,14 +121,15 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [shakeKey, setShakeKey] = useState(0);
 
+  const allowLandingView = Boolean(location.state?.fromLanding);
   const isAdminPortal = selectedDashboard === 'admin';
   const isLockedOut = secondsLeft > 0;
   const requiresCaptcha = securityState.attempts >= CAPTCHA_THRESHOLD;
   const isAuthenticated = Boolean(user && (token || user._id || user.id || user.email));
 
-  // Immediately bounce authenticated users away from /login (including via Back/Forward buttons)
+  // Bounce authenticated users away from /login unless explicitly opened via Get Started from landing
   useEffect(() => {
-    if (authLoading || !isAuthenticated || submitting) return;
+    if (authLoading || !isAuthenticated || submitting || allowLandingView) return;
     const dest = getAuthenticatedDestination(
       user,
       selectedDashboard,
@@ -140,11 +141,20 @@ export default function LoginPage() {
       // ignore history errors
     }
     navigate(dest, { replace: true });
-  }, [authLoading, isAuthenticated, submitting, user, selectedDashboard, location.state, navigate]);
+  }, [
+    authLoading,
+    isAuthenticated,
+    submitting,
+    allowLandingView,
+    user,
+    selectedDashboard,
+    location.state,
+    navigate,
+  ]);
 
   // Extra popstate listener so browser Back/Forward never leaves user stuck on /login
   useEffect(() => {
-    if (!isAuthenticated) return;
+    if (!isAuthenticated || allowLandingView) return;
     const onPopState = () => {
       const dest = getAuthenticatedDestination(
         user,
@@ -155,7 +165,7 @@ export default function LoginPage() {
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, [isAuthenticated, user, selectedDashboard, location.state, navigate]);
+  }, [isAuthenticated, allowLandingView, user, selectedDashboard, location.state, navigate]);
 
   // Countdown timer for temporary brute-force lockout
   useEffect(() => {
@@ -308,7 +318,7 @@ export default function LoginPage() {
     }
   };
 
-  if (authLoading || isAuthenticated) {
+  if (authLoading || (isAuthenticated && !allowLandingView)) {
     return null;
   }
 

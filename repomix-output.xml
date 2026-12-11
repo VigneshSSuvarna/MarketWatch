@@ -840,112 +840,6 @@ async function sendMail({ to, subject, text, html }) {
 module.exports = { sendMail, isSmtpConfigured };
 </file>
 
-<file path="backend/utils/validation.js">
-const { z } = require('zod');
-
-const passwordPolicy = z
-  .string()
-  .min(8, 'Password must be at least 8 characters')
-  .regex(/[A-Za-z]/, 'Password must contain at least one letter')
-  .regex(/[0-9]/, 'Password must contain at least one number');
-
-const registerSchema = z.object({
-  name: z.string().trim().min(1, 'Name is required').max(80, 'Name is too long'),
-  email: z.string().trim().email('Valid email is required'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
-});
-
-const loginSchema = z.object({
-  email: z.string().trim().email('Valid email is required'),
-  password: z.string().min(1, 'Password is required'),
-});
-
-const MAX_AVATAR_DATA_URL_BYTES = 210000; // ~150 KB binary in base64
-
-const avatarSchema = z
-  .string()
-  .refine(
-    (val) => {
-      if (val === '') return true;
-      const match = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/i.test(val);
-      return match && val.length <= MAX_AVATAR_DATA_URL_BYTES;
-    },
-    { message: 'Avatar must be a PNG, JPEG, or WEBP image under 150 KB' }
-  );
-
-const profileSchema = z.object({
-  name: z.string().trim().min(1, 'Name cannot be empty').max(80, 'Name is too long').optional(),
-  phone: z.string().trim().max(20, 'Phone number is too long').optional(),
-  state: z.string().trim().max(60, 'State is too long').optional(),
-  district: z.string().trim().max(60, 'District is too long').optional(),
-  bio: z.string().trim().max(160, 'Bio must be 160 characters or less').optional(),
-  userType: z.enum(['farmer', 'trader', 'household', 'other']).optional(),
-  avatarColor: z
-    .string()
-    .trim()
-    .regex(/^#[0-9A-Fa-f]{6}$/, 'Invalid avatar color')
-    .optional(),
-  avatar: avatarSchema.optional(),
-});
-
-const preferencesSchema = z.object({
-  defaultMarket: z.string().trim().max(80).optional(),
-  defaultHorizon: z.union([z.literal(7), z.literal(14)]).optional(),
-  unitPreference: z.enum(['kg', 'quintal']).optional(),
-  compactTables: z.boolean().optional(),
-  notifications: z
-    .object({
-      inApp: z.boolean().optional(),
-      email: z.boolean().optional(),
-      priceAlerts: z.boolean().optional(),
-      weeklyDigest: z.boolean().optional(),
-    })
-    .optional(),
-});
-
-const changePasswordSchema = z.object({
-  currentPassword: z.string().min(1, 'Current password is required'),
-  newPassword: passwordPolicy,
-});
-
-const forgotPasswordSchema = z.object({
-  email: z.string().trim().email('Valid email is required'),
-});
-
-const resetPasswordSchema = z.object({
-  token: z.string().trim().min(1, 'Reset token is required'),
-  password: passwordPolicy,
-});
-
-const deleteAccountSchema = z.object({
-  password: z.string().min(1, 'Password confirmation is required'),
-});
-
-function validateBody(schema, body) {
-  const parsed = schema.safeParse(body || {});
-  if (!parsed.success) {
-    const firstIssue = parsed.error.issues[0];
-    return {
-      ok: false,
-      message: firstIssue?.message || 'Invalid request data',
-    };
-  }
-  return { ok: true, data: parsed.data };
-}
-
-module.exports = {
-  registerSchema,
-  loginSchema,
-  profileSchema,
-  preferencesSchema,
-  changePasswordSchema,
-  forgotPasswordSchema,
-  resetPasswordSchema,
-  deleteAccountSchema,
-  validateBody,
-};
-</file>
-
 <file path="frontend/public/icons.svg">
 <svg xmlns="http://www.w3.org/2000/svg">
   <symbol id="bluesky-icon" viewBox="0 0 16 17">
@@ -1303,217 +1197,6 @@ export default function Stagger({
     >
       {children}
     </motion.div>
-  );
-}
-</file>
-
-<file path="frontend/src/components/profile/EditProfileModal.jsx">
-import { useState } from 'react';
-import { Upload, X } from 'lucide-react';
-import { Avatar, Button, Input, Modal, Select, Textarea, useToast } from '../ui';
-import { profileService } from '../../services/profileService';
-
-const AVATAR_COLORS = [
-  '#14b8a6',
-  '#059669',
-  '#0284c7',
-  '#6366f1',
-  '#d97706',
-  '#e11d48',
-];
-
-const MAX_FILE_BYTES = 150 * 1024;
-const ALLOWED_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
-
-export default function EditProfileModal({ open, onClose, user, onSaved }) {
-  const { toast } = useToast();
-  const [name, setName] = useState(user?.name || '');
-  const [phone, setPhone] = useState(user?.phone || '');
-  const [state, setState] = useState(user?.state || '');
-  const [district, setDistrict] = useState(user?.district || '');
-  const [userType, setUserType] = useState(user?.userType || 'farmer');
-  const [bio, setBio] = useState(user?.bio || '');
-  const [avatarColor, setAvatarColor] = useState(user?.avatarColor || '#14b8a6');
-  const [avatar, setAvatar] = useState(user?.avatar || '');
-  const [errors, setErrors] = useState({});
-  const [saving, setSaving] = useState(false);
-
-  const handleFileChange = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!ALLOWED_TYPES.includes(file.type)) {
-      setErrors((p) => ({ ...p, avatar: 'Only PNG, JPEG, or WEBP images are allowed.' }));
-      return;
-    }
-    if (file.size > MAX_FILE_BYTES) {
-      setErrors((p) => ({ ...p, avatar: 'Image must be 150 KB or smaller.' }));
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      setAvatar(String(reader.result || ''));
-      setErrors((p) => ({ ...p, avatar: '' }));
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const nextErrors = {};
-    if (!name.trim()) nextErrors.name = 'Name is required.';
-    if (bio.length > 160) nextErrors.bio = 'Bio must be 160 characters or less.';
-    if (Object.keys(nextErrors).length) {
-      setErrors(nextErrors);
-      return;
-    }
-
-    setSaving(true);
-    try {
-      const res = await profileService.updateProfile({
-        name: name.trim(),
-        phone: phone.trim(),
-        state: state.trim(),
-        district: district.trim(),
-        userType,
-        bio: bio.trim(),
-        avatarColor,
-        avatar,
-      });
-      onSaved?.(res.user);
-      toast({ message: 'Profile updated', tone: 'success' });
-      onClose();
-    } catch (err) {
-      toast({
-        message: err.response?.data?.message || 'Failed to update profile',
-        tone: 'error',
-      });
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title="Edit Profile"
-      description="Update your personal details, role, and avatar."
-      size="md"
-    >
-      <form onSubmit={handleSubmit} noValidate className="space-y-4">
-        <div className="flex items-center gap-4">
-          <Avatar name={name} src={avatar} color={avatarColor} size="lg" />
-          <div className="space-y-2 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line-strong bg-surface-elevated hover:bg-surface-subtle text-xs font-medium text-ink cursor-pointer">
-                <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-                Upload Photo
-                <input
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  onChange={handleFileChange}
-                  className="sr-only"
-                />
-              </label>
-              {avatar && (
-                <button
-                  type="button"
-                  onClick={() => setAvatar('')}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs text-down hover:bg-down-soft cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" aria-hidden="true" />
-                  Remove
-                </button>
-              )}
-            </div>
-            <p className="text-[11px] text-ink-muted">PNG, JPEG, or WEBP up to 150 KB.</p>
-            {errors.avatar && <p className="text-xs text-down">{errors.avatar}</p>}
-          </div>
-        </div>
-
-        <div className="space-y-1.5">
-          <span className="block text-xs font-medium uppercase tracking-wide text-ink-muted">
-            Avatar Accent Color
-          </span>
-          <div className="flex items-center gap-2">
-            {AVATAR_COLORS.map((hex) => (
-              <button
-                key={hex}
-                type="button"
-                onClick={() => setAvatarColor(hex)}
-                aria-label={`Select color ${hex}`}
-                aria-pressed={avatarColor === hex}
-                style={{ backgroundColor: hex }}
-                className={`w-7 h-7 rounded-full cursor-pointer transition-transform ${
-                  avatarColor === hex ? 'ring-2 ring-offset-2 ring-offset-surface ring-ink scale-110' : 'opacity-80 hover:opacity-100'
-                }`}
-              />
-            ))}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <Input
-            label="Full Name"
-            required
-            value={name}
-            onChange={(e) => {
-              setName(e.target.value);
-              if (errors.name) setErrors((p) => ({ ...p, name: '' }));
-            }}
-            error={errors.name}
-          />
-          <Select
-            label="Account Type"
-            value={userType}
-            onChange={(e) => setUserType(e.target.value)}
-          >
-            <option value="farmer">Farmer</option>
-            <option value="trader">Trader</option>
-            <option value="household">Household</option>
-            <option value="other">Other</option>
-          </Select>
-          <Input
-            label="Phone"
-            type="tel"
-            placeholder="+91 98765 43210"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-          />
-          <Input
-            label="State"
-            placeholder="e.g. Karnataka"
-            value={state}
-            onChange={(e) => setState(e.target.value)}
-          />
-          <Input
-            label="District"
-            placeholder="e.g. Mysuru"
-            value={district}
-            onChange={(e) => setDistrict(e.target.value)}
-            className="sm:col-span-2"
-          />
-        </div>
-
-        <Textarea
-          label="Bio"
-          maxLength={160}
-          placeholder="Tell us what crops or mandis you follow..."
-          value={bio}
-          onChange={(e) => setBio(e.target.value)}
-          error={errors.bio}
-        />
-
-        <div className="flex justify-end gap-2.5 pt-2">
-          <Button variant="secondary" size="sm" onClick={onClose} disabled={saving}>
-            Cancel
-          </Button>
-          <Button type="submit" size="sm" loading={saving}>
-            Save Changes
-          </Button>
-        </div>
-      </form>
-    </Modal>
   );
 }
 </file>
@@ -3141,26 +2824,6 @@ export const profileService = {
 };
 </file>
 
-<file path="frontend/src/services/socket.js">
-import { io } from 'socket.io-client';
-
-function getSocketBaseUrl() {
-  const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-  return apiUrl.replace(/\/api\/?$/, '');
-}
-
-export function createAuthenticatedSocket(token) {
-  if (!token) return null;
-  return io(getSocketBaseUrl(), {
-    auth: { token },
-    autoConnect: true,
-    reconnection: true,
-    reconnectionAttempts: 10,
-    reconnectionDelay: 1500,
-  });
-}
-</file>
-
 <file path="frontend/.gitignore">
 # Logs
 logs
@@ -3544,6 +3207,112 @@ router.get('/:id', getCommodityById);
 module.exports = router;
 </file>
 
+<file path="backend/utils/validation.js">
+const { z } = require('zod');
+
+const passwordPolicy = z
+  .string()
+  .min(8, 'Password must be at least 8 characters')
+  .regex(/[A-Za-z]/, 'Password must contain at least one letter')
+  .regex(/[0-9]/, 'Password must contain at least one number');
+
+const registerSchema = z.object({
+  name: z.string().trim().min(1, 'Name is required').max(80, 'Name is too long'),
+  email: z.string().trim().email('Valid email is required').max(254, 'Email is too long'),
+  password: passwordPolicy,
+});
+
+const loginSchema = z.object({
+  email: z.string().trim().email('Valid email is required'),
+  password: z.string().min(1, 'Password is required'),
+});
+
+const MAX_AVATAR_DATA_URL_BYTES = 210000; // ~150 KB binary in base64
+
+const avatarSchema = z
+  .string()
+  .refine(
+    (val) => {
+      if (val === '') return true;
+      const match = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/i.test(val);
+      return match && val.length <= MAX_AVATAR_DATA_URL_BYTES;
+    },
+    { message: 'Avatar must be a PNG, JPEG, or WEBP image under 150 KB' }
+  );
+
+const profileSchema = z.object({
+  name: z.string().trim().min(1, 'Name cannot be empty').max(80, 'Name is too long').optional(),
+  phone: z.string().trim().max(20, 'Phone number is too long').optional(),
+  state: z.string().trim().max(60, 'State is too long').optional(),
+  district: z.string().trim().max(60, 'District is too long').optional(),
+  bio: z.string().trim().max(160, 'Bio must be 160 characters or less').optional(),
+  userType: z.enum(['farmer', 'trader', 'household', 'other']).optional(),
+  avatarColor: z
+    .string()
+    .trim()
+    .regex(/^#[0-9A-Fa-f]{6}$/, 'Invalid avatar color')
+    .optional(),
+  avatar: avatarSchema.optional(),
+});
+
+const preferencesSchema = z.object({
+  defaultMarket: z.string().trim().max(80).optional(),
+  defaultHorizon: z.union([z.literal(7), z.literal(14)]).optional(),
+  unitPreference: z.enum(['kg', 'quintal']).optional(),
+  compactTables: z.boolean().optional(),
+  notifications: z
+    .object({
+      inApp: z.boolean().optional(),
+      email: z.boolean().optional(),
+      priceAlerts: z.boolean().optional(),
+      weeklyDigest: z.boolean().optional(),
+    })
+    .optional(),
+});
+
+const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, 'Current password is required'),
+  newPassword: passwordPolicy,
+});
+
+const forgotPasswordSchema = z.object({
+  email: z.string().trim().email('Valid email is required'),
+});
+
+const resetPasswordSchema = z.object({
+  token: z.string().trim().min(1, 'Reset token is required'),
+  password: passwordPolicy,
+});
+
+const deleteAccountSchema = z.object({
+  password: z.string().min(1, 'Password confirmation is required'),
+});
+
+function validateBody(schema, body) {
+  const parsed = schema.safeParse(body || {});
+  if (!parsed.success) {
+    const firstIssue = parsed.error.issues[0];
+    return {
+      ok: false,
+      message: firstIssue?.message || 'Invalid request data',
+    };
+  }
+  return { ok: true, data: parsed.data };
+}
+
+module.exports = {
+  registerSchema,
+  loginSchema,
+  profileSchema,
+  preferencesSchema,
+  changePasswordSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
+  deleteAccountSchema,
+  validateBody,
+};
+</file>
+
 <file path="frontend/src/components/landing/landing-motion.css">
 /* Scoped Motion UI styles for the MarketWatch Landing Page (Paper & Ink) */
 
@@ -3726,6 +3495,216 @@ export default function PageTransition({ routeKey, children, className = '' }) {
         {children}
       </motion.main>
     </AnimatePresence>
+  );
+}
+</file>
+
+<file path="frontend/src/components/profile/EditProfileModal.jsx">
+import { useState } from 'react';
+import { Upload, X } from 'lucide-react';
+import { Avatar, Button, Input, Modal, Select, Textarea, useToast } from '../ui';
+import { profileService } from '../../services/profileService';
+
+const AVATAR_COLORS = [
+  '#52525b',
+  '#059669',
+  '#0284c7',
+  '#6366f1',
+  '#d97706',
+  '#e11d48',
+];
+
+const MAX_FILE_BYTES = 150 * 1024;
+const ALLOWED_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+
+export default function EditProfileModal({ open, onClose, user, onSaved }) {
+  const { toast } = useToast();
+  const [name, setName] = useState(user?.name || '');
+  const [phone, setPhone] = useState(user?.phone || '');
+  const [state, setState] = useState(user?.state || '');
+  const [district, setDistrict] = useState(user?.district || '');
+  const [userType, setUserType] = useState(user?.userType || 'farmer');
+  const [bio, setBio] = useState(user?.bio || '');
+const [avatarColor, setAvatarColor] = useState(user?.avatarColor || '#52525b');  const [avatar, setAvatar] = useState(user?.avatar || '');
+  const [errors, setErrors] = useState({});
+  const [saving, setSaving] = useState(false);
+
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      setErrors((p) => ({ ...p, avatar: 'Only PNG, JPEG, or WEBP images are allowed.' }));
+      return;
+    }
+    if (file.size > MAX_FILE_BYTES) {
+      setErrors((p) => ({ ...p, avatar: 'Image must be 150 KB or smaller.' }));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setAvatar(String(reader.result || ''));
+      setErrors((p) => ({ ...p, avatar: '' }));
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const nextErrors = {};
+    if (!name.trim()) nextErrors.name = 'Name is required.';
+    if (bio.length > 160) nextErrors.bio = 'Bio must be 160 characters or less.';
+    if (Object.keys(nextErrors).length) {
+      setErrors(nextErrors);
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const res = await profileService.updateProfile({
+        name: name.trim(),
+        phone: phone.trim(),
+        state: state.trim(),
+        district: district.trim(),
+        userType,
+        bio: bio.trim(),
+        avatarColor,
+        avatar,
+      });
+      onSaved?.(res.user);
+      toast({ message: 'Profile updated', tone: 'success' });
+      onClose();
+    } catch (err) {
+      toast({
+        message: err.response?.data?.message || 'Failed to update profile',
+        tone: 'error',
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="Edit Profile"
+      description="Update your personal details, role, and avatar."
+      size="md"
+    >
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        <div className="flex items-center gap-4">
+          <Avatar name={name} src={avatar} color={avatarColor} size="lg" />
+          <div className="space-y-2 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line-strong bg-surface-elevated hover:bg-surface-subtle text-xs font-medium text-ink cursor-pointer">
+                <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                Upload Photo
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={handleFileChange}
+                  className="sr-only"
+                />
+              </label>
+              {avatar && (
+                <button
+                  type="button"
+                  onClick={() => setAvatar('')}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs text-down hover:bg-down-soft cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  Remove
+                </button>
+              )}
+            </div>
+            <p className="text-[11px] text-ink-muted">PNG, JPEG, or WEBP up to 150 KB.</p>
+            {errors.avatar && <p className="text-xs text-down">{errors.avatar}</p>}
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <span className="block text-xs font-medium uppercase tracking-wide text-ink-muted">
+            Avatar Accent Color
+          </span>
+          <div className="flex items-center gap-2">
+            {AVATAR_COLORS.map((hex) => (
+              <button
+                key={hex}
+                type="button"
+                onClick={() => setAvatarColor(hex)}
+                aria-label={`Select color ${hex}`}
+                aria-pressed={avatarColor === hex}
+                style={{ backgroundColor: hex }}
+                className={`w-7 h-7 rounded-full cursor-pointer transition-transform ${
+                  avatarColor === hex ? 'ring-2 ring-offset-2 ring-offset-surface ring-ink scale-110' : 'opacity-80 hover:opacity-100'
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <Input
+            label="Full Name"
+            required
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value);
+              if (errors.name) setErrors((p) => ({ ...p, name: '' }));
+            }}
+            error={errors.name}
+          />
+          <Select
+            label="Account Type"
+            value={userType}
+            onChange={(e) => setUserType(e.target.value)}
+          >
+            <option value="farmer">Farmer</option>
+            <option value="trader">Trader</option>
+            <option value="household">Household</option>
+            <option value="other">Other</option>
+          </Select>
+          <Input
+            label="Phone"
+            type="tel"
+            placeholder="+91 98765 43210"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+          />
+          <Input
+            label="State"
+            placeholder="e.g. Karnataka"
+            value={state}
+            onChange={(e) => setState(e.target.value)}
+          />
+          <Input
+            label="District"
+            placeholder="e.g. Mysuru"
+            value={district}
+            onChange={(e) => setDistrict(e.target.value)}
+            className="sm:col-span-2"
+          />
+        </div>
+
+        <Textarea
+          label="Bio"
+          maxLength={160}
+          placeholder="Tell us what crops or mandis you follow..."
+          value={bio}
+          onChange={(e) => setBio(e.target.value)}
+          error={errors.bio}
+        />
+
+        <div className="flex justify-end gap-2.5 pt-2">
+          <Button variant="secondary" size="sm" onClick={onClose} disabled={saving}>
+            Cancel
+          </Button>
+          <Button type="submit" size="sm" loading={saving}>
+            Save Changes
+          </Button>
+        </div>
+      </form>
+    </Modal>
   );
 }
 </file>
@@ -4089,100 +4068,6 @@ export default function Tooltip({ content, label = 'More information', children 
 }
 </file>
 
-<file path="frontend/src/components/sidebar.jsx">
-import { NavLink } from "react-router-dom";
-import {
-  LayoutGrid,
-  Bell,
-  User,
-  ShieldCheck,
-  LogOut,
-  Sprout,
-  X,
-} from "lucide-react";
-
-const navItems = [
-  { to: "/dashboard", label: "Dashboard", icon: LayoutGrid },
-  { to: "/alerts", label: "Alerts", icon: Bell },
-  { to: "/profile", label: "Profile", icon: User },
-  { to: "/admin", label: "Admin", icon: ShieldCheck },
-];
-
-export default function Sidebar({ isOpen, onClose, onLogout }) {
-  return (
-    <>
-      {isOpen && (
-        <div
-          onClick={onClose}
-          className="fixed inset-0 z-40 bg-ink/30 transition-opacity"
-          aria-hidden="true"
-        />
-      )}
-
-      <aside
-        className={`fixed top-0 left-0 bottom-0 z-50 w-64 bg-surface border-r border-line flex flex-col justify-between transform transition-transform duration-150 ease-out ${
-          isOpen ? "translate-x-0 shadow-elevated" : "-translate-x-full"
-        }`}
-      >
-        <div>
-          <div className="h-16 px-4 border-b border-line flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-[4px] bg-accent-soft border border-line flex items-center justify-center text-accent">
-                <Sprout className="w-4 h-4" />
-              </div>
-              <span className="font-semibold text-base text-ink">MarketWatch</span>
-            </div>
-
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close sidebar"
-              className="p-1.5 rounded-[4px] text-ink-muted hover:text-ink hover:bg-surface-elevated transition-colors"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-
-          <nav className="p-3 space-y-1">
-            {navItems.map(({ to, label, icon: Icon }) => (
-              <NavLink
-                key={to}
-                to={to}
-                onClick={onClose}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 py-2.5 rounded-[4px] text-sm font-medium transition-colors ${
-                    isActive
-                      ? "bg-accent-soft text-accent border border-line-strong"
-                      : "text-ink-muted hover:bg-surface-elevated hover:text-ink border border-transparent"
-                  }`
-                }
-              >
-                <Icon className="w-4 h-4" />
-                <span>{label}</span>
-              </NavLink>
-            ))}
-          </nav>
-        </div>
-
-        <div className="p-3 border-t border-line">
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              onLogout?.();
-            }}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-[4px] text-sm font-medium text-ink-muted hover:bg-surface-elevated hover:text-ink transition-colors"
-          >
-            <LogOut className="w-4 h-4" />
-            <span>Logout</span>
-          </button>
-        </div>
-      </aside>
-    </>
-  );
-}
-</file>
-
 <file path="frontend/src/context/ThemeContext.jsx">
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 
@@ -4289,6 +4174,36 @@ export const commodityService = {
     return res.data;
   },
 };
+</file>
+
+<file path="frontend/src/services/socket.js">
+import { io } from 'socket.io-client';
+
+function getSocketBaseUrl() {
+  const apiUrl = import.meta.env.VITE_API_URL;
+  if (!apiUrl) {
+    if (import.meta.env.PROD) {
+      console.warn('VITE_API_URL is not configured; falling back to window.location.origin');
+      return typeof window !== 'undefined' ? window.location.origin : '';
+    }
+    return 'http://localhost:5000';
+  }
+  return apiUrl.replace(/\/api\/?$/, '');
+}
+
+export function createAuthenticatedSocket(token) {
+  if (!token) return null;
+  const baseUrl = getSocketBaseUrl();
+  if (!baseUrl) return null;
+
+  return io(baseUrl, {
+    auth: { token },
+    autoConnect: true,
+    reconnection: true,
+    reconnectionAttempts: 10,
+    reconnectionDelay: 1500,
+  });
+}
 </file>
 
 <file path="frontend/src/main.jsx">
@@ -11255,6 +11170,131 @@ export default function ProtectedRoute({ children, requireAdmin = false }) {
   }
 
   return children;
+}
+</file>
+
+<file path="frontend/src/components/sidebar.jsx">
+import { useEffect } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import {
+  Bell,
+  LayoutDashboard,
+  LogOut,
+  ShieldCheck,
+  Sprout,
+  User,
+  X,
+} from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+
+export default function Sidebar({ isOpen = false, onClose, onLogout }) {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const navItems = [
+    { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
+    { to: '/alerts', label: 'Alerts', icon: Bell, end: false },
+    { to: '/profile', label: 'Profile', icon: User, end: false },
+    ...(user?.role === 'admin'
+      ? [{ to: '/admin/dashboard', label: 'Admin Dashboard', icon: ShieldCheck, end: false }]
+      : []),
+  ];
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') {
+        onClose?.();
+      }
+    };
+    document.addEventListener('keydown', handleEsc);
+    return () => document.removeEventListener('keydown', handleEsc);
+  }, [isOpen, onClose]);
+
+  const handleLogoutClick = () => {
+    onClose?.();
+    if (typeof onLogout === 'function') {
+      onLogout();
+    } else {
+      logout?.();
+      navigate('/login', { replace: true });
+    }
+  };
+
+  return (
+    <>
+      {isOpen && (
+        <div
+          onClick={onClose}
+          className="fixed inset-0 z-40 bg-ink/30 backdrop-blur-[1px] transition-opacity"
+          aria-hidden="true"
+        />
+      )}
+
+      <aside
+        aria-label="Sidebar Navigation"
+        className={`fixed top-0 left-0 bottom-0 z-50 w-64 bg-surface border-r border-line flex flex-col justify-between transform transition-transform duration-150 ease-out ${
+          isOpen ? 'translate-x-0 shadow-elevated' : '-translate-x-full'
+        }`}
+      >
+        <div>
+          <div className="h-16 px-4 border-b border-line flex items-center justify-between">
+            <Link
+              to={user ? '/dashboard' : '/welcome'}
+              onClick={onClose}
+              className="flex items-center gap-2.5 text-ink font-semibold tracking-tight"
+            >
+              <span className="w-8 h-8 rounded-[4px] bg-accent-soft border border-line flex items-center justify-center text-accent">
+                <Sprout className="w-4 h-4" aria-hidden="true" />
+              </span>
+              <span className="text-base font-semibold text-ink">MarketWatch</span>
+            </Link>
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close sidebar"
+              className="p-1.5 rounded-[4px] text-ink-muted hover:text-ink hover:bg-surface-elevated transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          <nav aria-label="Primary" className="p-3 space-y-1">
+            {navItems.map(({ to, label, icon: Icon, end }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 px-3 py-2.5 rounded-[4px] text-sm font-medium transition-colors ${
+                    isActive
+                      ? 'bg-accent-soft text-accent border border-line-strong'
+                      : 'text-ink-muted hover:bg-surface-elevated hover:text-ink border border-transparent'
+                  }`
+                }
+              >
+                <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{label}</span>
+              </NavLink>
+            ))}
+          </nav>
+        </div>
+
+        <div className="p-3 border-t border-line">
+          <button
+            type="button"
+            onClick={handleLogoutClick}
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-[4px] text-sm font-medium text-ink-muted hover:text-down hover:bg-down-soft transition-colors cursor-pointer text-left"
+          >
+            <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Logout</span>
+          </button>
+        </div>
+      </aside>
+    </>
+  );
 }
 </file>
 

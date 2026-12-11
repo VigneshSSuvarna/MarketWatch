@@ -28,16 +28,7 @@ export default function LandingPage() {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [scrolled, setScrolled] = useState(false);
   const [navHidden, setNavHidden] = useState(false);
-  const [canvasKey, setCanvasKey] = useState(0);
   const lastScrollY = useRef(0);
-
-  // Trigger a clean layout pass after initial mount so ParticleMorphCanvas paints immediately
-  useEffect(() => {
-    const id = requestAnimationFrame(() => {
-      setCanvasKey(1);
-    });
-    return () => cancelAnimationFrame(id);
-  }, []);
 
   useEffect(() => {
     const onScroll = () => {
@@ -150,7 +141,6 @@ export default function LandingPage() {
         />
 
         <ParticleMorphCanvas
-          key={canvasKey}
           className="z-[1]"
           onActiveShapeChange={setActiveShape}
         />
