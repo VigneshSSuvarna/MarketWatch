@@ -76,21 +76,21 @@ export default function CommodityCard({ item, onRemove }) {
         <Link to={`/commodities/${targetId}`} className="block space-y-4 flex-1 focus:outline-none">
           {/* Top row: Image/Icon + Name + Category + Delta */}
           <div className="flex items-start justify-between gap-3">
-            <div className="flex items-start gap-3 min-w-0">
+            <div className="flex items-center gap-3.5 min-w-0">
               {hasImage ? (
                 <img
                   src={imageUrl}
                   alt={item.name}
                   loading="lazy"
                   onError={() => setFailedUrl(imageUrl)}
-                  className="w-10 h-10 rounded-xl object-cover border border-line-strong bg-surface-elevated shrink-0 mt-0.5 transition-transform duration-200 group-hover:scale-105"
+                  className="w-14 h-14 rounded-xl object-cover border border-line-strong bg-surface-elevated shrink-0 transition-transform duration-200 group-hover:scale-105"
                 />
               ) : (
-                <span className="w-10 h-10 rounded-xl bg-accent-soft border border-accent/20 text-accent flex items-center justify-center shrink-0 mt-0.5 transition-transform duration-200 group-hover:scale-105">
+                <span className="w-14 h-14 rounded-xl bg-accent-soft border border-accent/20 text-accent flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
                   {grain ? (
-                    <Wheat className="w-4 h-4" aria-hidden="true" />
+                    <Wheat className="w-5 h-5" aria-hidden="true" />
                   ) : (
-                    <Sprout className="w-4 h-4" aria-hidden="true" />
+                    <Sprout className="w-5 h-5" aria-hidden="true" />
                   )}
                 </span>
               )}
