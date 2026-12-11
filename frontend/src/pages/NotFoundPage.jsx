@@ -19,7 +19,7 @@ export default function NotFoundPage() {
             </p>
           </div>
           <div className="flex justify-center">
-            <Link to="/">
+            <Link to="/dashboard">
               <Button variant="primary">
                 <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                 Back to Dashboard

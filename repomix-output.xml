@@ -1597,60 +1597,6 @@ export function CommodityCardSkeleton() {
 }
 </file>
 
-<file path="frontend/src/components/ui/Switch.jsx">
-import { useId } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
-import { SPRINGS } from '../../lib/motion';
-
-export default function Switch({
-  checked = false,
-  onChange,
-  label,
-  description,
-  disabled = false,
-  id: providedId,
-}) {
-  const prefersReduced = useReducedMotion();
-  const generatedId = useId();
-  const id = providedId || generatedId;
-
-  return (
-    <div className="flex items-start justify-between gap-4 py-2">
-      {(label || description) && (
-        <div className="min-w-0">
-          {label && (
-            <label htmlFor={id} className="text-sm font-medium text-ink cursor-pointer block">
-              {label}
-            </label>
-          )}
-          {description && <p className="text-xs text-ink-muted mt-0.5">{description}</p>}
-        </div>
-      )}
-
-      <button
-        id={id}
-        type="button"
-        role="switch"
-        aria-checked={Boolean(checked)}
-        disabled={disabled}
-        onClick={() => onChange?.(!checked)}
-        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border p-0.5 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${
-          checked
-            ? 'bg-accent border-accent justify-end'
-            : 'bg-surface-elevated border-line-strong justify-start'
-        }`}
-      >
-        <motion.span
-          layout
-          transition={prefersReduced ? { duration: 0 } : SPRINGS.snappy}
-          className="h-4.5 w-4.5 rounded-full bg-white shadow-sm block"
-        />
-      </button>
-    </div>
-  );
-}
-</file>
-
 <file path="frontend/src/components/ui/Tabs.jsx">
 import { useId } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
@@ -4005,6 +3951,64 @@ export default function Sparkline({
         transition={{ duration: DURATIONS.slow, ease: EASINGS.easeOut }}
       />
     </svg>
+  );
+}
+</file>
+
+<file path="frontend/src/components/ui/Switch.jsx">
+import { useId } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { SPRINGS } from '../../lib/motion';
+
+export default function Switch({
+  checked = false,
+  onChange,
+  label,
+  description,
+  disabled = false,
+  id: providedId,
+}) {
+  const prefersReduced = useReducedMotion();
+  const generatedId = useId();
+  const id = providedId || generatedId;
+
+  return (
+    <div className="flex items-start justify-between gap-4 py-2">
+      {(label || description) && (
+        <div className="min-w-0">
+          {label && (
+            <label htmlFor={id} className="text-sm font-medium text-ink cursor-pointer block">
+              {label}
+            </label>
+          )}
+          {description && <p className="text-xs text-ink-muted mt-0.5">{description}</p>}
+        </div>
+      )}
+
+      <button
+        id={id}
+        type="button"
+        role="switch"
+        aria-checked={Boolean(checked)}
+        disabled={disabled}
+        onClick={() => onChange?.(!checked)}
+        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border p-0.5 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${
+          checked
+            ? 'bg-accent border-accent justify-end'
+            : 'bg-ink/15 border-line-strong justify-start'
+        }`}
+      >
+        <motion.span
+          layout
+          transition={prefersReduced ? { duration: 0 } : SPRINGS.snappy}
+          className={`h-4.5 w-4.5 rounded-full block shadow-xs border ${
+            checked
+              ? 'bg-white border-white/80'
+              : 'bg-surface border-line-strong'
+          }`}
+        />
+      </button>
+    </div>
   );
 }
 </file>
@@ -13614,146 +13618,6 @@ function startLiveFeedScheduler(io) {
 module.exports = { runLiveFeedSync, startLiveFeedScheduler };
 </file>
 
-<file path="frontend/src/components/landing/FaqAndCtaSection.jsx">
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronDown } from 'lucide-react';
-import ParticleMorphCanvas from '../hero/ParticleMorphCanvas';
-import ScrollRevealHeading from './ScrollRevealHeading';
-import { ScrollReveal } from './MotionPrimitives';
-
-const FAQS = [
-  {
-    q: 'Where does the mandi price data come from?',
-    a: 'MarketWatch ingests AGMARKNET-style daily wholesale reports and admin CSV batches with automated validation and daily deduplication. <!-- TODO: note live scheduled AGMARKNET feed status when automated ingestion is enabled -->',
-  },
-  {
-    q: 'How are the 7 and 14-day forecasts made?',
-    a: 'Each commodity-and-market pair uses a trained scikit-learn RandomForest regressor rolled forward day by day with a 90% prediction interval. If no trained model exists for a pair yet, the service falls back to a moving-average and seasonal-lag blend.',
-  },
-  {
-    q: 'How accurate are the forecasts?',
-    a: 'Every forecast surfaces holdout MAE and RMSE alongside the 90% confidence band so you can judge uncertainty directly. Forecasts are statistical estimates based on historical prices and are not guaranteed market outcomes.',
-  },
-  {
-    q: 'How do price alerts work?',
-    a: 'You set above or below target prices per commodity and mandi. Alerts are evaluated against newly fetched prices and via a 15-minute background evaluator, delivering in-app notifications and optional SMTP email.',
-  },
-  {
-    q: 'Is MarketWatch free to use?',
-    a: 'MarketWatch is an open-source workspace you can self-host with Node.js, MongoDB, and FastAPI. <!-- TODO: confirm public hosted tier or pricing if deployed as a managed service -->',
-  },
-];
-
-export default function FaqAndCtaSection({ showFaq = true }) {
-  const [openIdx, setOpenIdx] = useState(0);
-
-  return (
-    <>
-      {/* FAQ Accordion */}
-      {showFaq && (
-        <section id="faq" className="relative py-20 sm:py-28 border-b border-line">
-          <div className="max-w-4xl mx-auto px-5 sm:px-8 lg:px-12 space-y-10">
-            <div className="space-y-4">
-              <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-accent">
-                07 · Questions
-              </p>
-              <ScrollRevealHeading
-                primary="Clear answers,"
-                accent="no guesswork."
-                className="text-3xl sm:text-5xl text-ink"
-              />
-            </div>
-
-            <div className="divide-y divide-line border-y border-line">
-              {FAQS.map((item, idx) => {
-                const isOpen = openIdx === idx;
-                const panelId = `faq-panel-${idx}`;
-                const btnId = `faq-btn-${idx}`;
-                const cleanAnswer = item.a.replace(/<!--[\s\S]*?-->/g, '').trim();
-
-                return (
-                  <div key={item.q} className="py-1">
-                    <button
-                      id={btnId}
-                      type="button"
-                      aria-expanded={isOpen}
-                      aria-controls={panelId}
-                      onClick={() => setOpenIdx(isOpen ? -1 : idx)}
-                      className="w-full py-5 flex items-center justify-between gap-4 text-left cursor-pointer group"
-                    >
-                      <span className="text-base sm:text-lg font-medium text-ink group-hover:text-accent transition-colors">
-                        {item.q}
-                      </span>
-                      <ChevronDown
-                        className={`w-4 h-4 text-ink-muted shrink-0 transition-transform duration-200 ${
-                          isOpen ? 'rotate-180 text-accent' : ''
-                        }`}
-                        aria-hidden="true"
-                      />
-                    </button>
-                    <div
-                      id={panelId}
-                      role="region"
-                      aria-labelledby={btnId}
-                      hidden={!isOpen}
-                      className="pb-5 pr-8 text-sm sm:text-base text-ink-muted leading-relaxed"
-                    >
-                      {cleanAnswer}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Closing CTA with calm compact point cloud */}
-      <section className="relative overflow-hidden py-24 sm:py-32">
-        <ScrollReveal className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
-          <div className="md:col-span-7 space-y-6 relative z-10">
-            <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-accent">
-              Ready when you are
-            </p>
-            <ScrollRevealHeading
-              primary="Start tracking your"
-              accent="mandis today."
-              className="text-3xl sm:text-5xl text-ink"
-            />
-            <p className="text-sm sm:text-base text-ink-muted max-w-lg leading-relaxed">
-              Sign in to your workspace account to explore live mandi dashboards, ML forecast bands,
-              and automated price alerts.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3.5 pt-2">
-              <Link
-                to="/login"
-                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-[4px] bg-accent text-accent-fg hover:bg-accent-hover text-sm font-medium transition-colors"
-              >
-                <span>Get Started</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Link>
-
-              <Link
-                to="/register"
-                className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-[4px] border border-line bg-surface text-ink hover:bg-surface-elevated hover:border-line-strong text-sm font-medium transition-colors"
-              >
-                Create account
-              </Link>
-            </div>
-          </div>
-
-          <div className="md:col-span-5 relative h-56 sm:h-64">
-            <ParticleMorphCanvas compact />
-          </div>
-        </ScrollReveal>
-      </section>
-    </>
-  );
-}
-</file>
-
 <file path="frontend/src/components/ui/Toast.jsx">
 import { createContext, useCallback, useContext, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
@@ -15913,6 +15777,148 @@ router.post('/import-csv', authMiddleware, adminMiddleware, handleCsvUpload, imp
 module.exports = router;
 </file>
 
+<file path="frontend/src/components/landing/FaqAndCtaSection.jsx">
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, ChevronDown } from 'lucide-react';
+import ParticleMorphCanvas from '../hero/ParticleMorphCanvas';
+import ScrollRevealHeading from './ScrollRevealHeading';
+import { ScrollReveal } from './MotionPrimitives';
+
+const FAQS = [
+  {
+    q: 'Where does the mandi price data come from?',
+    a: 'MarketWatch ingests AGMARKNET-style daily wholesale reports and admin CSV batches with automated validation and daily deduplication. <!-- TODO: note live scheduled AGMARKNET feed status when automated ingestion is enabled -->',
+  },
+  {
+    q: 'How are the 7 and 14-day forecasts made?',
+    a: 'Each commodity-and-market pair uses a trained scikit-learn RandomForest regressor rolled forward day by day with a 90% prediction interval. If no trained model exists for a pair yet, the service falls back to a moving-average and seasonal-lag blend.',
+  },
+  {
+    q: 'How accurate are the forecasts?',
+    a: 'Every forecast surfaces holdout MAE and RMSE alongside the 90% confidence band so you can judge uncertainty directly. Forecasts are statistical estimates based on historical prices and are not guaranteed market outcomes.',
+  },
+  {
+    q: 'How do price alerts work?',
+    a: 'You set above or below target prices per commodity and mandi. Alerts are evaluated against newly fetched prices and via a 15-minute background evaluator, delivering in-app notifications and optional SMTP email.',
+  },
+  {
+    q: 'Is MarketWatch free to use?',
+    a: 'MarketWatch is an open-source workspace you can self-host with Node.js, MongoDB, and FastAPI. <!-- TODO: confirm public hosted tier or pricing if deployed as a managed service -->',
+  },
+];
+
+export default function FaqAndCtaSection({ showFaq = true }) {
+  const [openIdx, setOpenIdx] = useState(0);
+
+  return (
+    <>
+      {/* FAQ Accordion */}
+      {showFaq && (
+        <section id="faq" className="relative py-20 sm:py-28 border-b border-line">
+          <div className="max-w-4xl mx-auto px-5 sm:px-8 lg:px-12 space-y-10">
+            <div className="space-y-4">
+              <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-accent">
+                07 · Questions
+              </p>
+              <ScrollRevealHeading
+                primary="Clear answers,"
+                accent="no guesswork."
+                className="text-3xl sm:text-5xl text-ink"
+              />
+            </div>
+
+            <div className="divide-y divide-line border-y border-line">
+              {FAQS.map((item, idx) => {
+                const isOpen = openIdx === idx;
+                const panelId = `faq-panel-${idx}`;
+                const btnId = `faq-btn-${idx}`;
+                const cleanAnswer = item.a.replace(/<!--[\s\S]*?-->/g, '').trim();
+
+                return (
+                  <div key={item.q} className="py-1">
+                    <button
+                      id={btnId}
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      onClick={() => setOpenIdx(isOpen ? -1 : idx)}
+                      className="w-full py-5 flex items-center justify-between gap-4 text-left cursor-pointer group"
+                    >
+                      <span className="text-base sm:text-lg font-medium text-ink group-hover:text-accent transition-colors">
+                        {item.q}
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-ink-muted shrink-0 transition-transform duration-200 ${
+                          isOpen ? 'rotate-180 text-accent' : ''
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                    <div
+                      id={panelId}
+                      role="region"
+                      aria-labelledby={btnId}
+                      hidden={!isOpen}
+                      className="pb-5 pr-8 text-sm sm:text-base text-ink-muted leading-relaxed"
+                    >
+                      {cleanAnswer}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Closing CTA with calm compact point cloud */}
+      <section className="relative overflow-hidden py-24 sm:py-32">
+        <ScrollReveal className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
+          <div className="md:col-span-7 space-y-6 relative z-10">
+            <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-accent">
+              Ready when you are
+            </p>
+            <ScrollRevealHeading
+              primary="Start tracking your"
+              accent="mandis today."
+              className="text-3xl sm:text-5xl text-ink"
+            />
+            <p className="text-sm sm:text-base text-ink-muted max-w-lg leading-relaxed">
+              Sign in to your workspace account to explore live mandi dashboards, ML forecast bands,
+              and automated price alerts.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3.5 pt-2">
+  <Link
+    to="/login?from=landing"
+    state={{ fromLanding: true }}
+    className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-[4px] bg-accent text-accent-fg hover:bg-accent-hover text-sm font-medium transition-colors"
+  >
+    <span>Get Started</span>
+    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+  </Link>
+
+  <Link
+    to="/register?from=landing"
+    state={{ fromLanding: true }}
+    className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-[4px] border border-line bg-surface text-ink hover:bg-surface-elevated hover:border-line-strong text-sm font-medium transition-colors"
+  >
+    Create account
+  </Link>
+</div>
+          </div>
+
+          <div className="md:col-span-5 relative h-56 sm:h-64">
+            <ParticleMorphCanvas compact />
+          </div>
+        </ScrollReveal>
+      </section>
+    </>
+  );
+}
+</file>
+
 <file path="frontend/src/components/PriceChart.jsx">
 import { useId } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
@@ -16316,636 +16322,6 @@ export function AuthProvider({ children }) {
 
 export function useAuth() {
   return useContext(AuthContext);
-}
-</file>
-
-<file path="frontend/src/pages/AdminPage.jsx">
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import {
-  Activity,
-  Bell,
-  CheckCircle2,
-  Database,
-  FileSpreadsheet,
-  LayoutDashboard,
-  RefreshCw,
-  Sprout,
-  Upload,
-  Users,
-  X,
-} from 'lucide-react';
-import StatCard from '../components/StatCard';
-import { adminService } from '../services/adminService';
-import {
-  Badge,
-  Button,
-  Card,
-  EmptyState,
-  ErrorState,
-  Skeleton,
-  StatCardSkeleton,
-  Tabs,
-  useToast,
-} from '../components/ui';
-import { Reveal } from '../components/motion';
-import { DURATIONS, EASINGS, SPRINGS, fadeUp } from '../lib/motion';
-import { formatDeltaPercent, formatINR, formatRelativeTime } from '../utils/formatters';
-
-export default function AdminPage() {
-  const { toast } = useToast();
-  const prefersReduced = useReducedMotion();
-  const inputRef = useRef(null);
-
-  const [activeTab, setActiveTab] = useState('overview');
-  const [overview, setOverview] = useState(null);
-  const [loadingOverview, setLoadingOverview] = useState(true);
-  const [overviewError, setOverviewError] = useState('');
-  const [syncingFeed, setSyncingFeed] = useState(false);
-  const [lastSyncAt, setLastSyncAt] = useState(null);
-
-  const [file, setFile] = useState(null);
-  const [dragActive, setDragActive] = useState(false);
-  const [retrainModels, setRetrainModels] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState('');
-  const [result, setResult] = useState(null);
-
-  const refreshOverview = useCallback(async () => {
-    try {
-      const data = await adminService.getOverview();
-      setOverview(data);
-      setOverviewError('');
-    } catch (err) {
-      setOverviewError(err.response?.data?.message || 'Failed to load admin overview');
-    }
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      try {
-        const data = await adminService.getOverview();
-        if (!active) return;
-        setOverview(data);
-        setOverviewError('');
-      } catch (err) {
-        if (!active) return;
-        setOverviewError(err.response?.data?.message || 'Failed to load admin overview');
-      } finally {
-        if (active) setLoadingOverview(false);
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const handleRetryOverview = async () => {
-    setLoadingOverview(true);
-    await refreshOverview();
-    setLoadingOverview(false);
-  };
-
-  const handleSyncFeed = async () => {
-    setSyncingFeed(true);
-    try {
-      await adminService.syncLiveFeed();
-      setLastSyncAt(new Date().toISOString());
-      await refreshOverview();
-      toast({ message: 'Live mandi feed sync completed', tone: 'success' });
-    } catch (err) {
-      toast({
-        message: err.response?.data?.message || 'Live feed sync failed',
-        tone: 'error',
-      });
-    } finally {
-      setSyncingFeed(false);
-    }
-  };
-
-  const selectFile = (selected) => {
-    setUploadError('');
-    setResult(null);
-    if (!selected) {
-      setFile(null);
-      return;
-    }
-    if (!selected.name.toLowerCase().endsWith('.csv')) {
-      setUploadError('Please select a valid .csv file.');
-      setFile(null);
-      return;
-    }
-    setFile(selected);
-  };
-
-  const handleFileChange = (e) => {
-    selectFile(e.target.files?.[0] || null);
-  };
-
-  const handleDrop = (e) => {
-    e.preventDefault();
-    setDragActive(false);
-    const dropped = e.dataTransfer.files?.[0];
-    if (dropped) selectFile(dropped);
-  };
-
-  const handleUpload = async (e) => {
-    e.preventDefault();
-    if (!file) {
-      setUploadError('Choose a .csv file first.');
-      return;
-    }
-
-    setUploading(true);
-    setUploadError('');
-    setResult(null);
-
-    try {
-      const formData = new FormData();
-      formData.append('file', file);
-
-      const res = await adminService.importCsv(formData, { retrain: retrainModels });
-      setResult(res);
-      await refreshOverview();
-      toast({ message: 'CSV import completed', tone: 'success' });
-    } catch (err) {
-      setUploadError(err.response?.data?.message || 'CSV upload failed');
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const stats = overview?.stats;
-  const summary = result?.summary;
-
-  return (
-    <div className="space-y-6 text-left">
-      {/* Header Strip */}
-      <Reveal className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-5">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl sm:text-[28px] font-semibold tracking-tight text-ink">
-              Admin Dashboard
-            </h1>
-            <Badge tone="accent">{stats?.commoditiesCount ?? 0} Crops</Badge>
-          </div>
-          <p className="text-xs sm:text-sm text-ink-muted">
-            Monitor commodities, mandis, active alerts, live feed syncs, and bulk CSV imports.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <Button
-            variant="secondary"
-            size="sm"
-            loading={syncingFeed}
-            onClick={handleSyncFeed}
-          >
-            <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-            {syncingFeed ? 'Syncing...' : 'Sync Live Feed'}
-          </Button>
-          <Link to="/">
-            <Button variant="ghost" size="sm">
-              View Dashboard →
-            </Button>
-          </Link>
-        </div>
-      </Reveal>
-
-      {loadingOverview ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCardSkeleton />
-          <StatCardSkeleton />
-          <StatCardSkeleton />
-          <StatCardSkeleton />
-        </div>
-      ) : overviewError ? (
-        <ErrorState
-          title="Could not load admin stats"
-          message={overviewError}
-          onRetry={handleRetryOverview}
-        />
-      ) : (
-        <Reveal delay={0.04}>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <StatCard
-              icon={Sprout}
-              label="Commodities"
-              numericValue={stats?.commoditiesCount ?? 0}
-              formatNumeric={(n) => Math.round(n).toLocaleString('en-IN')}
-              subtext={`${(stats?.historyPointsCount ?? 0).toLocaleString('en-IN')} history points`}
-            />
-            <StatCard
-              icon={Database}
-              label="Active Mandis"
-              numericValue={stats?.marketsCount ?? 0}
-              formatNumeric={(n) => Math.round(n).toLocaleString('en-IN')}
-              subtext={overview?.markets?.slice(0, 3).join(', ') || 'No markets'}
-            />
-            <StatCard
-              icon={Users}
-              label="Registered Users"
-              numericValue={stats?.totalUsers ?? 0}
-              formatNumeric={(n) => Math.round(n).toLocaleString('en-IN')}
-              subtext={`${stats?.adminUsers ?? 0} admin account(s)`}
-            />
-            <StatCard
-              icon={Bell}
-              label="Active Alerts"
-              numericValue={stats?.activeAlerts ?? 0}
-              formatNumeric={(n) => Math.round(n).toLocaleString('en-IN')}
-              subtext={`${stats?.triggeredAlerts ?? 0} triggered total`}
-            />
-          </div>
-        </Reveal>
-      )}
-
-      <Reveal delay={0.07}>
-        <Card padding="p-4" className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 text-xs">
-            <Activity className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
-            <span className="font-medium text-ink">Feed &amp; Ingestion Status:</span>
-            <span className="text-ink-muted">
-              {lastSyncAt
-                ? `Manual sync ran ${formatRelativeTime(lastSyncAt)}`
-                : 'Scheduled cron active (0 */6 * * *)'}
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {(overview?.markets || []).map((mkt) => (
-              <Badge key={mkt} tone="neutral">
-                {mkt}
-              </Badge>
-            ))}
-          </div>
-        </Card>
-      </Reveal>
-
-      <Tabs
-        value={activeTab}
-        onChange={setActiveTab}
-        ariaLabel="Admin Dashboard Sections"
-        tabs={[
-          { value: 'overview', label: 'Overview & Users', icon: LayoutDashboard },
-          {
-            value: 'import',
-            label: 'Bulk CSV Import',
-            icon: FileSpreadsheet,
-            badge: summary ? `${summary.importedRows}` : null,
-          },
-        ]}
-      />
-
-      {activeTab === 'overview' ? (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <Card className="lg:col-span-7 space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <h2 className="text-base font-semibold text-ink">Commodity Snapshots</h2>
-                <p className="text-xs text-ink-muted mt-0.5">
-                  Latest modal prices and update timestamps across tracked crops.
-                </p>
-              </div>
-              <Badge tone="accent">{overview?.recentCommodities?.length || 0} tracked</Badge>
-            </div>
-
-            {loadingOverview ? (
-              <div className="space-y-2.5">
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
-              </div>
-            ) : !(overview?.recentCommodities?.length) ? (
-              <EmptyState
-                icon={Sprout}
-                title="No commodities yet"
-                description="Import a mandi CSV file or run a live feed sync to populate commodities."
-                className="!py-8"
-              />
-            ) : (
-              <div className="overflow-x-auto rounded-xl border border-line">
-                <table className="w-full text-xs text-left">
-                  <thead className="bg-surface-subtle border-b border-line text-[11px] uppercase tracking-wider text-ink-muted">
-                    <tr>
-                      <th className="py-2.5 px-3 font-medium">Commodity</th>
-                      <th className="py-2.5 px-3 font-medium">Market</th>
-                      <th className="py-2.5 px-3 font-medium text-right">Current</th>
-                      <th className="py-2.5 px-3 font-medium text-right">Change</th>
-                      <th className="py-2.5 px-3 font-medium text-right">Updated</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-line">
-                    {overview.recentCommodities.map((c) => {
-                      const d = Number(c.deltaPercent || 0);
-                      const tone = d > 0 ? 'up' : d < 0 ? 'down' : 'flat';
-                      return (
-                        <tr key={c._id} className="hover:bg-surface-subtle/60 transition-colors">
-                          <td className="py-2.5 px-3 font-medium text-ink whitespace-nowrap">
-                            <Link
-                              to={`/commodities/${c._id}`}
-                              className="hover:text-accent hover:underline"
-                            >
-                              {c.name}
-                            </Link>
-                          </td>
-                          <td className="py-2.5 px-3 text-ink-secondary whitespace-nowrap">
-                            {c.activeMarket}
-                          </td>
-                          <td className="py-2.5 px-3 font-mono font-semibold text-ink text-right tabular-nums whitespace-nowrap">
-                            {formatINR(c.currentPrice)}
-                          </td>
-                          <td className="py-2.5 px-3 text-right whitespace-nowrap">
-                            <Badge tone={tone}>{formatDeltaPercent(d)}</Badge>
-                          </td>
-                          <td className="py-2.5 px-3 text-ink-muted text-right whitespace-nowrap">
-                            {c.updatedAt ? formatRelativeTime(c.updatedAt) : '—'}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </Card>
-
-          <Card className="lg:col-span-5 space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <h2 className="text-base font-semibold text-ink">Recent Users</h2>
-                <p className="text-xs text-ink-muted mt-0.5">
-                  Latest accounts registered on MarketWatch.
-                </p>
-              </div>
-              <Badge tone="neutral">{stats?.totalUsers ?? 0} total</Badge>
-            </div>
-
-            {loadingOverview ? (
-              <div className="space-y-2.5">
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
-              </div>
-            ) : !(overview?.recentUsers?.length) ? (
-              <EmptyState
-                icon={Users}
-                title="No users found"
-                description="Registered accounts will appear here."
-                className="!py-8"
-              />
-            ) : (
-              <div className="divide-y divide-line rounded-xl border border-line bg-surface-subtle/40">
-                {overview.recentUsers.map((u) => (
-                  <div
-                    key={u._id}
-                    className="p-3 flex items-center justify-between gap-3 text-xs"
-                  >
-                    <div className="min-w-0">
-                      <p className="font-medium text-ink truncate">{u.name || u.email}</p>
-                      <p className="text-ink-muted truncate">{u.email}</p>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <Badge tone={u.role === 'admin' ? 'accent' : 'neutral'}>{u.role}</Badge>
-                      <span className="text-[11px] text-ink-muted">
-                        {u.createdAt ? formatRelativeTime(u.createdAt) : '—'}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </Card>
-        </div>
-      ) : (
-        <div className="space-y-6">
-          <Card>
-            <form onSubmit={handleUpload} className="space-y-5">
-              <motion.div
-                animate={dragActive && !prefersReduced ? { scale: 1.01 } : { scale: 1 }}
-                transition={SPRINGS.snappy}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDragActive(true);
-                }}
-                onDragLeave={() => setDragActive(false)}
-                onDrop={handleDrop}
-                onClick={() => inputRef.current?.click()}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    inputRef.current?.click();
-                  }
-                }}
-                aria-label="Upload mandi CSV file"
-                className={`rounded-xl border-2 border-dashed p-6 sm:p-8 text-center transition-colors cursor-pointer ${
-                  dragActive
-                    ? 'border-accent bg-accent-soft'
-                    : 'border-line-strong bg-surface-subtle/60 hover:border-accent/60'
-                }`}
-              >
-                <input
-                  ref={inputRef}
-                  type="file"
-                  accept=".csv,text/csv"
-                  onChange={handleFileChange}
-                  className="sr-only"
-                />
-                <motion.div
-                  animate={dragActive && !prefersReduced ? { y: -3 } : { y: 0 }}
-                  transition={SPRINGS.snappy}
-                  className="mx-auto w-11 h-11 rounded-2xl bg-accent-soft border border-accent/25 text-accent flex items-center justify-center mb-3"
-                >
-                  <Upload className="w-5 h-5" aria-hidden="true" />
-                </motion.div>
-                <p className="text-sm font-medium text-ink">
-                  Drop your mandi CSV file here, or <span className="text-accent">browse</span>
-                </p>
-                <p className="text-xs text-ink-muted mt-1">
-                  Supports .csv files up to standard AGMARKNET format
-                </p>
-              </motion.div>
-
-              <AnimatePresence>
-                {file && (
-                  <motion.div
-                    variants={fadeUp}
-                    initial="hidden"
-                    animate="visible"
-                    exit="exit"
-                    className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface-elevated px-3.5 py-2.5"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <FileSpreadsheet className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
-                      <span className="text-xs font-medium text-ink truncate">{file.name}</span>
-                      <Badge tone="neutral">{(file.size / 1024).toFixed(1)} KB</Badge>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => selectFile(null)}
-                      aria-label="Remove selected file"
-                      className="p-1 rounded-lg text-ink-muted hover:text-ink cursor-pointer"
-                    >
-                      <X className="w-4 h-4" aria-hidden="true" />
-                    </button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              {uploading && (
-                <div className="h-1.5 w-full rounded-full bg-surface-elevated overflow-hidden">
-                  <motion.div
-                    initial={{ x: '-100%' }}
-                    animate={prefersReduced ? { x: '0%' } : { x: ['-100%', '100%'] }}
-                    transition={{ duration: 1.1, repeat: Infinity, ease: 'easeInOut' }}
-                    className="h-full w-1/2 rounded-full bg-accent"
-                  />
-                </div>
-              )}
-
-              <label className="inline-flex items-center gap-2.5 text-xs sm:text-sm text-ink-secondary cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={retrainModels}
-                  onChange={(e) => setRetrainModels(e.target.checked)}
-                  className="w-4 h-4 rounded border-line-strong accent-accent cursor-pointer"
-                />
-                <span>
-                  Trigger ML service model retrain after import (
-                  <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-surface-elevated">
-                    POST /train
-                  </code>
-                  )
-                </span>
-              </label>
-
-              <div className="pt-1">
-                <Button type="submit" loading={uploading} disabled={!file}>
-                  <Upload className="w-4 h-4" aria-hidden="true" />
-                  {uploading ? 'Importing CSV...' : 'Upload & Import CSV'}
-                </Button>
-              </div>
-            </form>
-          </Card>
-
-          {uploadError && <ErrorState title="Import failed" message={uploadError} />}
-
-          <AnimatePresence>
-            {summary && (
-              <motion.div variants={fadeUp} initial="hidden" animate="visible" exit="exit">
-                <Card className="space-y-5">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <motion.span
-                        initial={prefersReduced ? false : { scale: 0.5, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        transition={SPRINGS.bouncy}
-                        className="inline-flex"
-                      >
-                        <CheckCircle2 className="w-5 h-5 text-up shrink-0" aria-hidden="true" />
-                      </motion.span>
-                      <h2 className="text-base font-semibold text-ink">{result.message}</h2>
-                    </div>
-                    <Badge tone="up">
-                      {summary.commoditiesUpdated} commodity document(s) updated
-                    </Badge>
-                  </div>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div className="rounded-xl border border-line bg-surface-subtle p-3.5">
-                      <p className="text-[11px] uppercase tracking-wider text-ink-muted">Total Rows</p>
-                      <p className="text-xl font-semibold font-mono text-ink mt-1 tabular-nums">
-                        {summary.totalRows}
-                      </p>
-                    </div>
-                    <div className="rounded-xl border border-up/25 bg-up-soft p-3.5">
-                      <p className="text-[11px] uppercase tracking-wider text-up">Imported</p>
-                      <p className="text-xl font-semibold font-mono text-up mt-1 tabular-nums">
-                        {summary.importedRows}
-                      </p>
-                    </div>
-                    <div className="rounded-xl border border-warn/25 bg-warn-soft p-3.5">
-                      <p className="text-[11px] uppercase tracking-wider text-warn">Skipped</p>
-                      <p className="text-xl font-semibold font-mono text-warn mt-1 tabular-nums">
-                        {summary.skippedRows}
-                      </p>
-                    </div>
-                    <div className="rounded-xl border border-line bg-surface-subtle p-3.5">
-                      <p className="text-[11px] uppercase tracking-wider text-ink-muted">Markets</p>
-                      <p className="text-xl font-semibold font-mono text-ink mt-1 tabular-nums">
-                        {summary.affectedMarkets?.length || 0}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                    <div className="rounded-xl border border-line bg-surface-subtle p-3.5">
-                      <p className="text-ink-muted font-medium uppercase tracking-wider text-[11px] mb-1.5">
-                        Affected Commodities
-                      </p>
-                      <p className="text-ink-secondary leading-relaxed">
-                        {summary.affectedCommodities?.length
-                          ? summary.affectedCommodities.join(', ')
-                          : 'None'}
-                      </p>
-                    </div>
-                    <div className="rounded-xl border border-line bg-surface-subtle p-3.5">
-                      <p className="text-ink-muted font-medium uppercase tracking-wider text-[11px] mb-1.5">
-                        Affected Markets
-                      </p>
-                      <p className="text-ink-secondary leading-relaxed">
-                        {summary.affectedMarkets?.length ? summary.affectedMarkets.join(', ') : 'None'}
-                      </p>
-                    </div>
-                  </div>
-
-                  {summary.errors?.length > 0 && (
-                    <div className="space-y-2">
-                      <p className="text-xs font-semibold text-warn">
-                        Row Warnings / Skipped Entries ({summary.errors.length} shown)
-                      </p>
-                      <div className="overflow-x-auto rounded-xl border border-warn/30 bg-warn-soft/50 max-h-56 overflow-y-auto">
-                        <table className="w-full text-xs text-left">
-                          <thead className="border-b border-warn/25 text-[11px] uppercase tracking-wider text-warn">
-                            <tr>
-                              <th className="py-2 px-3 font-medium">Row</th>
-                              <th className="py-2 px-3 font-medium">Reason</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-warn/15">
-                            {summary.errors.map((errItem, i) => (
-                              <motion.tr
-                                key={`${errItem.row}-${i}`}
-                                initial={prefersReduced ? false : { opacity: 0, x: -6 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={{
-                                  duration: DURATIONS.fast,
-                                  delay: prefersReduced ? 0 : Math.min(i * 0.025, 0.2),
-                                  ease: EASINGS.easeOut,
-                                }}
-                              >
-                                <td className="py-2 px-3 font-mono text-ink whitespace-nowrap">
-                                  #{errItem.row}
-                                </td>
-                                <td className="py-2 px-3 text-ink-secondary">{errItem.reason}</td>
-                              </motion.tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  )}
-                </Card>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      )}
-    </div>
-  );
 }
 </file>
 
@@ -17838,273 +17214,6 @@ export default function AppLayout({ children }) {
           {children}
         </PageTransition>
       </div>
-    </div>
-  );
-}
-</file>
-
-<file path="frontend/src/pages/LandingPage.jsx">
-import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, Moon, Sun } from 'lucide-react';
-import ParticleMorphCanvas from '../components/hero/ParticleMorphCanvas';
-import { SHAPES } from '../components/hero/shapes';
-import { useTheme } from '../context/ThemeContext';
-import PriceTickerStrip from '../components/landing/PriceTickerStrip';
-import TrackMandiSection from '../components/landing/TrackMandiSection';
-import PredictForecastSection from '../components/landing/PredictForecastSection';
-import AlertDemoSection from '../components/landing/AlertDemoSection';
-import HowItWorksSection from '../components/landing/HowItWorksSection';
-import StatsAndPersonasSection from '../components/landing/StatsAndPersonasSection';
-import CommodityExplorerSection from '../components/landing/CommodityExplorerSection';
-import FaqAndCtaSection from '../components/landing/FaqAndCtaSection';
-import '../components/landing/landing-motion.css';
-
-const FLOATING_TAGS = [
-  { label: 'Bangalore · ₹32/kg', top: '24%', right: '8%' },
-  { label: 'Hyderabad · ▲ 3.2%', top: '68%', right: '11%' },
-  { label: '7d Band · 90% CI', top: '34%', right: '34%' },
-];
-
-export default function LandingPage() {
-  const { theme, toggleTheme } = useTheme();
-  const isDark = theme === 'dark';
-
-  const [activeShape, setActiveShape] = useState(SHAPES[0]);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [scrolled, setScrolled] = useState(false);
-  const [navHidden, setNavHidden] = useState(false);
-  const [canvasKey, setCanvasKey] = useState(0);
-  const lastScrollY = useRef(0);
-
-  // Trigger a clean layout pass after initial mount so ParticleMorphCanvas paints immediately
-  useEffect(() => {
-    const id = requestAnimationFrame(() => {
-      setCanvasKey(1);
-    });
-    return () => cancelAnimationFrame(id);
-  }, []);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY || 0;
-      const maxScroll = Math.max(
-        1,
-        document.documentElement.scrollHeight - window.innerHeight
-      );
-      setScrollProgress(Math.min(1, Math.max(0, y / maxScroll)));
-      setScrolled(y > 24);
-
-      if (y > 90 && y > lastScrollY.current + 6) {
-        setNavHidden(true);
-      } else if (y < lastScrollY.current - 6 || y <= 40) {
-        setNavHidden(false);
-      }
-      lastScrollY.current = y;
-    };
-
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  return (
-    <div className="landing-theme relative min-h-dvh w-full bg-bg text-ink theme-transition flex flex-col">
-      {/* Thin top scroll-progress bar */}
-      <div
-        aria-hidden="true"
-        className="fixed top-0 left-0 right-0 h-0.5 z-50 bg-accent origin-left transition-transform duration-75"
-        style={{ transform: `scaleX(${scrollProgress})` }}
-      />
-
-      {/* Sticky Header */}
-      <header
-        className={`fixed top-0 left-0 right-0 z-30 transition-transform duration-200 ${
-          navHidden ? '-translate-y-full' : 'translate-y-0'
-        }`}
-      >
-        <div
-          className={`transition-colors duration-150 border-b ${
-            scrolled
-              ? 'bg-bg border-line'
-              : 'bg-bg border-transparent'
-          }`}
-        >
-          <div
-            className="mw-load-stagger max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-16 sm:h-20 flex items-center justify-between gap-4"
-            style={{ '--stagger-delay': '0ms' }}
-          >
-            <Link
-              to="/"
-              className="inline-flex items-center gap-2.5 text-ink font-semibold tracking-tight"
-            >
-              <span
-                aria-hidden="true"
-                className="w-2.5 h-2.5 rounded-full bg-accent"
-              />
-              <span className="text-base sm:text-lg font-medium tracking-tight">MarketWatch</span>
-            </Link>
-
-            <nav
-              aria-label="Landing sections"
-              className="hidden md:flex items-center gap-7 text-xs font-mono uppercase tracking-wider text-ink-muted"
-            >
-              <a href="#track" className="hover:text-ink transition-colors">
-                Track
-              </a>
-              <a href="#predict" className="hover:text-ink transition-colors">
-                Predict
-              </a>
-              <a href="#alerts" className="hover:text-ink transition-colors">
-                Alerts
-              </a>
-            </nav>
-
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-                className="w-9 h-9 rounded-[4px] border border-line bg-surface hover:bg-surface-elevated text-ink-secondary hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
-              >
-                {isDark ? (
-                  <Sun className="w-4 h-4" aria-hidden="true" />
-                ) : (
-                  <Moon className="w-4 h-4" aria-hidden="true" />
-                )}
-              </button>
-
-              <Link
-                to="/login"
-                state={{ fromLanding: true }}
-                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-[4px] bg-surface border border-line hover:bg-surface-elevated hover:border-line-strong text-ink text-xs sm:text-sm font-medium transition-colors"
-              >
-                <span>Get Started</span>
-                <ArrowRight className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* Flat Paper & Ink Hero Section */}
-      <section className="relative min-h-dvh w-full overflow-hidden flex flex-col justify-between pt-20">
-        {/* Flat surface-2 geometric backdrop behind the particle shape */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none hidden md:block z-0 absolute top-1/2 left-[74%] -translate-x-1/2 -translate-y-1/2 w-[38vmax] h-[38vmax] rounded-full bg-surface-elevated border border-line"
-        />
-
-        <ParticleMorphCanvas
-          key={canvasKey}
-          className="z-[1]"
-          onActiveShapeChange={setActiveShape}
-        />
-
-        {/* Static sample price tags around the point cloud (desktop) */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden lg:block z-10">
-          {FLOATING_TAGS.map((tag) => (
-            <div
-              key={tag.label}
-              style={{ top: tag.top, right: tag.right }}
-              className="absolute rounded-[4px] border border-line bg-surface px-3 py-1 text-[11px] font-mono text-ink-muted"
-            >
-              {tag.label}
-            </div>
-          ))}
-        </div>
-
-        {/* Main Hero Content */}
-        <div className="relative z-10 flex-1 flex items-center">
-          <div className="w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
-            <div className="max-w-2xl md:max-w-[52%] space-y-6 text-left">
-              <h1
-                className="mw-load-stagger font-sans font-medium tracking-[-0.03em] leading-[1.03]"
-                style={{ fontSize: 'clamp(2.5rem, 6vw, 5.75rem)', '--stagger-delay': '40ms' }}
-              >
-                <span className="block text-ink">Track Every Mandi.</span>
-                <span className="block text-accent">Predict Every Price.</span>
-              </h1>
-
-              <p
-                className="mw-load-stagger text-base sm:text-lg text-ink-muted max-w-lg leading-relaxed"
-                style={{ '--stagger-delay': '80ms' }}
-              >
-                Live mandi prices, price alerts and ML-powered 7/14-day forecasts for the
-                vegetables you buy and sell.
-              </p>
-
-              <div
-                className="mw-load-stagger flex flex-wrap items-center gap-3.5 pt-2"
-                style={{ '--stagger-delay': '120ms' }}
-              >
-                <Link
-                  to="/login"
-                  state={{ fromLanding: true }}
-                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-[4px] bg-accent text-accent-fg hover:bg-accent-hover text-sm font-medium transition-colors"
-                >
-                  <span>Get Started</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </Link>
-
-                <Link
-                  to="/register"
-                  className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-[4px] border border-line bg-surface text-ink hover:bg-surface-elevated hover:border-line-strong text-sm font-medium transition-colors"
-                >
-                  Create account
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom caption strip + cross-fading active vegetable sample chip */}
-        <div className="relative z-10 w-full">
-          <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pb-7 pt-2 flex flex-wrap items-center justify-between gap-4">
-            <p
-              className="mw-load-stagger text-[11px] font-mono uppercase tracking-[0.2em] text-ink-muted"
-              style={{ '--stagger-delay': '120ms' }}
-            >
-              LIVE MANDI PRICES · ML FORECASTS · PRICE ALERTS
-            </p>
-
-            <div
-              key={activeShape.id}
-              className="inline-flex items-center gap-2.5 rounded-[4px] border border-line bg-surface px-3.5 py-1.5 text-xs font-mono tabular-nums animate-page-in"
-            >
-              <span className="text-ink font-medium">{activeShape.label}</span>
-              <span className="text-ink-muted">·</span>
-              <span className="text-ink">{activeShape.samplePrice}</span>
-              <span className={activeShape.up ? 'text-up' : 'text-down'}>
-                {activeShape.up ? '▲ +' : '▼ -'}
-                {activeShape.sampleDelta}
-              </span>
-              <span className="text-[10px] uppercase tracking-wider text-ink-muted border-l border-line pl-2">
-                Sample data
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Extended Sections */}
-      <main className="relative z-10 flex-1">
-        <PriceTickerStrip />
-        <TrackMandiSection />
-        <PredictForecastSection />
-        <AlertDemoSection />
-        <HowItWorksSection />
-        <StatsAndPersonasSection />
-        <CommodityExplorerSection />
-        <FaqAndCtaSection showFaq={false} />
-      </main>
-
-      {/* Minimal Footer */}
-      <footer className="relative z-10 border-t border-line bg-surface-subtle py-7">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 text-xs font-mono text-ink-muted">
-          © 2026 Vignesh Suvarna
-        </div>
-      </footer>
     </div>
   );
 }
@@ -19286,241 +18395,6 @@ export default function ProfilePage() {
 }
 </file>
 
-<file path="frontend/src/pages/RegisterPage.jsx">
-import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { motion, useReducedMotion } from 'motion/react';
-import { AlertTriangle, CheckCircle2, Lock, Mail, ShieldAlert, User } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import AuthShell from '../components/AuthShell';
-import { Button, Card, Input, PasswordInput } from '../components/ui';
-import { Stagger } from '../components/motion';
-import { errorShake, listItem } from '../lib/motion';
-
-export default function RegisterPage() {
-  const { user, loading: authLoading, register } = useAuth();
-  const navigate = useNavigate();
-  const prefersReduced = useReducedMotion();
-
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [capsLockOn, setCapsLockOn] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState({});
-  const [error, setError] = useState('');
-  const [shakeKey, setShakeKey] = useState(0);
-  const [submitting, setSubmitting] = useState(false);
-  const [succeeded, setSucceeded] = useState(false);
-
-  // Redirect already-authenticated users away from /register using replace
-  useEffect(() => {
-    if (authLoading || !user || submitting || succeeded) return;
-    const defaultDest = user.role === 'admin' ? '/admin/dashboard' : '/dashboard';
-    navigate(defaultDest, { replace: true });
-  }, [user, authLoading, submitting, succeeded, navigate]);
-
-  const handlePasswordKeyEvent = (e) => {
-    if (typeof e.getModifierState === 'function') {
-      setCapsLockOn(e.getModifierState('CapsLock'));
-    }
-  };
-
-  const validate = () => {
-    const errs = {};
-    const cleanName = name.trim();
-    const cleanEmail = email.trim().toLowerCase();
-
-    if (!cleanName) {
-      errs.name = 'Enter your full name.';
-    } else if (cleanName.length < 2 || cleanName.length > 80) {
-      errs.name = 'Name must be between 2 and 80 characters.';
-    }
-
-    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || cleanEmail.length > 254) {
-      errs.email = 'Enter a valid email address.';
-    }
-
-    if (!password || password.length < 6) {
-      errs.password = 'Password must be at least 6 characters.';
-    } else if (password.length > 128) {
-      errs.password = 'Password must be 128 characters or fewer.';
-    }
-
-    setFieldErrors(errs);
-    if (Object.keys(errs).length > 0) {
-      setShakeKey((k) => k + 1);
-      return false;
-    }
-    return true;
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (submitting || succeeded) return;
-    setError('');
-    if (!validate()) return;
-
-    setSubmitting(true);
-    try {
-      await register({
-        name: name.trim(),
-        email: email.trim().toLowerCase(),
-        password,
-      });
-      setSubmitting(false);
-      setSucceeded(true);
-      setTimeout(() => {
-        navigate('/dashboard', { replace: true });
-      }, prefersReduced ? 50 : 320);
-    } catch (err) {
-      setSubmitting(false);
-      const status = err.response?.status;
-      if (status === 429) {
-        setError('Too many registration attempts. Please wait a moment and try again.');
-      } else {
-        setError(err.response?.data?.message || 'Unable to create account.');
-      }
-      setShakeKey((k) => k + 1);
-    }
-  };
-
-  if (authLoading || (user && !succeeded)) {
-    return null;
-  }
-
-  return (
-    <AuthShell
-      title="Create your account"
-      subtitle="Get daily mandi prices, watchlists, and ML price forecasts."
-    >
-      <Card padding="p-6 sm:p-7" className="text-left">
-        {error && (
-          <motion.div
-            key={`err-${shakeKey}`}
-            animate={prefersReduced ? undefined : errorShake}
-            role="alert"
-            className="mb-5 rounded-xl border border-down/30 bg-down-soft px-3.5 py-2.5 text-xs text-down flex items-center gap-2.5"
-          >
-            <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>{error}</span>
-          </motion.div>
-        )}
-
-        <motion.form
-          key={shakeKey > 0 && Object.keys(fieldErrors).length > 0 ? `shake-${shakeKey}` : 'form'}
-          animate={
-            shakeKey > 0 && Object.keys(fieldErrors).length > 0 && !prefersReduced
-              ? errorShake
-              : undefined
-          }
-          onSubmit={handleSubmit}
-          noValidate
-        >
-          <Stagger className="space-y-4" stagger={0.06}>
-            <motion.div variants={prefersReduced ? undefined : listItem}>
-              <Input
-                label="Full Name"
-                type="text"
-                icon={User}
-                autoComplete="name"
-                maxLength={80}
-                required
-                placeholder="Ramesh Patil"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  if (fieldErrors.name) setFieldErrors((p) => ({ ...p, name: '' }));
-                }}
-                error={fieldErrors.name}
-              />
-            </motion.div>
-
-            <motion.div variants={prefersReduced ? undefined : listItem}>
-              <Input
-                label="Email"
-                type="email"
-                icon={Mail}
-                autoComplete="email"
-                maxLength={254}
-                required
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: '' }));
-                }}
-                error={fieldErrors.email}
-              />
-            </motion.div>
-
-            <motion.div variants={prefersReduced ? undefined : listItem} className="space-y-1.5">
-              <PasswordInput
-                label="Password"
-                showStrength
-                autoComplete="new-password"
-                required
-                minLength={6}
-                maxLength={128}
-                placeholder="At least 6 characters"
-                hint="Use 8+ characters with letters and numbers for stronger security"
-                value={password}
-                onKeyDown={handlePasswordKeyEvent}
-                onKeyUp={handlePasswordKeyEvent}
-                onBlur={() => setCapsLockOn(false)}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: '' }));
-                }}
-                error={fieldErrors.password}
-              />
-              {capsLockOn && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-warn">
-                  <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
-                  Caps Lock is on
-                </span>
-              )}
-            </motion.div>
-
-            <motion.div variants={prefersReduced ? undefined : listItem}>
-              <Button
-                type="submit"
-                loading={submitting}
-                disabled={succeeded}
-                size="lg"
-                className="w-full mt-2"
-              >
-                {succeeded ? (
-                  <>
-                    <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                    Account Created
-                  </>
-                ) : submitting ? (
-                  'Creating account...'
-                ) : (
-                  'Create Account'
-                )}
-              </Button>
-            </motion.div>
-          </Stagger>
-        </motion.form>
-
-        <div className="mt-4 pt-3.5 border-t border-line flex items-center justify-center gap-1.5 text-[11px] text-ink-muted">
-          <Lock className="w-3 h-3 text-accent shrink-0" aria-hidden="true" />
-          <span>Protected registration · Input &amp; session safeguards active</span>
-        </div>
-
-        <p className="mt-4 text-xs text-ink-muted text-center">
-          Already have an account?{' '}
-          <Link to="/login" className="text-accent font-medium hover:underline">
-            Sign in
-          </Link>
-        </p>
-      </Card>
-    </AuthShell>
-  );
-}
-</file>
-
 <file path="ml-service/app.py">
 from contextlib import asynccontextmanager
 import glob
@@ -20004,6 +18878,650 @@ Add a `LICENSE` file to state how others may use this project (MIT is a common c
 ## 🙏 Acknowledgements
 
 Price data format is based on India's [AGMARKNET](https://agmarknet.gov.in/) mandi reports. Built with React, Express, FastAPI and scikit-learn.
+</file>
+
+<file path="frontend/src/pages/AdminPage.jsx">
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import {
+  Activity,
+  Bell,
+  CheckCircle2,
+  Database,
+  FileSpreadsheet,
+  LayoutDashboard,
+  RefreshCw,
+  Sprout,
+  Upload,
+  Users,
+  X,
+} from 'lucide-react';
+import StatCard from '../components/StatCard';
+import { adminService } from '../services/adminService';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  ErrorState,
+  Skeleton,
+  StatCardSkeleton,
+  Tabs,
+  useToast,
+} from '../components/ui';
+import { Reveal } from '../components/motion';
+import { DURATIONS, EASINGS, SPRINGS, fadeUp } from '../lib/motion';
+import { formatDeltaPercent, formatINR, formatRelativeTime } from '../utils/formatters';
+
+function getNextSixHourRunLabel() {
+  const now = new Date();
+  const next = new Date(now);
+  const nextHour = (Math.floor(now.getHours() / 6) + 1) * 6;
+  next.setHours(nextHour, 0, 0, 0);
+  return next.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+export default function AdminPage() {
+  const { toast } = useToast();
+  const prefersReduced = useReducedMotion();
+  const inputRef = useRef(null);
+
+  const [activeTab, setActiveTab] = useState('overview');
+  const [overview, setOverview] = useState(null);
+  const [loadingOverview, setLoadingOverview] = useState(true);
+  const [overviewError, setOverviewError] = useState('');
+  const [syncingFeed, setSyncingFeed] = useState(false);
+  const [lastSyncAt, setLastSyncAt] = useState(null);
+
+  const [file, setFile] = useState(null);
+  const [dragActive, setDragActive] = useState(false);
+  const [retrainModels, setRetrainModels] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+  const [result, setResult] = useState(null);
+
+  const refreshOverview = useCallback(async () => {
+    try {
+      const data = await adminService.getOverview();
+      setOverview(data);
+      setOverviewError('');
+    } catch (err) {
+      setOverviewError(err.response?.data?.message || 'Failed to load admin overview');
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const data = await adminService.getOverview();
+        if (!active) return;
+        setOverview(data);
+        setOverviewError('');
+      } catch (err) {
+        if (!active) return;
+        setOverviewError(err.response?.data?.message || 'Failed to load admin overview');
+      } finally {
+        if (active) setLoadingOverview(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleRetryOverview = async () => {
+    setLoadingOverview(true);
+    await refreshOverview();
+    setLoadingOverview(false);
+  };
+
+  const handleSyncFeed = async () => {
+    setSyncingFeed(true);
+    try {
+      await adminService.syncLiveFeed();
+      setLastSyncAt(new Date().toISOString());
+      await refreshOverview();
+      toast({ message: 'Live mandi feed sync completed', tone: 'success' });
+    } catch (err) {
+      toast({
+        message: err.response?.data?.message || 'Live feed sync failed',
+        tone: 'error',
+      });
+    } finally {
+      setSyncingFeed(false);
+    }
+  };
+
+  const selectFile = (selected) => {
+    setUploadError('');
+    setResult(null);
+    if (!selected) {
+      setFile(null);
+      return;
+    }
+    if (!selected.name.toLowerCase().endsWith('.csv')) {
+      setUploadError('Please select a valid .csv file.');
+      setFile(null);
+      return;
+    }
+    setFile(selected);
+  };
+
+  const handleFileChange = (e) => {
+    selectFile(e.target.files?.[0] || null);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setDragActive(false);
+    const dropped = e.dataTransfer.files?.[0];
+    if (dropped) selectFile(dropped);
+  };
+
+  const handleUpload = async (e) => {
+    e.preventDefault();
+    if (!file) {
+      setUploadError('Choose a .csv file first.');
+      return;
+    }
+
+    setUploading(true);
+    setUploadError('');
+    setResult(null);
+
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const res = await adminService.importCsv(formData, { retrain: retrainModels });
+      setResult(res);
+      await refreshOverview();
+      toast({ message: 'CSV import completed', tone: 'success' });
+    } catch (err) {
+      setUploadError(err.response?.data?.message || 'CSV upload failed');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const stats = overview?.stats;
+  const summary = result?.summary;
+  const nextRunLabel = getNextSixHourRunLabel();
+
+  return (
+    <div className="space-y-6 text-left">
+      {/* Header Strip */}
+      <Reveal className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-5">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-2xl sm:text-[28px] font-semibold tracking-tight text-ink">
+              Admin Dashboard
+            </h1>
+            <Badge tone="accent">{stats?.commoditiesCount ?? 0} Crops</Badge>
+          </div>
+          <p className="text-xs sm:text-sm text-ink-muted">
+            Monitor commodities, mandis, active alerts, live feed syncs, and bulk CSV imports.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <Button
+            variant="secondary"
+            size="sm"
+            loading={syncingFeed}
+            onClick={handleSyncFeed}
+          >
+            <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+            {syncingFeed ? 'Syncing...' : 'Sync Live Feed'}
+          </Button>
+          <Link to="/dashboard" className="relative z-10">
+            <Button variant="ghost" size="sm">
+              View Dashboard →
+            </Button>
+          </Link>
+        </div>
+      </Reveal>
+
+      {loadingOverview ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatCardSkeleton />
+          <StatCardSkeleton />
+          <StatCardSkeleton />
+          <StatCardSkeleton />
+        </div>
+      ) : overviewError ? (
+        <ErrorState
+          title="Could not load admin stats"
+          message={overviewError}
+          onRetry={handleRetryOverview}
+        />
+      ) : (
+        <Reveal delay={0.04}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <StatCard
+              icon={Sprout}
+              label="Commodities"
+              numericValue={stats?.commoditiesCount ?? 0}
+              formatNumeric={(n) => Math.round(n).toLocaleString('en-IN')}
+              subtext={`${(stats?.historyPointsCount ?? 0).toLocaleString('en-IN')} history points`}
+            />
+            <StatCard
+              icon={Database}
+              label="Active Mandis"
+              numericValue={stats?.marketsCount ?? 0}
+              formatNumeric={(n) => Math.round(n).toLocaleString('en-IN')}
+              subtext={overview?.markets?.slice(0, 3).join(', ') || 'No markets'}
+            />
+            <StatCard
+              icon={Users}
+              label="Registered Users"
+              numericValue={stats?.totalUsers ?? 0}
+              formatNumeric={(n) => Math.round(n).toLocaleString('en-IN')}
+              subtext={`${stats?.adminUsers ?? 0} admin account(s)`}
+            />
+            <StatCard
+              icon={Bell}
+              label="Active Alerts"
+              numericValue={stats?.activeAlerts ?? 0}
+              formatNumeric={(n) => Math.round(n).toLocaleString('en-IN')}
+              subtext={`${stats?.triggeredAlerts ?? 0} triggered total`}
+            />
+          </div>
+        </Reveal>
+      )}
+
+      <Reveal delay={0.07}>
+        <Card padding="p-4" className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 text-xs">
+            <Activity className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
+            <span className="font-medium text-ink">Feed &amp; Ingestion Status:</span>
+            <Badge tone={syncingFeed ? 'warn' : 'up'}>
+              {syncingFeed ? 'Syncing Now' : 'Cron Active · Every 6h'}
+            </Badge>
+            <span className="font-mono text-[11px] text-ink-muted"></span>
+            <span className="text-ink-muted">· Next run ~{nextRunLabel}</span>
+            {lastSyncAt && (
+              <span className="text-ink-secondary">
+                · Last manual sync {formatRelativeTime(lastSyncAt)}
+              </span>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(overview?.markets || []).map((mkt) => (
+              <Badge key={mkt} tone="neutral">
+                {mkt}
+              </Badge>
+            ))}
+          </div>
+        </Card>
+      </Reveal>
+
+      <Tabs
+        value={activeTab}
+        onChange={setActiveTab}
+        ariaLabel="Admin Dashboard Sections"
+        tabs={[
+          { value: 'overview', label: 'Overview & Users', icon: LayoutDashboard },
+          {
+            value: 'import',
+            label: 'Bulk CSV Import',
+            icon: FileSpreadsheet,
+            badge: summary ? `${summary.importedRows}` : null,
+          },
+        ]}
+      />
+
+      {activeTab === 'overview' ? (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <Card className="lg:col-span-7 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h2 className="text-base font-semibold text-ink">Commodity Snapshots</h2>
+                <p className="text-xs text-ink-muted mt-0.5">
+                  Latest modal prices and update timestamps across tracked crops.
+                </p>
+              </div>
+              <Badge tone="accent">{overview?.recentCommodities?.length || 0} tracked</Badge>
+            </div>
+
+            {loadingOverview ? (
+              <div className="space-y-2.5">
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-full" />
+              </div>
+            ) : !(overview?.recentCommodities?.length) ? (
+              <EmptyState
+                icon={Sprout}
+                title="No commodities yet"
+                description="Import a mandi CSV file or run a live feed sync to populate commodities."
+                className="!py-8"
+              />
+            ) : (
+              <div className="overflow-x-auto rounded-xl border border-line">
+                <table className="w-full text-xs text-left">
+                  <thead className="bg-surface-subtle border-b border-line text-[11px] uppercase tracking-wider text-ink-muted">
+                    <tr>
+                      <th className="py-2.5 px-3 font-medium">Commodity</th>
+                      <th className="py-2.5 px-3 font-medium">Market</th>
+                      <th className="py-2.5 px-3 font-medium text-right">Current</th>
+                      <th className="py-2.5 px-3 font-medium text-right">Change</th>
+                      <th className="py-2.5 px-3 font-medium text-right">Updated</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line">
+                    {overview.recentCommodities.map((c) => {
+                      const d = Number(c.deltaPercent || 0);
+                      const tone = d > 0 ? 'up' : d < 0 ? 'down' : 'flat';
+                      return (
+                        <tr key={c._id} className="hover:bg-surface-subtle/60 transition-colors">
+                          <td className="py-2.5 px-3 font-medium text-ink whitespace-nowrap">
+                            <Link
+                              to={`/commodities/${c._id}`}
+                              className="hover:text-accent hover:underline"
+                            >
+                              {c.name}
+                            </Link>
+                          </td>
+                          <td className="py-2.5 px-3 text-ink-secondary whitespace-nowrap">
+                            {c.activeMarket}
+                          </td>
+                          <td className="py-2.5 px-3 font-mono font-semibold text-ink text-right tabular-nums whitespace-nowrap">
+                            {formatINR(c.currentPrice)}
+                          </td>
+                          <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                            <Badge tone={tone}>{formatDeltaPercent(d)}</Badge>
+                          </td>
+                          <td className="py-2.5 px-3 text-ink-muted text-right whitespace-nowrap">
+                            {c.updatedAt ? formatRelativeTime(c.updatedAt) : '—'}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Card>
+
+          <Card className="lg:col-span-5 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h2 className="text-base font-semibold text-ink">Recent Users</h2>
+                <p className="text-xs text-ink-muted mt-0.5">
+                  Latest accounts registered on MarketWatch.
+                </p>
+              </div>
+              <Badge tone="neutral">{stats?.totalUsers ?? 0} total</Badge>
+            </div>
+
+            {loadingOverview ? (
+              <div className="space-y-2.5">
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-full" />
+              </div>
+            ) : !(overview?.recentUsers?.length) ? (
+              <EmptyState
+                icon={Users}
+                title="No users found"
+                description="Registered accounts will appear here."
+                className="!py-8"
+              />
+            ) : (
+              <div className="divide-y divide-line rounded-xl border border-line bg-surface-subtle/40">
+                {overview.recentUsers.map((u) => (
+                  <div
+                    key={u._id}
+                    className="p-3 flex items-center justify-between gap-3 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-medium text-ink truncate">{u.name || u.email}</p>
+                      <p className="text-ink-muted truncate">{u.email}</p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <Badge tone={u.role === 'admin' ? 'accent' : 'neutral'}>{u.role}</Badge>
+                      <span className="text-[11px] text-ink-muted">
+                        {u.createdAt ? formatRelativeTime(u.createdAt) : '—'}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          <Card>
+            <form onSubmit={handleUpload} className="space-y-5">
+              <motion.div
+                animate={dragActive && !prefersReduced ? { scale: 1.01 } : { scale: 1 }}
+                transition={SPRINGS.snappy}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragActive(true);
+                }}
+                onDragLeave={() => setDragActive(false)}
+                onDrop={handleDrop}
+                onClick={() => inputRef.current?.click()}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    inputRef.current?.click();
+                  }
+                }}
+                aria-label="Upload mandi CSV file"
+                className={`rounded-xl border-2 border-dashed p-6 sm:p-8 text-center transition-colors cursor-pointer ${
+                  dragActive
+                    ? 'border-accent bg-accent-soft'
+                    : 'border-line-strong bg-surface-subtle/60 hover:border-accent/60'
+                }`}
+              >
+                <input
+                  ref={inputRef}
+                  type="file"
+                  accept=".csv,text/csv"
+                  onChange={handleFileChange}
+                  className="sr-only"
+                />
+                <motion.div
+                  animate={dragActive && !prefersReduced ? { y: -3 } : { y: 0 }}
+                  transition={SPRINGS.snappy}
+                  className="mx-auto w-11 h-11 rounded-2xl bg-accent-soft border border-accent/25 text-accent flex items-center justify-center mb-3"
+                >
+                  <Upload className="w-5 h-5" aria-hidden="true" />
+                </motion.div>
+                <p className="text-sm font-medium text-ink">
+                  Drop your mandi CSV file here, or <span className="text-accent">browse</span>
+                </p>
+                <p className="text-xs text-ink-muted mt-1">
+                  Supports .csv files up to standard AGMARKNET format
+                </p>
+              </motion.div>
+
+              <AnimatePresence>
+                {file && (
+                  <motion.div
+                    variants={fadeUp}
+                    initial="hidden"
+                    animate="visible"
+                    exit="exit"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface-elevated px-3.5 py-2.5"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <FileSpreadsheet className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
+                      <span className="text-xs font-medium text-ink truncate">{file.name}</span>
+                      <Badge tone="neutral">{(file.size / 1024).toFixed(1)} KB</Badge>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => selectFile(null)}
+                      aria-label="Remove selected CSV file"
+                      className="p-1 rounded-md text-ink-muted hover:text-ink hover:bg-surface-subtle transition-colors cursor-pointer"
+                    >
+                      <X className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {uploading && (
+                <div className="h-1.5 w-full rounded-full bg-surface-elevated overflow-hidden">
+                  <motion.div
+                    initial={{ x: '-100%' }}
+                    animate={prefersReduced ? { x: '0%' } : { x: ['-100%', '100%'] }}
+                    transition={{ duration: 1.1, repeat: Infinity, ease: 'easeInOut' }}
+                    className="h-full w-1/2 rounded-full bg-accent"
+                  />
+                </div>
+              )}
+
+              <label className="inline-flex items-center gap-2.5 text-xs sm:text-sm text-ink-secondary cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={retrainModels}
+                  onChange={(e) => setRetrainModels(e.target.checked)}
+                  className="w-4 h-4 rounded border-line-strong accent-accent cursor-pointer"
+                />
+                <span>
+                  Trigger ML service model retrain after import (
+                  <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-surface-elevated">
+                    POST /train
+                  </code>
+                  )
+                </span>
+              </label>
+
+              <div className="pt-1">
+                <Button type="submit" loading={uploading} disabled={!file}>
+                  <Upload className="w-4 h-4" aria-hidden="true" />
+                  {uploading ? 'Importing CSV...' : 'Upload & Import CSV'}
+                </Button>
+              </div>
+            </form>
+          </Card>
+
+          {uploadError && <ErrorState title="Import failed" message={uploadError} />}
+
+          <AnimatePresence>
+            {summary && (
+              <motion.div variants={fadeUp} initial="hidden" animate="visible" exit="exit">
+                <Card className="space-y-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <motion.span
+                        initial={prefersReduced ? false : { scale: 0.5, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={SPRINGS.bouncy}
+                        className="inline-flex"
+                      >
+                        <CheckCircle2 className="w-5 h-5 text-up shrink-0" aria-hidden="true" />
+                      </motion.span>
+                      <h2 className="text-base font-semibold text-ink">{result.message}</h2>
+                    </div>
+                    <Badge tone="up">
+                      {summary.commoditiesUpdated} commodity document(s) updated
+                    </Badge>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div className="rounded-xl border border-line bg-surface-subtle p-3.5">
+                      <p className="text-[11px] uppercase tracking-wider text-ink-muted">Total Rows</p>
+                      <p className="text-xl font-semibold font-mono text-ink mt-1 tabular-nums">
+                        {summary.totalRows}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-up/25 bg-up-soft p-3.5">
+                      <p className="text-[11px] uppercase tracking-wider text-up">Imported</p>
+                      <p className="text-xl font-semibold font-mono text-up mt-1 tabular-nums">
+                        {summary.importedRows}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-warn/25 bg-warn-soft p-3.5">
+                      <p className="text-[11px] uppercase tracking-wider text-warn">Skipped</p>
+                      <p className="text-xl font-semibold font-mono text-warn mt-1 tabular-nums">
+                        {summary.skippedRows}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-line bg-surface-subtle p-3.5">
+                      <p className="text-[11px] uppercase tracking-wider text-ink-muted">Markets</p>
+                      <p className="text-xl font-semibold font-mono text-ink mt-1 tabular-nums">
+                        {summary.affectedMarkets?.length || 0}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                    <div className="rounded-xl border border-line bg-surface-subtle p-3.5">
+                      <p className="text-ink-muted font-medium uppercase tracking-wider text-[11px] mb-1.5">
+                        Affected Commodities
+                      </p>
+                      <p className="text-ink-secondary leading-relaxed">
+                        {summary.affectedCommodities?.length
+                          ? summary.affectedCommodities.join(', ')
+                          : 'None'}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-line bg-surface-subtle p-3.5">
+                      <p className="text-ink-muted font-medium uppercase tracking-wider text-[11px] mb-1.5">
+                        Affected Markets
+                      </p>
+                      <p className="text-ink-secondary leading-relaxed">
+                        {summary.affectedMarkets?.length ? summary.affectedMarkets.join(', ') : 'None'}
+                      </p>
+                    </div>
+                  </div>
+
+                  {summary.errors?.length > 0 && (
+                    <div className="space-y-2">
+                      <p className="text-xs font-semibold text-warn">
+                        Row Warnings / Skipped Entries ({summary.errors.length} shown)
+                      </p>
+                      <div className="overflow-x-auto rounded-xl border border-warn/30 bg-warn-soft/50 max-h-56 overflow-y-auto">
+                        <table className="w-full text-xs text-left">
+                          <thead className="border-b border-warn/25 text-[11px] uppercase tracking-wider text-warn">
+                            <tr>
+                              <th className="py-2 px-3 font-medium">Row</th>
+                              <th className="py-2 px-3 font-medium">Reason</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-warn/15">
+                            {summary.errors.map((errItem, i) => (
+                              <motion.tr
+                                key={`${errItem.row}-${i}`}
+                                initial={prefersReduced ? false : { opacity: 0, x: -6 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{
+                                  duration: DURATIONS.fast,
+                                  delay: prefersReduced ? 0 : Math.min(i * 0.025, 0.2),
+                                  ease: EASINGS.easeOut,
+                                }}
+                              >
+                                <td className="py-2 px-3 font-mono text-ink whitespace-nowrap">
+                                  #{errItem.row}
+                                </td>
+                                <td className="py-2 px-3 text-ink-secondary">{errItem.reason}</td>
+                              </motion.tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
+                </Card>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
+    </div>
+  );
+}
 </file>
 
 <file path="frontend/src/pages/DashboardPage.jsx">
@@ -20510,6 +20028,528 @@ export default function DashboardPage() {
         </Stagger>
       )}
     </div>
+  );
+}
+</file>
+
+<file path="frontend/src/pages/LandingPage.jsx">
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Moon, Sun } from 'lucide-react';
+import ParticleMorphCanvas from '../components/hero/ParticleMorphCanvas';
+import { SHAPES } from '../components/hero/shapes';
+import { useTheme } from '../context/ThemeContext';
+import PriceTickerStrip from '../components/landing/PriceTickerStrip';
+import TrackMandiSection from '../components/landing/TrackMandiSection';
+import PredictForecastSection from '../components/landing/PredictForecastSection';
+import AlertDemoSection from '../components/landing/AlertDemoSection';
+import HowItWorksSection from '../components/landing/HowItWorksSection';
+import StatsAndPersonasSection from '../components/landing/StatsAndPersonasSection';
+import CommodityExplorerSection from '../components/landing/CommodityExplorerSection';
+import FaqAndCtaSection from '../components/landing/FaqAndCtaSection';
+import '../components/landing/landing-motion.css';
+
+const FLOATING_TAGS = [
+  { label: 'Bangalore · ₹32/kg', top: '24%', right: '8%' },
+  { label: 'Hyderabad · ▲ 3.2%', top: '68%', right: '11%' },
+  { label: '7d Band · 90% CI', top: '34%', right: '34%' },
+];
+
+export default function LandingPage() {
+  const { theme, toggleTheme } = useTheme();
+  const isDark = theme === 'dark';
+
+  const [activeShape, setActiveShape] = useState(SHAPES[0]);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
+  const [navHidden, setNavHidden] = useState(false);
+  const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    try {
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}${window.location.search}`
+      );
+    } catch {
+      // ignore history restrictions
+    }
+
+    const handlePopState = () => {
+      if (window.location.pathname === '/' || window.location.pathname === '/welcome') {
+        try {
+          window.history.replaceState(null, '', window.location.pathname);
+        } catch {
+          // ignore history restrictions
+        }
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY || 0;
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      setScrollProgress(Math.min(1, Math.max(0, y / maxScroll)));
+      setScrolled(y > 24);
+
+      if (y > 90 && y > lastScrollY.current + 6) {
+        setNavHidden(true);
+      } else if (y < lastScrollY.current - 6 || y <= 40) {
+        setNavHidden(false);
+      }
+      lastScrollY.current = y;
+    };
+
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return (
+    <div className="landing-theme relative min-h-dvh w-full bg-bg text-ink theme-transition flex flex-col">
+      {/* Thin top scroll-progress bar */}
+      <div
+        aria-hidden="true"
+        className="fixed top-0 left-0 right-0 h-0.5 z-50 bg-accent origin-left transition-transform duration-75"
+        style={{ transform: `scaleX(${scrollProgress})` }}
+      />
+
+      {/* Sticky Header */}
+      <header
+        className={`fixed top-0 left-0 right-0 z-30 transition-transform duration-200 ${
+          navHidden ? '-translate-y-full' : 'translate-y-0'
+        }`}
+      >
+        <div
+          className={`transition-colors duration-150 border-b ${
+            scrolled
+              ? 'bg-bg border-line'
+              : 'bg-bg border-transparent'
+          }`}
+        >
+          <div
+            className="mw-load-stagger max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-16 sm:h-20 flex items-center justify-between gap-4"
+            style={{ '--stagger-delay': '0ms' }}
+          >
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2.5 text-ink font-semibold tracking-tight"
+            >
+              <span
+                aria-hidden="true"
+                className="w-2.5 h-2.5 rounded-full bg-accent"
+              />
+              <span className="text-base sm:text-lg font-medium tracking-tight">MarketWatch</span>
+            </Link>
+
+            <nav
+              aria-label="Landing sections"
+              className="hidden md:flex items-center gap-7 text-xs font-mono uppercase tracking-wider text-ink-muted"
+            >
+              <a href="#track" className="hover:text-ink transition-colors">
+                Track
+              </a>
+              <a href="#predict" className="hover:text-ink transition-colors">
+                Predict
+              </a>
+              <a href="#alerts" className="hover:text-ink transition-colors">
+                Alerts
+              </a>
+            </nav>
+
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+                className="w-9 h-9 rounded-[4px] border border-line bg-surface hover:bg-surface-elevated text-ink-secondary hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
+              >
+                {isDark ? (
+                  <Sun className="w-4 h-4" aria-hidden="true" />
+                ) : (
+                  <Moon className="w-4 h-4" aria-hidden="true" />
+                )}
+              </button>
+
+              <Link
+                to="/login"
+                state={{ fromLanding: true }}
+                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-[4px] bg-surface border border-line hover:bg-surface-elevated hover:border-line-strong text-ink text-xs sm:text-sm font-medium transition-colors"
+              >
+                <span>Get Started</span>
+                <ArrowRight className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Flat Paper & Ink Hero Section */}
+      <section className="relative min-h-dvh w-full overflow-hidden flex flex-col justify-between pt-20">
+        {/* Flat surface-2 geometric backdrop behind the particle shape */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none hidden md:block z-0 absolute top-1/2 left-[74%] -translate-x-1/2 -translate-y-1/2 w-[38vmax] h-[38vmax] rounded-full bg-surface-elevated border border-line"
+        />
+
+        <ParticleMorphCanvas
+          className="z-[1]"
+          onActiveShapeChange={setActiveShape}
+        />
+
+        {/* Static sample price tags around the point cloud (desktop) */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden lg:block z-10">
+          {FLOATING_TAGS.map((tag) => (
+            <div
+              key={tag.label}
+              style={{ top: tag.top, right: tag.right }}
+              className="absolute rounded-[4px] border border-line bg-surface px-3 py-1 text-[11px] font-mono text-ink-muted"
+            >
+              {tag.label}
+            </div>
+          ))}
+        </div>
+
+        {/* Main Hero Content */}
+        <div className="relative z-10 flex-1 flex items-center">
+          <div className="w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
+            <div className="max-w-2xl md:max-w-[52%] space-y-6 text-left">
+              <h1
+                className="mw-load-stagger font-sans font-medium tracking-[-0.03em] leading-[1.03]"
+                style={{ fontSize: 'clamp(2.5rem, 6vw, 5.75rem)', '--stagger-delay': '40ms' }}
+              >
+                <span className="block text-ink">Track Every Mandi.</span>
+                <span className="block text-accent">Predict Every Price.</span>
+              </h1>
+
+              <p
+                className="mw-load-stagger text-base sm:text-lg text-ink-muted max-w-lg leading-relaxed"
+                style={{ '--stagger-delay': '80ms' }}
+              >
+                Live mandi prices, price alerts and ML-powered 7/14-day forecasts for the
+                vegetables you buy and sell.
+              </p>
+
+              <div
+                className="mw-load-stagger flex flex-wrap items-center gap-3.5 pt-2"
+                style={{ '--stagger-delay': '120ms' }}
+              >
+                <Link
+                  to="/login"
+                  state={{ fromLanding: true }}
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-[4px] bg-accent text-accent-fg hover:bg-accent-hover text-sm font-medium transition-colors"
+                >
+                  <span>Get Started</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
+
+                <Link
+                  to="/register"
+                  className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-[4px] border border-line bg-surface text-ink hover:bg-surface-elevated hover:border-line-strong text-sm font-medium transition-colors"
+                >
+                  Create account
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom caption strip + cross-fading active vegetable sample chip */}
+        <div className="relative z-10 w-full">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pb-7 pt-2 flex flex-wrap items-center justify-between gap-4">
+            <p
+              className="mw-load-stagger text-[11px] font-mono uppercase tracking-[0.2em] text-ink-muted"
+              style={{ '--stagger-delay': '120ms' }}
+            >
+              LIVE MANDI PRICES · ML FORECASTS · PRICE ALERTS
+            </p>
+
+            <div
+              key={activeShape.id}
+              className="inline-flex items-center gap-2.5 rounded-[4px] border border-line bg-surface px-3.5 py-1.5 text-xs font-mono tabular-nums animate-page-in"
+            >
+              <span className="text-ink font-medium">{activeShape.label}</span>
+              <span className="text-ink-muted">·</span>
+              <span className="text-ink">{activeShape.samplePrice}</span>
+              <span className={activeShape.up ? 'text-up' : 'text-down'}>
+                {activeShape.up ? '▲ +' : '▼ -'}
+                {activeShape.sampleDelta}
+              </span>
+              <span className="text-[10px] uppercase tracking-wider text-ink-muted border-l border-line pl-2">
+                Sample data
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Extended Sections */}
+      <main className="relative z-10 flex-1">
+        <PriceTickerStrip />
+        <TrackMandiSection />
+        <PredictForecastSection />
+        <AlertDemoSection />
+        <HowItWorksSection />
+        <StatsAndPersonasSection />
+        <CommodityExplorerSection />
+        <FaqAndCtaSection showFaq={false} />
+      </main>
+
+      {/* Minimal Footer */}
+      <footer className="relative z-10 border-t border-line bg-surface-subtle py-7">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 text-xs font-mono text-ink-muted">
+          © 2026 Vignesh Suvarna
+        </div>
+      </footer>
+    </div>
+  );
+}
+</file>
+
+<file path="frontend/src/pages/RegisterPage.jsx">
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { motion, useReducedMotion } from 'motion/react';
+import { AlertTriangle, CheckCircle2, Lock, Mail, ShieldAlert, User } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import AuthShell from '../components/AuthShell';
+import { Button, Card, Input, PasswordInput } from '../components/ui';
+import { Stagger } from '../components/motion';
+import { errorShake, listItem } from '../lib/motion';
+
+export default function RegisterPage() {
+  const { user, loading: authLoading, register } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const prefersReduced = useReducedMotion();
+
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [capsLockOn, setCapsLockOn] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [error, setError] = useState('');
+  const [shakeKey, setShakeKey] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
+  const [succeeded, setSucceeded] = useState(false);
+
+  const searchParams = new URLSearchParams(location.search);
+  const allowLandingView =
+    Boolean(location.state?.fromLanding) || searchParams.get('from') === 'landing';
+
+  // Redirect already-authenticated users away from /register unless explicitly opened from landing
+  useEffect(() => {
+    if (authLoading || !user || submitting || succeeded || allowLandingView) return;
+    const defaultDest = user.role === 'admin' ? '/admin/dashboard' : '/dashboard';
+    navigate(defaultDest, { replace: true, state: null });
+  }, [user, authLoading, submitting, succeeded, allowLandingView, navigate]);
+
+  const handlePasswordKeyEvent = (e) => {
+    if (typeof e.getModifierState === 'function') {
+      setCapsLockOn(e.getModifierState('CapsLock'));
+    }
+  };
+
+  const validate = () => {
+    const errs = {};
+    const cleanName = name.trim();
+    const cleanEmail = email.trim().toLowerCase();
+
+    if (!cleanName) {
+      errs.name = 'Enter your full name.';
+    } else if (cleanName.length < 2 || cleanName.length > 80) {
+      errs.name = 'Name must be between 2 and 80 characters.';
+    }
+
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || cleanEmail.length > 254) {
+      errs.email = 'Enter a valid email address.';
+    }
+
+    if (!password || password.length < 6) {
+      errs.password = 'Password must be at least 6 characters.';
+    } else if (password.length > 128) {
+      errs.password = 'Password must be 128 characters or fewer.';
+    }
+
+    setFieldErrors(errs);
+    if (Object.keys(errs).length > 0) {
+      setShakeKey((k) => k + 1);
+      return false;
+    }
+    return true;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (submitting || succeeded) return;
+    setError('');
+    if (!validate()) return;
+
+    setSubmitting(true);
+    try {
+      await register({
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        password,
+      });
+      setSubmitting(false);
+      setSucceeded(true);
+      setTimeout(() => {
+        navigate('/dashboard', { replace: true, state: null });
+      }, prefersReduced ? 50 : 320);
+    } catch (err) {
+      setSubmitting(false);
+      const status = err.response?.status;
+      if (status === 429) {
+        setError('Too many registration attempts. Please wait a moment and try again.');
+      } else {
+        setError(err.response?.data?.message || 'Unable to create account.');
+      }
+      setShakeKey((k) => k + 1);
+    }
+  };
+
+  if (authLoading || (user && !succeeded && !allowLandingView)) {
+    return null;
+  }
+
+  return (
+    <AuthShell
+      title="Create your account"
+      subtitle="Get daily mandi prices, watchlists, and ML price forecasts."
+    >
+      <Card padding="p-6 sm:p-7" className="text-left">
+        {error && (
+          <motion.div
+            key={`err-${shakeKey}`}
+            animate={prefersReduced ? undefined : errorShake}
+            role="alert"
+            className="mb-5 rounded-xl border border-down/30 bg-down-soft px-3.5 py-2.5 text-xs text-down flex items-center gap-2.5"
+          >
+            <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{error}</span>
+          </motion.div>
+        )}
+
+        <motion.form
+          key={shakeKey > 0 && Object.keys(fieldErrors).length > 0 ? `shake-${shakeKey}` : 'form'}
+          animate={
+            shakeKey > 0 && Object.keys(fieldErrors).length > 0 && !prefersReduced
+              ? errorShake
+              : undefined
+          }
+          onSubmit={handleSubmit}
+          noValidate
+        >
+          <Stagger className="space-y-4" stagger={0.06}>
+            <motion.div variants={prefersReduced ? undefined : listItem}>
+              <Input
+                label="Full Name"
+                type="text"
+                icon={User}
+                autoComplete="name"
+                maxLength={80}
+                required
+                placeholder="Ramesh Patil"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (fieldErrors.name) setFieldErrors((p) => ({ ...p, name: '' }));
+                }}
+                error={fieldErrors.name}
+              />
+            </motion.div>
+
+            <motion.div variants={prefersReduced ? undefined : listItem}>
+              <Input
+                label="Email"
+                type="email"
+                icon={Mail}
+                autoComplete="email"
+                maxLength={254}
+                required
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: '' }));
+                }}
+                error={fieldErrors.email}
+              />
+            </motion.div>
+
+            <motion.div variants={prefersReduced ? undefined : listItem} className="space-y-1.5">
+              <PasswordInput
+                label="Password"
+                showStrength
+                autoComplete="new-password"
+                required
+                minLength={6}
+                maxLength={128}
+                placeholder="At least 6 characters"
+                hint="Use 8+ characters with letters and numbers for stronger security"
+                value={password}
+                onKeyDown={handlePasswordKeyEvent}
+                onKeyUp={handlePasswordKeyEvent}
+                onBlur={() => setCapsLockOn(false)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: '' }));
+                }}
+                error={fieldErrors.password}
+              />
+              {capsLockOn && (
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-warn">
+                  <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
+                  Caps Lock is on
+                </span>
+              )}
+            </motion.div>
+
+            <motion.div variants={prefersReduced ? undefined : listItem}>
+              <Button
+                type="submit"
+                loading={submitting}
+                disabled={succeeded}
+                size="lg"
+                className="w-full mt-2"
+              >
+                {succeeded ? (
+                  <>
+                    <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                    Account Created
+                  </>
+                ) : submitting ? (
+                  'Creating account...'
+                ) : (
+                  'Create Account'
+                )}
+              </Button>
+            </motion.div>
+          </Stagger>
+        </motion.form>
+
+        <div className="mt-4 pt-3.5 border-t border-line flex items-center justify-center gap-1.5 text-[11px] text-ink-muted">
+          <Lock className="w-3 h-3 text-accent shrink-0" aria-hidden="true" />
+          <span>Protected registration · Input &amp; session safeguards active</span>
+        </div>
+
+        <p className="mt-4 text-xs text-ink-muted text-center">
+          Already have an account?{' '}
+          <Link to="/login" className="text-accent font-medium hover:underline">
+            Sign in
+          </Link>
+        </p>
+      </Card>
+    </AuthShell>
   );
 }
 </file>
@@ -21187,539 +21227,6 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
 }
 </file>
 
-<file path="frontend/src/pages/LoginPage.jsx">
-import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { motion, useReducedMotion } from 'motion/react';
-import {
-  AlertTriangle,
-  Clock,
-  Lock,
-  Mail,
-  RefreshCw,
-  ShieldAlert,
-  ShieldCheck,
-  User,
-} from 'lucide-react';
-import AuthShell from '../components/AuthShell';
-import { Button, Card, Input, PasswordInput, useToast } from '../components/ui';
-import { useAuth } from '../context/AuthContext';
-import { SPRINGS, errorShake } from '../lib/motion';
-
-const DASHBOARD_OPTIONS = [
-  {
-    value: 'user',
-    label: 'User Dashboard',
-    icon: User,
-    redirectTo: '/dashboard',
-  },
-  {
-    value: 'admin',
-    label: 'Admin Dashboard',
-    icon: ShieldCheck,
-    redirectTo: '/admin/dashboard',
-  },
-];
-
-const FIRST_LOCKOUT_ATTEMPTS = 5;
-const SECOND_LOCKOUT_ATTEMPTS = 8;
-const CAPTCHA_THRESHOLD = 2;
-const SECURITY_STORAGE_KEY = 'mw_login_security_v2';
-
-function getLockoutDurationMs(attempts) {
-  if (attempts >= SECOND_LOCKOUT_ATTEMPTS) return 60 * 1000;
-  if (attempts >= FIRST_LOCKOUT_ATTEMPTS) return 30 * 1000;
-  return 0;
-}
-
-function createChallenge() {
-  const a = Math.floor(Math.random() * 8) + 2; // 2..9
-  const b = Math.floor(Math.random() * 8) + 1; // 1..8
-  return { a, b, answer: a + b };
-}
-
-function readSecurityState() {
-  try {
-    const raw = sessionStorage.getItem(SECURITY_STORAGE_KEY);
-    if (!raw) return { attempts: 0, lockedUntil: 0 };
-    const parsed = JSON.parse(raw);
-    return {
-      attempts: Number(parsed?.attempts) || 0,
-      lockedUntil: Number(parsed?.lockedUntil) || 0,
-    };
-  } catch {
-    return { attempts: 0, lockedUntil: 0 };
-  }
-}
-
-function writeSecurityState(state) {
-  try {
-    sessionStorage.setItem(SECURITY_STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // ignore storage restrictions
-  }
-}
-
-function isSafeInternalPath(path) {
-  return (
-    typeof path === 'string' &&
-    path.startsWith('/') &&
-    !path.startsWith('//') &&
-    !/^\/[a-zA-Z][a-zA-Z\d+\-.]*:/.test(path)
-  );
-}
-
-function getAuthenticatedDestination(user, portalMode, fromPath) {
-  if (portalMode === 'admin' && user?.role === 'admin') {
-    return isSafeInternalPath(fromPath) && fromPath.startsWith('/admin')
-      ? fromPath
-      : '/admin/dashboard';
-  }
-  return isSafeInternalPath(fromPath) &&
-    fromPath !== '/' &&
-    fromPath !== '/welcome' &&
-    fromPath !== '/login' &&
-    fromPath !== '/register' &&
-    !fromPath.startsWith('/admin')
-    ? fromPath
-    : '/dashboard';
-}
-
-export default function LoginPage() {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const { user, token, loading: authLoading, login, logout } = useAuth();
-  const { toast } = useToast();
-  const prefersReduced = useReducedMotion();
-
-  const [selectedDashboard, setSelectedDashboard] = useState('user');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [capsLockOn, setCapsLockOn] = useState(false);
-
-  const [securityState, setSecurityState] = useState(() => readSecurityState());
-  const [secondsLeft, setSecondsLeft] = useState(() => {
-    const { lockedUntil } = readSecurityState();
-    return lockedUntil > Date.now() ? Math.ceil((lockedUntil - Date.now()) / 1000) : 0;
-  });
-
-  const [challenge, setChallenge] = useState(() => createChallenge());
-  const [captchaInput, setCaptchaInput] = useState('');
-
-  const [fieldErrors, setFieldErrors] = useState({});
-  const [error, setError] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const [shakeKey, setShakeKey] = useState(0);
-
-  const isAdminPortal = selectedDashboard === 'admin';
-  const isLockedOut = secondsLeft > 0;
-  const requiresCaptcha = securityState.attempts >= CAPTCHA_THRESHOLD;
-  const isAuthenticated = Boolean(user && (token || user._id || user.id || user.email));
-
-  // Immediately bounce authenticated users away from /login (including via Back/Forward buttons)
-  useEffect(() => {
-    if (authLoading || !isAuthenticated || submitting) return;
-    const dest = getAuthenticatedDestination(
-      user,
-      selectedDashboard,
-      location.state?.from?.pathname
-    );
-    try {
-      window.history.replaceState(null, '', dest);
-    } catch {
-      // ignore history errors
-    }
-    navigate(dest, { replace: true });
-  }, [authLoading, isAuthenticated, submitting, user, selectedDashboard, location.state, navigate]);
-
-  // Extra popstate listener so browser Back/Forward never leaves user stuck on /login
-  useEffect(() => {
-    if (!isAuthenticated) return;
-    const onPopState = () => {
-      const dest = getAuthenticatedDestination(
-        user,
-        selectedDashboard,
-        location.state?.from?.pathname
-      );
-      navigate(dest, { replace: true });
-    };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, [isAuthenticated, user, selectedDashboard, location.state, navigate]);
-
-  // Countdown timer for temporary brute-force lockout
-  useEffect(() => {
-    if (secondsLeft <= 0) return;
-    const timer = setInterval(() => {
-      const remaining = Math.ceil((securityState.lockedUntil - Date.now()) / 1000);
-      if (remaining <= 0) {
-        const nextState = {
-          attempts: securityState.attempts >= SECOND_LOCKOUT_ATTEMPTS ? 0 : securityState.attempts,
-          lockedUntil: 0,
-        };
-        setSecurityState(nextState);
-        writeSecurityState(nextState);
-        setSecondsLeft(0);
-        setCaptchaInput('');
-        setChallenge(createChallenge());
-      } else {
-        setSecondsLeft(remaining);
-      }
-    }, 500);
-    return () => clearInterval(timer);
-  }, [secondsLeft, securityState.lockedUntil, securityState.attempts]);
-
-  const recordFailedAttempt = (customMessage) => {
-    const nextAttempts = securityState.attempts + 1;
-    const lockMs = getLockoutDurationMs(nextAttempts);
-    setPassword('');
-    setCaptchaInput('');
-
-    if (lockMs > 0) {
-      const lockSec = Math.ceil(lockMs / 1000);
-      const lockedUntil = Date.now() + lockMs;
-      const nextState = { attempts: nextAttempts, lockedUntil };
-      setSecurityState(nextState);
-      writeSecurityState(nextState);
-      setSecondsLeft(lockSec);
-      setError(`Too many failed sign-in attempts. Locked for ${lockSec} seconds.`);
-    } else {
-      const nextState = { attempts: nextAttempts, lockedUntil: 0 };
-      setSecurityState(nextState);
-      writeSecurityState(nextState);
-      const nextLockAt =
-        nextAttempts < FIRST_LOCKOUT_ATTEMPTS
-          ? FIRST_LOCKOUT_ATTEMPTS
-          : SECOND_LOCKOUT_ATTEMPTS;
-      const remainingTries = Math.max(1, nextLockAt - nextAttempts);
-      setError(
-        `${customMessage} (${remainingTries} ${remainingTries === 1 ? 'attempt' : 'attempts'} before temporary lockout.)`
-      );
-      if (nextAttempts >= CAPTCHA_THRESHOLD) {
-        setChallenge(createChallenge());
-      }
-    }
-    setShakeKey((k) => k + 1);
-  };
-
-  const clearSecurityState = () => {
-    const clean = { attempts: 0, lockedUntil: 0 };
-    setSecurityState(clean);
-    writeSecurityState(clean);
-    setSecondsLeft(0);
-    setCaptchaInput('');
-    setPassword('');
-  };
-
-  const handlePasswordKeyEvent = (e) => {
-    if (typeof e.getModifierState === 'function') {
-      setCapsLockOn(e.getModifierState('CapsLock'));
-    }
-  };
-
-  const validate = () => {
-    const errs = {};
-    const cleanEmail = email.trim().toLowerCase();
-
-    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || cleanEmail.length > 254) {
-      errs.email = 'Enter a valid email address.';
-    }
-    if (!password) {
-      errs.password = 'Password is required.';
-    } else if (password.length < 6 || password.length > 128) {
-      errs.password = 'Password must be between 6 and 128 characters.';
-    }
-    if (requiresCaptcha) {
-      const parsed = Number(captchaInput.trim());
-      if (!captchaInput.trim() || !Number.isFinite(parsed) || parsed !== challenge.answer) {
-        errs.captcha = 'Incorrect security check answer.';
-        setChallenge(createChallenge());
-        setCaptchaInput('');
-      }
-    }
-
-    setFieldErrors(errs);
-    if (Object.keys(errs).length > 0) {
-      setShakeKey((k) => k + 1);
-      return false;
-    }
-    return true;
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (isLockedOut || submitting || isAuthenticated) return;
-
-    setError('');
-    if (!validate()) return;
-
-    setSubmitting(true);
-    try {
-      const normalizedEmail = email.trim().toLowerCase();
-      const res = await login({ email: normalizedEmail, password });
-      const loggedInUser = res?.user || res;
-
-      if (!loggedInUser || (!loggedInUser.email && !loggedInUser._id && !loggedInUser.id)) {
-        logout?.();
-        recordFailedAttempt('Authentication could not be verified.');
-        return;
-      }
-
-      if (isAdminPortal) {
-        if (loggedInUser?.role !== 'admin') {
-          logout?.();
-          recordFailedAttempt('Access denied for Admin Dashboard.');
-          return;
-        }
-        clearSecurityState();
-        toast({ message: 'Signed in to Admin Dashboard', tone: 'success' });
-        navigate('/admin/dashboard', { replace: true });
-        return;
-      }
-
-      clearSecurityState();
-      toast({ message: 'Signed in successfully', tone: 'success' });
-      const dest = getAuthenticatedDestination(
-        loggedInUser,
-        'user',
-        location.state?.from?.pathname
-      );
-      navigate(dest, { replace: true });
-    } catch (err) {
-      const status = err.response?.status;
-      if (status === 429) {
-        setError('Server rate limit reached. Please wait a moment and try again.');
-        setShakeKey((k) => k + 1);
-      } else {
-        recordFailedAttempt('Invalid email or password.');
-      }
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  if (authLoading || isAuthenticated) {
-    return null;
-  }
-
-  return (
-    <AuthShell
-      title={isAdminPortal ? 'Admin Sign In' : 'Welcome back'}
-      subtitle={
-        isAdminPortal
-          ? 'Sign in to manage users, live feeds, and mandi datasets.'
-          : 'Sign in to track daily mandi prices and ML forecasts.'
-      }
-    >
-      <Card padding="p-6 sm:p-7" className="text-left">
-        {/* User / Admin Dashboard Switcher */}
-        <div className="mb-5 space-y-1.5">
-          <span className="block text-xs font-medium uppercase tracking-wide text-ink-muted">
-            Select Dashboard
-          </span>
-          <div
-            role="tablist"
-            aria-label="Select login dashboard"
-            className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-surface-subtle p-1"
-          >
-            {DASHBOARD_OPTIONS.map((opt) => {
-              const Icon = opt.icon;
-              const active = selectedDashboard === opt.value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => {
-                    setSelectedDashboard(opt.value);
-                    setError('');
-                  }}
-                  className={`relative min-h-[40px] rounded-lg px-3 py-2 text-xs font-medium transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 ${
-                    active ? 'text-ink' : 'text-ink-muted hover:text-ink'
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="login-dashboard-pill"
-                      transition={prefersReduced ? { duration: 0 } : SPRINGS.snappy}
-                      aria-hidden="true"
-                      className="absolute inset-0 rounded-lg bg-surface border border-line shadow-sm"
-                    />
-                  )}
-                  <span className="relative z-10 inline-flex items-center gap-1.5">
-                    <Icon
-                      className={`w-3.5 h-3.5 ${active ? 'text-accent' : ''}`}
-                      aria-hidden="true"
-                    />
-                    {opt.label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Lockout Banner */}
-        {isLockedOut && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="mb-5 rounded-xl border border-warn/40 bg-warn-soft px-3.5 py-3 text-xs text-warn flex items-center gap-2.5"
-          >
-            <Clock className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>
-              Account sign-in temporarily locked for security. Try again in{' '}
-              <strong className="font-mono tabular-nums">{secondsLeft}s</strong>.
-            </span>
-          </div>
-        )}
-
-        {/* Error Banner */}
-        {error && !isLockedOut && (
-          <motion.div
-            key={`err-${shakeKey}`}
-            animate={prefersReduced ? undefined : errorShake}
-            role="alert"
-            className="mb-5 rounded-xl border border-down/30 bg-down-soft px-3.5 py-2.5 text-xs text-down flex items-center gap-2.5"
-          >
-            <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>{error}</span>
-          </motion.div>
-        )}
-
-        <motion.form
-          key={shakeKey > 0 && Object.keys(fieldErrors).length > 0 ? `shake-${shakeKey}` : 'form'}
-          animate={
-            shakeKey > 0 && Object.keys(fieldErrors).length > 0 && !prefersReduced
-              ? errorShake
-              : undefined
-          }
-          onSubmit={handleSubmit}
-          noValidate
-          className="space-y-4"
-        >
-          <Input
-            label="Email"
-            type="email"
-            icon={Mail}
-            autoComplete="email"
-            maxLength={254}
-            required
-            disabled={isLockedOut}
-            placeholder={isAdminPortal ? 'admin@example.com' : 'you@example.com'}
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: '' }));
-            }}
-            error={fieldErrors.email}
-          />
-
-          <div className="space-y-1.5">
-            <PasswordInput
-              label="Password"
-              autoComplete="current-password"
-              maxLength={128}
-              required
-              disabled={isLockedOut}
-              placeholder="Enter your password"
-              value={password}
-              onKeyDown={handlePasswordKeyEvent}
-              onKeyUp={handlePasswordKeyEvent}
-              onBlur={() => setCapsLockOn(false)}
-              onChange={(e) => {
-                setPassword(e.target.value);
-                if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: '' }));
-              }}
-              error={fieldErrors.password}
-            />
-
-            <div className="flex items-center justify-between gap-2">
-              {capsLockOn ? (
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-warn">
-                  <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
-                  Caps Lock is on
-                </span>
-              ) : (
-                <span />
-              )}
-              <Link to="/forgot-password" className="text-xs text-accent hover:underline">
-                Forgot password?
-              </Link>
-            </div>
-          </div>
-
-          {/* Human Verification Challenge after repeated failed attempts */}
-          {requiresCaptcha && !isLockedOut && (
-            <div className="rounded-xl border border-line-strong bg-surface-subtle p-3.5 space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-ink-muted">
-                  Security Check · Solve {challenge.a} + {challenge.b}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setChallenge(createChallenge());
-                    setCaptchaInput('');
-                  }}
-                  aria-label="Refresh security challenge"
-                  className="p-1 rounded-md text-ink-muted hover:text-ink hover:bg-surface-elevated transition-colors cursor-pointer"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-                </button>
-              </div>
-              <Input
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                placeholder={`What is ${challenge.a} + ${challenge.b}?`}
-                value={captchaInput}
-                onChange={(e) => {
-                  setCaptchaInput(e.target.value);
-                  if (fieldErrors.captcha) setFieldErrors((p) => ({ ...p, captcha: '' }));
-                }}
-                error={fieldErrors.captcha}
-              />
-            </div>
-          )}
-
-          <Button
-            type="submit"
-            loading={submitting}
-            disabled={isLockedOut}
-            size="lg"
-            className="w-full"
-          >
-            {isLockedOut
-              ? `Locked (${secondsLeft}s)`
-              : submitting
-                ? 'Signing in...'
-                : isAdminPortal
-                  ? 'Sign In to Admin Dashboard'
-                  : 'Sign In to User Dashboard'}
-          </Button>
-        </motion.form>
-
-        <div className="mt-4 pt-3.5 border-t border-line flex items-center justify-center gap-1.5 text-[11px] text-ink-muted">
-          <Lock className="w-3 h-3 text-accent shrink-0" aria-hidden="true" />
-          <span>Protected session · Brute-force &amp; redirect safeguards active</span>
-        </div>
-
-        {!isAdminPortal && (
-          <p className="mt-4 text-xs text-ink-muted text-center">
-            Don&apos;t have an account?{' '}
-            <Link to="/register" className="text-accent font-medium hover:underline">
-              Create an account
-            </Link>
-          </p>
-        )}
-      </Card>
-    </AuthShell>
-  );
-}
-</file>
-
 <file path="backend/server.js">
 const http = require('http');
 const express = require('express');
@@ -22179,7 +21686,7 @@ export default function CommodityDetailPage() {
           message={error || 'Commodity not found'}
           onRetry={hasValidId ? () => setReloadTick((t) => t + 1) : undefined}
         />
-        <Link to="/" className="inline-flex items-center text-sm text-accent hover:underline">
+        <Link to="/dashboard" className="inline-flex items-center text-sm text-accent hover:underline">
           ← Back to Dashboard
         </Link>
       </div>
@@ -22198,7 +21705,7 @@ export default function CommodityDetailPage() {
       {/* Breadcrumb + Hero Header */}
       <Reveal className="space-y-4">
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-ink-muted">
-          <Link to="/" className="hover:text-ink transition-colors">
+          <Link to="/dashboard" className="hover:text-ink transition-colors">
             Dashboard
           </Link>
           <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -22586,6 +22093,579 @@ export default function CommodityDetailPage() {
 }
 </file>
 
+<file path="frontend/src/pages/LoginPage.jsx">
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { motion, useReducedMotion } from 'motion/react';
+import {
+  AlertTriangle,
+  Clock,
+  Lock,
+  Mail,
+  RefreshCw,
+  ShieldAlert,
+  ShieldCheck,
+  User,
+} from 'lucide-react';
+import AuthShell from '../components/AuthShell';
+import { Button, Card, Input, PasswordInput, useToast } from '../components/ui';
+import { useAuth } from '../context/AuthContext';
+import { SPRINGS, errorShake } from '../lib/motion';
+
+const DASHBOARD_OPTIONS = [
+  {
+    value: 'user',
+    label: 'User Dashboard',
+    icon: User,
+    redirectTo: '/dashboard',
+  },
+  {
+    value: 'admin',
+    label: 'Admin Dashboard',
+    icon: ShieldCheck,
+    redirectTo: '/admin/dashboard',
+  },
+];
+
+const FIRST_LOCKOUT_ATTEMPTS = 5;
+const SECOND_LOCKOUT_ATTEMPTS = 8;
+const CAPTCHA_THRESHOLD = 2;
+const SECURITY_STORAGE_KEY = 'mw_login_security_v2';
+
+function getLockoutDurationMs(attempts) {
+  if (attempts >= SECOND_LOCKOUT_ATTEMPTS) return 60 * 1000;
+  if (attempts >= FIRST_LOCKOUT_ATTEMPTS) return 30 * 1000;
+  return 0;
+}
+
+function createChallenge() {
+  const a = Math.floor(Math.random() * 8) + 2; // 2..9
+  const b = Math.floor(Math.random() * 8) + 1; // 1..8
+  return { a, b, answer: a + b };
+}
+
+function readSecurityState() {
+  try {
+    const raw = sessionStorage.getItem(SECURITY_STORAGE_KEY);
+    if (!raw) return { attempts: 0, lockedUntil: 0 };
+    const parsed = JSON.parse(raw);
+    return {
+      attempts: Number(parsed?.attempts) || 0,
+      lockedUntil: Number(parsed?.lockedUntil) || 0,
+    };
+  } catch {
+    return { attempts: 0, lockedUntil: 0 };
+  }
+}
+
+function writeSecurityState(state) {
+  try {
+    sessionStorage.setItem(SECURITY_STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // ignore storage restrictions
+  }
+}
+
+function isSafeInternalPath(path) {
+  return (
+    typeof path === 'string' &&
+    path.startsWith('/') &&
+    !path.startsWith('//') &&
+    !/^\/[a-zA-Z][a-zA-Z\d+\-.]*:/.test(path)
+  );
+}
+
+function getAuthenticatedDestination(user, portalMode, fromPath) {
+  if (portalMode === 'admin') {
+    if (user?.role === 'admin') {
+      return isSafeInternalPath(fromPath) && fromPath.startsWith('/admin')
+        ? fromPath
+        : '/admin/dashboard';
+    }
+    return '/dashboard';
+  }
+
+  return isSafeInternalPath(fromPath) &&
+    fromPath !== '/' &&
+    fromPath !== '/welcome' &&
+    fromPath !== '/login' &&
+    fromPath !== '/register' &&
+    !fromPath.startsWith('/admin')
+    ? fromPath
+    : '/dashboard';
+}
+
+export default function LoginPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { user, token, loading: authLoading, login, logout } = useAuth();
+  const { toast } = useToast();
+  const prefersReduced = useReducedMotion();
+
+  const [selectedDashboard, setSelectedDashboard] = useState('user');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [capsLockOn, setCapsLockOn] = useState(false);
+
+  const [securityState, setSecurityState] = useState(() => readSecurityState());
+  const [secondsLeft, setSecondsLeft] = useState(() => {
+    const { lockedUntil } = readSecurityState();
+    return lockedUntil > Date.now() ? Math.ceil((lockedUntil - Date.now()) / 1000) : 0;
+  });
+
+  const [challenge, setChallenge] = useState(() => createChallenge());
+  const [captchaInput, setCaptchaInput] = useState('');
+
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [shakeKey, setShakeKey] = useState(0);
+
+  const searchParams = new URLSearchParams(location.search);
+  const allowLandingView =
+    Boolean(location.state?.fromLanding) || searchParams.get('from') === 'landing';
+  const isAdminPortal = selectedDashboard === 'admin';
+  const isLockedOut = secondsLeft > 0;
+  const requiresCaptcha = securityState.attempts >= CAPTCHA_THRESHOLD;
+  const isAuthenticated = Boolean(user && (token || user._id || user.id || user.email));
+
+  // Normalize current history entry on /login and guard Back/Forward navigation
+  useEffect(() => {
+    try {
+      window.history.replaceState(null, '', `${location.pathname}${location.search}`);
+    } catch {
+      // ignore history restrictions
+    }
+
+    const onPopState = () => {
+      if (!authLoading && isAuthenticated && !allowLandingView) {
+        const dest = getAuthenticatedDestination(
+          user,
+          selectedDashboard,
+          location.state?.from?.pathname
+        );
+        navigate(dest, { replace: true, state: null });
+      } else {
+        navigate('/login', { replace: true, state: { fromLanding: allowLandingView } });
+      }
+    };
+
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [
+    authLoading,
+    isAuthenticated,
+    allowLandingView,
+    user,
+    selectedDashboard,
+    location.pathname,
+    location.search,
+    location.state,
+    navigate,
+  ]);
+
+  // Bounce authenticated users away from /login unless explicitly opened via Get Started from landing
+  useEffect(() => {
+    if (authLoading || !isAuthenticated || submitting || allowLandingView) return;
+    const dest = getAuthenticatedDestination(
+      user,
+      selectedDashboard,
+      location.state?.from?.pathname
+    );
+    try {
+      window.history.replaceState(null, '', dest);
+    } catch {
+      // ignore history errors
+    }
+    navigate(dest, { replace: true, state: null });
+  }, [
+    authLoading,
+    isAuthenticated,
+    submitting,
+    allowLandingView,
+    user,
+    selectedDashboard,
+    location.state,
+    navigate,
+  ]);
+
+  // Countdown timer for temporary brute-force lockout
+  useEffect(() => {
+    if (secondsLeft <= 0) return;
+    const timer = setInterval(() => {
+      const remaining = Math.ceil((securityState.lockedUntil - Date.now()) / 1000);
+      if (remaining <= 0) {
+        const nextState = {
+          attempts: securityState.attempts >= SECOND_LOCKOUT_ATTEMPTS ? 0 : securityState.attempts,
+          lockedUntil: 0,
+        };
+        setSecurityState(nextState);
+        writeSecurityState(nextState);
+        setSecondsLeft(0);
+        setCaptchaInput('');
+        setChallenge(createChallenge());
+      } else {
+        setSecondsLeft(remaining);
+      }
+    }, 500);
+    return () => clearInterval(timer);
+  }, [secondsLeft, securityState.lockedUntil, securityState.attempts]);
+
+  const recordFailedAttempt = (customMessage) => {
+    const nextAttempts = securityState.attempts + 1;
+    const lockMs = getLockoutDurationMs(nextAttempts);
+    setPassword('');
+    setCaptchaInput('');
+
+    if (lockMs > 0) {
+      const lockSec = Math.ceil(lockMs / 1000);
+      const lockedUntil = Date.now() + lockMs;
+      const nextState = { attempts: nextAttempts, lockedUntil };
+      setSecurityState(nextState);
+      writeSecurityState(nextState);
+      setSecondsLeft(lockSec);
+      setError(`Too many failed sign-in attempts. Locked for ${lockSec} seconds.`);
+    } else {
+      const nextState = { attempts: nextAttempts, lockedUntil: 0 };
+      setSecurityState(nextState);
+      writeSecurityState(nextState);
+      const nextLockAt =
+        nextAttempts < FIRST_LOCKOUT_ATTEMPTS
+          ? FIRST_LOCKOUT_ATTEMPTS
+          : SECOND_LOCKOUT_ATTEMPTS;
+      const remainingTries = Math.max(1, nextLockAt - nextAttempts);
+      setError(
+        `${customMessage} (${remainingTries} ${remainingTries === 1 ? 'attempt' : 'attempts'} before temporary lockout.)`
+      );
+      if (nextAttempts >= CAPTCHA_THRESHOLD) {
+        setChallenge(createChallenge());
+      }
+    }
+    setShakeKey((k) => k + 1);
+  };
+
+  const clearSecurityState = () => {
+    const clean = { attempts: 0, lockedUntil: 0 };
+    setSecurityState(clean);
+    writeSecurityState(clean);
+    setSecondsLeft(0);
+    setCaptchaInput('');
+    setPassword('');
+  };
+
+  const handlePasswordKeyEvent = (e) => {
+    if (typeof e.getModifierState === 'function') {
+      setCapsLockOn(e.getModifierState('CapsLock'));
+    }
+  };
+
+  const validate = () => {
+    const errs = {};
+    const cleanEmail = email.trim().toLowerCase();
+
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || cleanEmail.length > 254) {
+      errs.email = 'Enter a valid email address.';
+    }
+    if (!password) {
+      errs.password = 'Password is required.';
+    } else if (password.length < 6 || password.length > 128) {
+      errs.password = 'Password must be between 6 and 128 characters.';
+    }
+    if (requiresCaptcha) {
+      const parsed = Number(captchaInput.trim());
+      if (!captchaInput.trim() || !Number.isFinite(parsed) || parsed !== challenge.answer) {
+        errs.captcha = 'Incorrect security check answer.';
+        setChallenge(createChallenge());
+        setCaptchaInput('');
+      }
+    }
+
+    setFieldErrors(errs);
+    if (Object.keys(errs).length > 0) {
+      setShakeKey((k) => k + 1);
+      return false;
+    }
+    return true;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (isLockedOut || submitting) return;
+
+    setError('');
+    if (!validate()) return;
+
+    setSubmitting(true);
+    try {
+      const normalizedEmail = email.trim().toLowerCase();
+      const res = await login({ email: normalizedEmail, password });
+      const loggedInUser = res?.user || res;
+
+      if (!loggedInUser || (!loggedInUser.email && !loggedInUser._id && !loggedInUser.id)) {
+        logout?.();
+        recordFailedAttempt('Authentication could not be verified.');
+        return;
+      }
+
+      if (isAdminPortal) {
+        if (loggedInUser?.role !== 'admin') {
+          logout?.();
+          recordFailedAttempt('Access denied for Admin Dashboard.');
+          return;
+        }
+        clearSecurityState();
+        toast({ message: 'Signed in to Admin Dashboard', tone: 'success' });
+        navigate('/admin/dashboard', { replace: true, state: null });
+        return;
+      }
+
+      clearSecurityState();
+      toast({ message: 'Signed in successfully', tone: 'success' });
+      const dest = getAuthenticatedDestination(
+        loggedInUser,
+        'user',
+        location.state?.from?.pathname
+      );
+      navigate(dest, { replace: true, state: null });
+    } catch (err) {
+      const status = err.response?.status;
+      if (status === 429) {
+        setError('Server rate limit reached. Please wait a moment and try again.');
+        setShakeKey((k) => k + 1);
+      } else {
+        recordFailedAttempt(err.response?.data?.message || 'Invalid email or password.');
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (authLoading || (isAuthenticated && !allowLandingView)) {
+    return null;
+  }
+
+  return (
+    <AuthShell
+      title={isAdminPortal ? 'Admin Sign In' : 'Welcome back'}
+      subtitle={
+        isAdminPortal
+          ? 'Sign in to manage users, live feeds, and mandi datasets.'
+          : 'Sign in to track daily mandi prices and ML forecasts.'
+      }
+    >
+      <Card padding="p-6 sm:p-7" className="text-left">
+        {/* User / Admin Dashboard Switcher */}
+        <div className="mb-5 space-y-1.5">
+          <span className="block text-xs font-medium uppercase tracking-wide text-ink-muted">
+            Select Dashboard
+          </span>
+          <div
+            role="tablist"
+            aria-label="Select login dashboard"
+            className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-surface-subtle p-1"
+          >
+            {DASHBOARD_OPTIONS.map((opt) => {
+              const Icon = opt.icon;
+              const active = selectedDashboard === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    setSelectedDashboard(opt.value);
+                    setError('');
+                  }}
+                  className={`relative min-h-[40px] rounded-lg px-3 py-2 text-xs font-medium transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 ${
+                    active ? 'text-ink' : 'text-ink-muted hover:text-ink'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="login-dashboard-pill"
+                      transition={prefersReduced ? { duration: 0 } : SPRINGS.snappy}
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-lg bg-surface border border-line shadow-sm"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    <Icon
+                      className={`w-3.5 h-3.5 ${active ? 'text-accent' : ''}`}
+                      aria-hidden="true"
+                    />
+                    {opt.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Lockout Banner */}
+        {isLockedOut && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="mb-5 rounded-xl border border-warn/40 bg-warn-soft px-3.5 py-3 text-xs text-warn flex items-center gap-2.5"
+          >
+            <Clock className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>
+              Account sign-in temporarily locked for security. Try again in{' '}
+              <strong className="font-mono tabular-nums">{secondsLeft}s</strong>.
+            </span>
+          </div>
+        )}
+
+        {/* Error Banner */}
+        {error && !isLockedOut && (
+          <motion.div
+            key={`err-${shakeKey}`}
+            animate={prefersReduced ? undefined : errorShake}
+            role="alert"
+            className="mb-5 rounded-xl border border-down/30 bg-down-soft px-3.5 py-2.5 text-xs text-down flex items-center gap-2.5"
+          >
+            <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{error}</span>
+          </motion.div>
+        )}
+
+        <motion.form
+          key={shakeKey > 0 && Object.keys(fieldErrors).length > 0 ? `shake-${shakeKey}` : 'form'}
+          animate={
+            shakeKey > 0 && Object.keys(fieldErrors).length > 0 && !prefersReduced
+              ? errorShake
+              : undefined
+          }
+          onSubmit={handleSubmit}
+          noValidate
+          className="space-y-4"
+        >
+          <Input
+            label="Email"
+            type="email"
+            icon={Mail}
+            autoComplete="email"
+            maxLength={254}
+            required
+            disabled={isLockedOut}
+            placeholder={isAdminPortal ? 'admin@example.com' : 'you@example.com'}
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: '' }));
+            }}
+            error={fieldErrors.email}
+          />
+
+          <div className="space-y-1.5">
+            <PasswordInput
+              label="Password"
+              autoComplete="current-password"
+              maxLength={128}
+              required
+              disabled={isLockedOut}
+              placeholder="Enter your password"
+              value={password}
+              onKeyDown={handlePasswordKeyEvent}
+              onKeyUp={handlePasswordKeyEvent}
+              onBlur={() => setCapsLockOn(false)}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: '' }));
+              }}
+              error={fieldErrors.password}
+            />
+
+            <div className="flex items-center justify-between gap-2">
+              {capsLockOn ? (
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-warn">
+                  <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
+                  Caps Lock is on
+                </span>
+              ) : (
+                <span />
+              )}
+              <Link to="/forgot-password" className="text-xs text-accent hover:underline">
+                Forgot password?
+              </Link>
+            </div>
+          </div>
+
+          {/* Human Verification Challenge after repeated failed attempts */}
+          {requiresCaptcha && !isLockedOut && (
+            <div className="rounded-xl border border-line-strong bg-surface-subtle p-3.5 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-ink-muted">
+                  Security Check · Solve {challenge.a} + {challenge.b}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setChallenge(createChallenge());
+                    setCaptchaInput('');
+                  }}
+                  aria-label="Refresh security challenge"
+                  className="p-1 rounded-md text-ink-muted hover:text-ink hover:bg-surface-elevated transition-colors cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
+              <Input
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder={`What is ${challenge.a} + ${challenge.b}?`}
+                value={captchaInput}
+                onChange={(e) => {
+                  setCaptchaInput(e.target.value);
+                  if (fieldErrors.captcha) setFieldErrors((p) => ({ ...p, captcha: '' }));
+                }}
+                error={fieldErrors.captcha}
+              />
+            </div>
+          )}
+
+          <Button
+            type="submit"
+            loading={submitting}
+            disabled={isLockedOut}
+            size="lg"
+            className="w-full"
+          >
+            {isLockedOut
+              ? `Locked (${secondsLeft}s)`
+              : submitting
+                ? 'Signing in...'
+                : isAdminPortal
+                  ? 'Sign In to Admin Dashboard'
+                  : 'Sign In to User Dashboard'}
+          </Button>
+        </motion.form>
+
+        <div className="mt-4 pt-3.5 border-t border-line flex items-center justify-center gap-1.5 text-[11px] text-ink-muted">
+          <Lock className="w-3 h-3 text-accent shrink-0" aria-hidden="true" />
+          <span>Protected session · Brute-force &amp; redirect safeguards active</span>
+        </div>
+
+        {!isAdminPortal && (
+          <p className="mt-4 text-xs text-ink-muted text-center">
+            Don&apos;t have an account?{' '}
+            <Link
+              to="/register?from=landing"
+              state={{ fromLanding: true }}
+              className="text-accent font-medium hover:underline"
+            >
+              Create an account
+            </Link>
+          </p>
+        )}
+      </Card>
+    </AuthShell>
+  );
+}
+</file>
+
 <file path="frontend/src/App.jsx">
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
@@ -22642,10 +22722,16 @@ function PageFallback() {
   );
 }
 
-function ProtectedAppRoute({ children, requireAdmin = false }) {
+function ProtectedAppRoute({ children, requireAdmin = false, lazyRoute = false }) {
+  const content = lazyRoute ? (
+    <Suspense fallback={<PageFallback />}>{children}</Suspense>
+  ) : (
+    children
+  );
+
   return (
     <ProtectedRoute requireAdmin={requireAdmin}>
-      <AppLayout>{children}</AppLayout>
+      <AppLayout>{content}</AppLayout>
     </ProtectedRoute>
   );
 }
@@ -22658,17 +22744,17 @@ export default function App() {
           <AuthProvider>
             <BrowserRouter>
               <Routes>
-                {/* Instant public landing page on "/" and "/welcome" */}
+                {/* Public landing page on "/" and "/welcome" */}
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/welcome" element={<LandingPage />} />
 
-                {/* Auth Routes */}
+                {/* Auth routes */}
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
                 <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                 <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
 
-                {/* Main App Routes */}
+                {/* Main user workspace routes */}
                 <Route
                   path="/dashboard"
                   element={
@@ -22680,10 +22766,8 @@ export default function App() {
                 <Route
                   path="/commodities/:id"
                   element={
-                    <ProtectedAppRoute>
-                      <Suspense fallback={<PageFallback />}>
-                        <CommodityDetailPage />
-                      </Suspense>
+                    <ProtectedAppRoute lazyRoute>
+                      <CommodityDetailPage />
                     </ProtectedAppRoute>
                   }
                 />
@@ -22712,7 +22796,7 @@ export default function App() {
                   }
                 />
 
-                {/* Admin Routes */}
+                {/* Admin workspace routes */}
                 <Route
                   path="/admin/dashboard"
                   element={
@@ -22724,15 +22808,13 @@ export default function App() {
                 <Route
                   path="/admin"
                   element={
-                    <ProtectedAppRoute requireAdmin>
-                      <Suspense fallback={<PageFallback />}>
-                        <AdminPage />
-                      </Suspense>
+                    <ProtectedAppRoute requireAdmin lazyRoute>
+                      <AdminPage />
                     </ProtectedAppRoute>
                   }
                 />
 
-                {/* Fallback Route */}
+                {/* Fallback route */}
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </BrowserRouter>
