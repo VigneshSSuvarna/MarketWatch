@@ -93,14 +93,14 @@ export default function CommodityExplorerSection() {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-ink-muted border border-line rounded-full px-2.5 py-1 bg-surface/60 mr-1">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-ink-muted border border-line rounded-[4px] px-2.5 py-1 bg-surface mr-1">
               Sample data
             </span>
             <button
               type="button"
               onClick={() => scrollByCard(-1)}
               aria-label="Scroll commodities left"
-              className="w-9 h-9 rounded-full border border-line bg-surface hover:bg-surface-elevated text-ink-secondary hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-[4px] border border-line bg-surface hover:bg-surface-elevated text-ink-secondary hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -108,7 +108,7 @@ export default function CommodityExplorerSection() {
               type="button"
               onClick={() => scrollByCard(1)}
               aria-label="Scroll commodities right"
-              className="w-9 h-9 rounded-full border border-line bg-surface hover:bg-surface-elevated text-ink-secondary hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-[4px] border border-line bg-surface hover:bg-surface-elevated text-ink-secondary hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -125,7 +125,7 @@ export default function CommodityExplorerSection() {
             <SpotlightCard
               as="article"
               key={item.name}
-              className="snap-start shrink-0 w-60 rounded-panel border border-line bg-surface/80 p-5 space-y-3"
+              className="snap-start shrink-0 w-60 rounded-[6px] border border-line bg-surface p-5 space-y-3"
             >
               <div className="flex items-baseline justify-between gap-2">
                 <div>
@@ -140,7 +140,8 @@ export default function CommodityExplorerSection() {
               <div className="flex items-baseline justify-between font-mono tabular-nums pt-1">
                 <span className="text-lg font-semibold text-ink">{item.price}</span>
                 <span className={`text-xs ${item.up ? 'text-up' : 'text-down'}`}>
-                  {item.up ? '▲' : '▼'} {item.delta.replace(/^[+-]/, '')}
+                  {item.up ? '▲ +' : '▼ -'}
+                  {item.delta.replace(/^[+-]/, '')}
                 </span>
               </div>
             </SpotlightCard>

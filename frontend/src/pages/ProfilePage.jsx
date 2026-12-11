@@ -458,7 +458,7 @@ export default function ProfilePage() {
               <Avatar
                 name={user?.name}
                 src={user?.avatar}
-                color={user?.avatarColor || '#14b8a6'}
+                color={user?.avatarColor || '#23395B'}
                 size="xl"
               />
               <div className="min-w-0 space-y-1">

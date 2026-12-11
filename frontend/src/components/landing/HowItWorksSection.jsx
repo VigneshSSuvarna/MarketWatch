@@ -182,15 +182,15 @@ export default function HowItWorksSection() {
               return (
                 <SpotlightCard
                   key={step.num}
-                  className={`relative rounded-panel border p-5 transition-colors duration-300 ${
+                  className={`relative rounded-[6px] border p-5 transition-colors duration-150 ${
                     active
-                      ? 'border-accent/40 bg-surface/85 shadow-card'
-                      : 'border-line bg-surface/40'
+                      ? 'border-ink-muted bg-surface'
+                      : 'border-line bg-surface'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-4">
                     <span className="text-xs font-mono text-accent">{step.num}</span>
-                    <span className="mw-icon-pop inline-flex">
+                    <span className="inline-flex">
                       <StepDotGlyph type={step.glyph} active={active} />
                     </span>
                   </div>

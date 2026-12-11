@@ -13,35 +13,35 @@ function createSeededRandom(seed) {
 function getPalettes(theme) {
   if (theme === 'light') {
     return {
-      tomato: { body: '#e11d48', highlight: '#fb7185', stem: '#059669' },
-      onion: { body: '#c026d3', ring: '#f0abfc', root: '#a16207', tip: '#15803d' },
-      potato: { body: '#b45309', shadow: '#78350f', highlight: '#fbbf24' },
-      brinjal: { body: '#6d28d9', highlight: '#a78bfa', stem: '#059669' },
-      chilli: { body: '#dc2626', highlight: '#f87171', stem: '#059669' },
-      cabbage: { outer: '#059669', inner: '#10b981', vein: '#a7f3d0' },
+      tomato: { body: '#B83324', highlight: '#DF6D5B', stem: '#2F6B3F' },
+      onion: { body: '#9C4A2F', ring: '#D9A441', root: '#8A5A12', tip: '#2F6B3F' },
+      potato: { body: '#B8832A', shadow: '#6E4C14', highlight: '#E5BE74' },
+      brinjal: { body: '#23395B', highlight: '#5A7399', stem: '#2F6B3F' },
+      chilli: { body: '#A8321F', highlight: '#D86B58', stem: '#2F6B3F' },
+      cabbage: { outer: '#2F6B3F', inner: '#4A8C5C', vein: '#A5C9AE' },
       chart: {
-        axis: '#0f766e',
-        grid: '#0d9488',
-        area: 'rgba(13, 148, 136, 0.35)',
-        line: '#0d9488',
-        dot: '#d97706',
+        axis: '#23395B',
+        grid: '#D8D0BE',
+        area: 'rgba(35, 57, 91, 0.1)',
+        line: '#23395B',
+        dot: '#B8832A',
       },
     };
   }
 
   return {
-    tomato: { body: '#f43f5e', highlight: '#fda4af', stem: '#34d399' },
-    onion: { body: '#d946ef', ring: '#f5d0fe', root: '#d97706', tip: '#34d399' },
-    potato: { body: '#d97706', shadow: '#92400e', highlight: '#fde68a' },
-    brinjal: { body: '#8b5cf6', highlight: '#c4b5fd', stem: '#34d399' },
-    chilli: { body: '#ef4444', highlight: '#fca5a5', stem: '#34d399' },
-    cabbage: { outer: '#10b981', inner: '#34d399', vein: '#a7f3d0' },
+    tomato: { body: '#E57A6A', highlight: '#F2A99E', stem: '#6FBF8A' },
+    onion: { body: '#D08A68', ring: '#E8B8A0', root: '#D9A441', tip: '#6FBF8A' },
+    potato: { body: '#D9A441', shadow: '#8A641E', highlight: '#F0CB7D' },
+    brinjal: { body: '#8FB0D9', highlight: '#BBD0EB', stem: '#6FBF8A' },
+    chilli: { body: '#E57A6A', highlight: '#F3ABA0', stem: '#6FBF8A' },
+    cabbage: { outer: '#6FBF8A', inner: '#95D4AA', vein: '#CBEAD5' },
     chart: {
-      axis: '#5eead4',
-      grid: '#14b8a6',
-      area: '#0f766e',
-      line: '#2dd4bf',
-      dot: '#fbbf24',
+      axis: '#8FB0D9',
+      grid: '#363C3E',
+      area: 'rgba(143, 176, 217, 0.1)',
+      line: '#8FB0D9',
+      dot: '#D9A441',
     },
   };
 }

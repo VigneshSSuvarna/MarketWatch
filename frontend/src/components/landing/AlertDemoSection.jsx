@@ -106,7 +106,7 @@ export default function AlertDemoSection() {
             in-app alert card slides into view automatically.
           </p>
 
-          <div className="rounded-panel border border-line bg-surface/80 p-4 space-y-3 max-w-sm">
+          <div className="rounded-[6px] border border-line bg-surface p-4 space-y-3 max-w-sm">
             <div className="flex items-center justify-between text-xs font-mono">
               <label htmlFor="landing-alert-slider" className="text-ink-secondary">
                 Target threshold (Tomato · Bangalore)
@@ -121,7 +121,7 @@ export default function AlertDemoSection() {
               step={1}
               value={targetPrice}
               onChange={(e) => setTargetPrice(Number(e.target.value))}
-              className="w-full accent-[var(--mw-accent)] cursor-pointer"
+              className="w-full accent-[var(--accent)] cursor-pointer"
             />
             <div className="flex items-center justify-between text-[10px] font-mono text-ink-muted">
               <span>₹25/kg</span>
@@ -133,7 +133,7 @@ export default function AlertDemoSection() {
 
         {/* Notification Card Stack */}
         <div className="lg:col-span-7 flex justify-center">
-          <div className="w-full max-w-md rounded-panel border border-line bg-surface/80 backdrop-blur-sm p-5 sm:p-6 shadow-elevated space-y-4">
+          <div className="w-full max-w-md rounded-[6px] border border-line bg-surface p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between text-xs font-mono text-ink-muted">
               <span>Live Watch · Bangalore Mandi</span>
               <span className="tabular-nums text-ink font-medium">Now: ₹{currentPrice}/kg</span>
@@ -170,18 +170,18 @@ export default function AlertDemoSection() {
 
             {/* Sliding notification card */}
             <div
-              className={`rounded-xl border px-4 py-3 transition-all duration-300 ${
+              className={`rounded-[4px] border px-4 py-3 transition-colors duration-200 ${
                 triggered
-                  ? 'border-up/40 bg-up-soft opacity-100 translate-y-0'
-                  : 'border-line bg-surface-subtle/60 opacity-55 translate-y-1'
+                  ? 'border-up bg-up-soft opacity-100'
+                  : 'border-line bg-surface-subtle opacity-75'
               }`}
               role="status"
               aria-live="polite"
             >
               <div className="flex items-start gap-3">
                 <span
-                  className={`mw-icon-pop mt-0.5 w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                    triggered ? 'bg-up/20 text-up' : 'bg-surface border border-line text-ink-muted'
+                  className={`mt-0.5 w-8 h-8 rounded-[4px] flex items-center justify-center shrink-0 ${
+                    triggered ? 'bg-surface border border-up text-up' : 'bg-surface border border-line text-ink-muted'
                   }`}
                 >
                   <BellRing className="w-4 h-4" aria-hidden="true" />

@@ -175,8 +175,8 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
       <header
         className={`sticky top-0 z-30 border-b transition-all duration-200 theme-transition ${
           scrolled
-            ? 'border-line-strong bg-bg/92 backdrop-blur-xl shadow-card'
-            : 'border-line bg-bg/85 backdrop-blur-md'
+            ? 'border-line-strong bg-bg'
+            : 'border-line bg-bg'
         }`}
       >
         <div
@@ -482,7 +482,7 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
               transition={{ duration: DURATIONS.fast }}
               onClick={() => updateDrawerOpen(false)}
               aria-hidden="true"
-              className="sm:hidden fixed inset-0 z-40 bg-black/40 backdrop-blur-[1px]"
+              className="sm:hidden fixed inset-0 z-40 bg-black/40"
             />
 
             <motion.aside
@@ -492,7 +492,7 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
               animate={prefersReduced ? { opacity: 1 } : { x: 0 }}
               exit={prefersReduced ? { opacity: 0 } : { x: '-100%' }}
               transition={prefersReduced ? { duration: 0.12 } : SPRINGS.snappy}
-              className={`fixed top-0 left-0 bottom-0 w-64 z-50 sm:z-20 border-r border-line bg-surface/95 backdrop-blur-xl shadow-elevated sm:shadow-none flex flex-col justify-between transition-[top] duration-200 ${sidebarTopClass}`}
+              className={`fixed top-0 left-0 bottom-0 w-64 z-50 sm:z-20 border-r border-line bg-surface shadow-elevated sm:shadow-none flex flex-col justify-between transition-[top] duration-200 ${sidebarTopClass}`}
             >
               <div>
                 <div className="sm:hidden h-14 px-4 border-b border-line flex items-center justify-between">
@@ -570,7 +570,7 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
       {user && (
         <nav
           aria-label="Mobile navigation"
-          className="sm:hidden fixed bottom-0 inset-x-0 z-30 border-t border-line bg-surface/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)]"
+          className="sm:hidden fixed bottom-0 inset-x-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]"
         >
           <div className="grid grid-cols-4 h-16 px-1">
             <NavLink

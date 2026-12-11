@@ -40,24 +40,11 @@ export default function AuthShell({ title, subtitle, children }) {
     <div className="min-h-dvh bg-bg text-ink flex flex-col lg:grid lg:grid-cols-12 theme-transition">
       {/* Left Brand Panel */}
       <div className="lg:col-span-6 relative overflow-hidden border-b lg:border-b-0 lg:border-r border-line bg-surface-subtle px-6 py-8 sm:px-10 lg:px-14 lg:py-12 flex flex-col justify-between gap-6">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-60"
-          style={{
-            background:
-              'radial-gradient(circle at 20% 20%, var(--mw-accent-soft), transparent 55%), radial-gradient(circle at 80% 80%, var(--mw-up-soft), transparent 50%)',
-          }}
-        />
-
         <div className="relative z-10 flex items-center justify-between">
           <Link to="/" className="inline-flex items-center gap-2.5 font-semibold text-ink group">
-            <motion.span
-              whileHover={prefersReduced ? undefined : { rotate: -8, scale: 1.08 }}
-              transition={SPRINGS.snappy}
-              className="w-9 h-9 rounded-xl bg-accent-soft border border-accent/30 flex items-center justify-center text-accent"
-            >
+            <span className="w-9 h-9 rounded-[4px] bg-accent-soft border border-line flex items-center justify-center text-accent">
               <Sprout className="w-5 h-5" aria-hidden="true" />
-            </motion.span>
+            </span>
             <span className="text-lg tracking-tight">MarketWatch</span>
           </Link>
 
@@ -82,9 +69,9 @@ export default function AuthShell({ title, subtitle, children }) {
           </button>
         </div>
 
-        {/* Animated Price-Line SVG Illustration */}
+        {/* Price-Line SVG Illustration */}
         <div className="relative z-10 hidden sm:block space-y-3">
-          <div className="rounded-panel border border-line bg-surface/85 backdrop-blur-sm p-5 shadow-card">
+          <div className="rounded-[6px] border border-line bg-surface p-5">
             <div className="flex items-center justify-between text-xs text-ink-muted mb-3">
               <span className="font-medium uppercase tracking-wider">Mandi Price Trajectory</span>
               <span className="inline-flex items-center gap-1.5 font-mono text-accent">

@@ -22,7 +22,7 @@ export function ThemeProvider({ children }) {
     root.classList.toggle('dark', theme === 'dark');
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', theme === 'dark' ? '#090d11' : '#f6f8f7');
+      meta.setAttribute('content', theme === 'dark' ? '#16191A' : '#F3EFE6');
     }
     try {
       localStorage.setItem(STORAGE_KEY, theme);

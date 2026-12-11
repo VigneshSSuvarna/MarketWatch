@@ -15,10 +15,10 @@ export default function PriceTickerStrip() {
   return (
     <section
       aria-label="Sample mandi price ticker"
-      className="relative z-10 border-y border-line bg-surface-subtle/75 backdrop-blur-sm py-3"
+      className="relative z-10 border-y border-line bg-surface-subtle py-3"
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 flex items-center gap-4">
-        <span className="shrink-0 text-[10px] font-mono uppercase tracking-[0.18em] text-ink-muted border border-line rounded-full px-2.5 py-0.5 bg-surface/60">
+        <span className="shrink-0 text-[10px] font-mono uppercase tracking-[0.18em] text-ink-muted border border-line rounded-[4px] px-2.5 py-0.5 bg-surface">
           Sample data
         </span>
 
@@ -27,13 +27,14 @@ export default function PriceTickerStrip() {
             {items.map((item, idx) => (
               <span
                 key={`${item.commodity}-${item.mandi}-${idx}`}
-                className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-line bg-surface/80 px-3.5 py-1 text-ink-secondary"
+                className="inline-flex items-center gap-2 whitespace-nowrap rounded-[4px] border border-line bg-surface px-3.5 py-1 text-ink-secondary"
               >
                 <span className="font-sans font-medium text-ink">{item.commodity}</span>
                 <span className="text-ink-muted">· {item.mandi}</span>
                 <span className="text-ink">{item.price}</span>
                 <span className={item.up ? 'text-up' : 'text-down'}>
-                  {item.up ? '▲' : '▼'} {item.delta.replace(/^[+-]/, '')}
+                  {item.up ? '▲ +' : '▼ -'}
+                  {item.delta.replace(/^[+-]/, '')}
                 </span>
               </span>
             ))}

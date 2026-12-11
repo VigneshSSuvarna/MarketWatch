@@ -24,7 +24,7 @@ function CustomTooltip({ active, payload }) {
       initial={{ opacity: 0, scale: 0.96, y: 2 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       transition={{ duration: DURATIONS.fast, ease: EASINGS.easeOut }}
-      className="rounded-xl border border-line-strong bg-surface-elevated px-3.5 py-2.5 shadow-elevated text-xs space-y-1.5 min-w-[170px]"
+      className="rounded-[6px] border border-line-strong bg-surface-elevated px-3.5 py-2.5 shadow-elevated text-xs space-y-1.5 min-w-[170px]"
     >
       <p className="font-medium text-ink">
         {formatDate(row.date, { day: '2-digit', month: 'short', year: 'numeric' })}
@@ -180,7 +180,8 @@ export default function PriceChart({ history = [], forecast = [] }) {
             <Area
               type="monotone"
               dataKey="confidenceBand"
-              fill={`url(#${bandGradientId})`}
+              fill="var(--accent)"
+              fillOpacity={0.1}
               stroke="none"
               connectNulls
               isAnimationActive={!prefersReduced}
@@ -188,12 +189,11 @@ export default function PriceChart({ history = [], forecast = [] }) {
               animationDuration={750}
               animationEasing="ease-out"
             />
-            <Area
+            <Line
               type="monotone"
               dataKey="historicalPrice"
               stroke="var(--mw-chart-history)"
               strokeWidth={2}
-              fill={`url(#${histGradientId})`}
               dot={false}
               activeDot={<PulsingActiveDot fill="var(--mw-chart-history)" />}
               connectNulls
@@ -205,7 +205,7 @@ export default function PriceChart({ history = [], forecast = [] }) {
               type="monotone"
               dataKey="predictedPrice"
               stroke="var(--mw-accent)"
-              strokeWidth={2.5}
+              strokeWidth={2}
               strokeDasharray="6 4"
               dot={{ r: 2.5, fill: 'var(--mw-accent)', strokeWidth: 0 }}
               activeDot={<PulsingActiveDot fill="var(--mw-accent)" />}
@@ -221,19 +221,19 @@ export default function PriceChart({ history = [], forecast = [] }) {
 
       {/* Legend Chips */}
       <div className="flex flex-wrap items-center gap-2 text-xs text-ink-secondary pt-1">
-        <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-surface-subtle border border-line">
-          <span className="w-3.5 h-0.5 rounded-full bg-ink inline-block" aria-hidden="true" />
+        <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-[4px] bg-surface-subtle border border-line">
+          <span className="w-3.5 h-0.5 bg-ink inline-block" aria-hidden="true" />
           Historical Modal Price
         </span>
-        <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-surface-subtle border border-line">
+        <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-[4px] bg-surface-subtle border border-line">
           <span
             className="w-3.5 h-0.5 border-t-2 border-dashed border-accent inline-block"
             aria-hidden="true"
           />
           ML Forecast
         </span>
-        <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-surface-subtle border border-line">
-          <span className="w-3 h-3 rounded-sm bg-accent-soft border border-accent/30 inline-block" aria-hidden="true" />
+        <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-[4px] bg-surface-subtle border border-line">
+          <span className="w-3 h-3 rounded-[2px] bg-accent/15 border border-accent/30 inline-block" aria-hidden="true" />
           90% Confidence Band
         </span>
       </div>

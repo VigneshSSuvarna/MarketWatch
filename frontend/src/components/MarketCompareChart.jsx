@@ -18,7 +18,7 @@ function CompareTooltip({ active, payload, label, unit }) {
   if (!active || !payload || !payload.length) return null;
 
   return (
-    <div className="rounded-xl border border-line-strong bg-surface-elevated px-3.5 py-2.5 shadow-elevated text-xs space-y-1.5 min-w-[185px]">
+    <div className="rounded-[6px] border border-line-strong bg-surface-elevated px-3.5 py-2.5 shadow-elevated text-xs space-y-1.5 min-w-[185px]">
       <p className="font-semibold text-ink">
         {label} <span className="font-normal text-ink-muted">· per {unit}</span>
       </p>
@@ -146,7 +146,7 @@ export default function MarketCompareChart({ markets = [], unit = 'Quintal' }) {
             <Bar
               dataKey="maxPrice"
               name="Max Price"
-              fill="var(--mw-up)"
+              fill="var(--secondary)"
               fillOpacity={hoveredKey && hoveredKey !== 'maxPrice' ? 0.35 : 1}
               radius={[4, 4, 0, 0]}
               isAnimationActive={!prefersReduced}

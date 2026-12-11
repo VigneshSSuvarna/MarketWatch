@@ -106,13 +106,13 @@ export default function PredictForecastSection() {
       <ScrollReveal divider className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         {/* Chart Visual */}
         <div className="lg:col-span-7 order-2 lg:order-1">
-          <div className="rounded-panel border border-line bg-surface/75 backdrop-blur-sm p-5 sm:p-6 shadow-card space-y-4">
+          <div className="rounded-[6px] border border-line bg-surface p-5 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <span className="text-xs font-mono uppercase tracking-wider text-ink-muted">
                   Tomato · Bangalore · ₹/kg
                 </span>
-                <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full border border-line bg-surface-subtle text-ink-muted">
+                <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-[4px] border border-line bg-surface-subtle text-ink-muted">
                   Sample data
                 </span>
               </div>
@@ -120,7 +120,7 @@ export default function PredictForecastSection() {
               <div
                 role="group"
                 aria-label="Forecast horizon"
-                className="inline-flex rounded-full border border-line bg-surface-subtle p-0.5"
+                className="inline-flex rounded-[4px] border border-line bg-surface-subtle p-0.5"
               >
                 {[7, 14].map((d) => (
                   <button
@@ -128,7 +128,7 @@ export default function PredictForecastSection() {
                     type="button"
                     onClick={() => setHorizon(d)}
                     aria-pressed={horizon === d}
-                    className={`px-3 py-1 rounded-full text-xs font-mono transition-colors cursor-pointer ${
+                    className={`px-3 py-1 rounded-[4px] text-xs font-mono transition-colors cursor-pointer ${
                       horizon === d
                         ? 'bg-accent text-accent-fg font-medium'
                         : 'text-ink-muted hover:text-ink'
@@ -171,20 +171,20 @@ export default function PredictForecastSection() {
                 );
               })}
 
-              {/* 90% Confidence band */}
+              {/* 90% Confidence band (~10% opacity of --accent) */}
               <polygon
                 points={bandPoints}
-                fill="var(--mw-accent)"
-                className="transition-all duration-500"
-                style={{ opacity: inView ? 0.14 : 0 }}
+                fill="var(--accent)"
+                className="transition-opacity duration-500"
+                style={{ opacity: inView ? 0.1 : 0 }}
               />
 
               {/* Historical solid line */}
               <path
                 d={historyPath}
                 fill="none"
-                stroke="var(--mw-chart-history)"
-                strokeWidth="2.4"
+                stroke="var(--ink)"
+                strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 pathLength="100"
@@ -197,8 +197,8 @@ export default function PredictForecastSection() {
               <path
                 d={forecastPath}
                 fill="none"
-                stroke="var(--mw-accent-hover)"
-                strokeWidth="2.5"
+                stroke="var(--accent)"
+                strokeWidth="2"
                 strokeDasharray="6 5"
                 strokeLinecap="round"
                 style={{

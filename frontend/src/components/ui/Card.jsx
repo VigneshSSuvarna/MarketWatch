@@ -6,12 +6,12 @@ export default function Card({
   ...props
 }) {
   const interactiveClasses = interactive
-    ? 'transition duration-200 ease-out hover:-translate-y-0.5 hover:border-line-strong hover:shadow-elevated'
+    ? 'transition-colors duration-150 hover:border-line-strong hover:bg-surface-elevated'
     : '';
 
   return (
     <div
-      className={`bg-surface border border-line rounded-card shadow-card ${padding} ${interactiveClasses} ${className}`}
+      className={`bg-surface border border-line rounded-[6px] ${padding} ${interactiveClasses} ${className}`}
       {...props}
     >
       {children}

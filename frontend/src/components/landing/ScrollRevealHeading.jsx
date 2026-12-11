@@ -50,7 +50,7 @@ export default function ScrollRevealHeading({
         </span>
       ))}
       {accentWords.length > 0 && (
-        <span className="text-[var(--mw-accent-hover)]">
+        <span className="text-accent">
           {accentWords.map((word, idx) => (
             <span key={`a-${idx}`} className="mw-word-mask mr-[0.26em]">
               <span

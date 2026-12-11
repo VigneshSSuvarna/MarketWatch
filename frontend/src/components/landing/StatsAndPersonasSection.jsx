@@ -94,13 +94,13 @@ export default function StatsAndPersonasSection() {
   return (
     <>
       {/* Animated Stats Band */}
-      <section ref={statsRef} className="relative py-16 sm:py-20 bg-surface-subtle/40">
+      <section ref={statsRef} className="relative py-16 sm:py-20 bg-surface-subtle">
         <ScrollReveal divider className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 space-y-6">
           <div className="flex items-center justify-between gap-4">
             <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-ink-muted">
               Platform baseline
             </span>
-            <span className="text-[10px] font-mono uppercase tracking-wider text-ink-muted border border-line rounded-full px-2.5 py-0.5 bg-surface/60">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-ink-muted border border-line rounded-[4px] px-2.5 py-0.5 bg-surface">
               Sample store &amp; docs
             </span>
           </div>
@@ -109,7 +109,7 @@ export default function StatsAndPersonasSection() {
             {STATS.map((stat) => (
               <SpotlightCard
                 key={stat.label}
-                className="rounded-panel border border-line bg-surface/75 p-5 space-y-1.5"
+                className="rounded-[6px] border border-line bg-surface p-5 space-y-1.5"
               >
                 <CountUpNumber target={stat.value} suffix={stat.suffix} active={statsInView} />
                 <p className="text-sm font-medium text-ink">{stat.label}</p>
@@ -138,7 +138,7 @@ export default function StatsAndPersonasSection() {
             {PERSONAS.map((persona) => (
               <SpotlightCard
                 key={persona.role}
-                className="group relative overflow-hidden rounded-panel border border-line bg-surface/70 p-6 sm:p-7"
+                className="relative rounded-[6px] border border-line bg-surface p-6 sm:p-7"
               >
                 <div className="flex items-center justify-between mb-6">
                   <span className="text-xs font-mono uppercase tracking-wider text-accent">
@@ -148,8 +148,7 @@ export default function StatsAndPersonasSection() {
                     {persona.dots.map((delayStep, idx) => (
                       <span
                         key={idx}
-                        className="w-1.5 h-1.5 rounded-full bg-accent/70 motion-safe:animate-pulse"
-                        style={{ animationDelay: `${delayStep * 320}ms` }}
+                        className="w-1.5 h-1.5 rounded-full bg-ink-muted"
                       />
                     ))}
                   </div>

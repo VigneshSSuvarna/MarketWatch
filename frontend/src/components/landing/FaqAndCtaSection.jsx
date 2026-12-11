@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import ParticleMorphCanvas from '../hero/ParticleMorphCanvas';
 import ScrollRevealHeading from './ScrollRevealHeading';
-import { MagneticLink, ScrollReveal } from './MotionPrimitives';
+import { ScrollReveal } from './MotionPrimitives';
 
 const FAQS = [
   {
@@ -109,20 +110,20 @@ export default function FaqAndCtaSection({ showFaq = true }) {
             </p>
 
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
-              <MagneticLink
+              <Link
                 to="/register"
-                className="mw-pill-btn inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-2.5 rounded-full bg-accent text-accent-fg hover:bg-accent-hover text-sm font-medium shadow-sm"
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-[4px] bg-accent text-accent-fg hover:bg-accent-hover text-sm font-medium transition-colors"
               >
                 <span>Get Started</span>
-                <ArrowRight className="mw-pill-arrow w-4 h-4" aria-hidden="true" />
-              </MagneticLink>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
 
-              <MagneticLink
+              <Link
                 to="/login"
-                className="inline-flex items-center justify-center min-h-[46px] px-6 py-2.5 rounded-full border border-line-strong bg-surface/65 backdrop-blur-sm text-ink hover:bg-surface-elevated text-sm font-medium"
+                className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-[4px] border border-line bg-surface text-ink hover:bg-surface-elevated hover:border-line-strong text-sm font-medium transition-colors"
               >
                 Sign in
-              </MagneticLink>
+              </Link>
             </div>
           </div>
 

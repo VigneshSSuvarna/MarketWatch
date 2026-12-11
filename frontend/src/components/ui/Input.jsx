@@ -54,9 +54,9 @@ export default function Input({
           }}
           className={`w-full min-h-[44px] sm:min-h-[40px] bg-surface-subtle border ${
             error
-              ? 'border-down focus:border-down focus:ring-3 focus:ring-down/15'
-              : 'border-line-strong focus:border-accent focus:ring-3 focus:ring-accent/15'
-          } rounded-xl text-sm text-ink placeholder:text-ink-muted transition duration-150 focus:outline-none ${
+              ? 'border-down focus:border-down'
+              : 'border-line-strong focus:border-accent'
+          } rounded-[4px] text-sm text-ink placeholder:text-ink-muted transition-colors duration-150 focus:outline-none ${
             Icon ? 'pl-9' : 'pl-3.5'
           } ${rightElement ? 'pr-10' : 'pr-3.5'} ${inputClassName}`}
           {...props}

@@ -75,10 +75,10 @@ export default function TrackMandiSection() {
           </p>
 
           {/* Active Mandi Sample Card */}
-          <SpotlightCard className="rounded-panel border border-line bg-surface/85 backdrop-blur-sm p-4 shadow-card space-y-2 max-w-sm">
+          <SpotlightCard className="rounded-[6px] border border-line bg-surface p-4 space-y-2 max-w-sm">
             <div className="flex items-center justify-between text-[11px] font-mono text-ink-muted">
               <span className="uppercase tracking-wider">{activeMandi.name}</span>
-              <span className="px-2 py-0.5 rounded-full border border-line bg-surface-subtle text-[10px]">
+              <span className="px-2 py-0.5 rounded-[4px] border border-line bg-surface-subtle text-[10px]">
                 Sample data
               </span>
             </div>
@@ -87,16 +87,17 @@ export default function TrackMandiSection() {
               <div className="flex items-baseline gap-2 font-mono tabular-nums">
                 <span className="text-lg font-semibold text-ink">{activeMandi.price}</span>
                 <span className={`text-xs ${activeMandi.up ? 'text-up' : 'text-down'}`}>
-                  {activeMandi.up ? '▲' : '▼'} {activeMandi.delta.replace(/^[+-]/, '')}
+                  {activeMandi.up ? '▲ +' : '▼ -'}
+                  {activeMandi.delta.replace(/^[+-]/, '')}
                 </span>
               </div>
             </div>
           </SpotlightCard>
         </div>
 
-        {/* Dot-matrix India map */}
+        {/* Dot-matrix map */}
         <div className="lg:col-span-7 flex justify-center">
-          <div className="relative w-full max-w-md aspect-[10/11] rounded-panel border border-line bg-surface/40 p-6 flex items-center justify-center">
+          <div className="relative w-full max-w-md aspect-[10/11] rounded-[6px] border border-line bg-surface p-6 flex items-center justify-center">
             <svg
               viewBox="0 0 100 108"
               className="w-full h-full overflow-visible"
@@ -121,7 +122,7 @@ export default function TrackMandiSection() {
               )}
 
               {/* Pulsing Mandi Nodes */}
-              {MANDIS.map((m, idx) => {
+              {MANDIS.map((m) => {
                 const isSelected = activeMandi.id === m.id;
                 return (
                   <g
@@ -137,18 +138,8 @@ export default function TrackMandiSection() {
                     <circle
                       cx={m.x}
                       cy={m.y}
-                      r={isSelected ? '5' : '3.6'}
-                      className="fill-accent/20 motion-safe:animate-ping"
-                      style={{
-                        animationDuration: `${2.4 + (idx % 3) * 0.5}s`,
-                        transformOrigin: `${m.x}px ${m.y}px`,
-                      }}
-                    />
-                    <circle
-                      cx={m.x}
-                      cy={m.y}
-                      r={isSelected ? '2.2' : '1.6'}
-                      className={isSelected ? 'fill-[var(--mw-accent-hover)]' : 'fill-accent'}
+                      r={isSelected ? '2.4' : '1.7'}
+                      className={isSelected ? 'fill-accent' : 'fill-ink-muted'}
                     />
                   </g>
                 );
