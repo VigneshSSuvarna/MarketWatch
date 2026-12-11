@@ -1,6 +1,7 @@
 const Commodity = require('../models/Commodity');
 const Notification = require('../models/Notification');
 const { evaluateAllActiveAlerts } = require('./alertEvaluator');
+const { resolveCommodityImage } = require('./commodityImageResolver');
 
 const toDayKey = (dateVal) => new Date(dateVal).toISOString().slice(0, 10);
 
@@ -52,6 +53,7 @@ const summarizeCommodity = (doc, selectedMarketFilter = '') => {
     name: doc.name,
     category: doc.category,
     unit: doc.unit,
+    imageUrl: doc.imageUrl || '',
     activeMarket: activeMarket ? activeMarket.marketName : null,
     currentPrice,
     previousPrice,
@@ -63,6 +65,59 @@ const summarizeCommodity = (doc, selectedMarketFilter = '') => {
     updatedAt: doc.updatedAt,
   };
 };
+
+async function triggerMlRetrain(savedDocs = [], affectedPairs = []) {
+  const baseUrl = String(process.env.ML_SERVICE_URL || '').trim().replace(/\/+$/, '');
+  if (!baseUrl || savedDocs.length === 0 || affectedPairs.length === 0) {
+    return null;
+  }
+
+  const trainingRecords = [];
+  for (const doc of savedDocs) {
+    for (const h of doc.history || []) {
+      const price = Number(h.modalPrice);
+      if (!h.date || !h.marketName || !Number.isFinite(price) || price <= 0) continue;
+      trainingRecords.push({
+        date: toDayKey(h.date),
+        commodity: doc.name,
+        market: h.marketName,
+        modal_price: price,
+        min_price: Number.isFinite(Number(h.minPrice)) && Number(h.minPrice) > 0 ? Number(h.minPrice) : price,
+        max_price: Number.isFinite(Number(h.maxPrice)) && Number(h.maxPrice) > 0 ? Number(h.maxPrice) : price,
+      });
+    }
+  }
+
+  if (trainingRecords.length === 0) {
+    return null;
+  }
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30000);
+    const res = await fetch(`${baseUrl}/retrain`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        pairs: affectedPairs,
+        records: trainingRecords,
+      }),
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => '');
+      console.error(`[ML Retrain] HTTP ${res.status}: ${errText}`);
+      return null;
+    }
+
+    return await res.json();
+  } catch (err) {
+    console.error('[ML Retrain] Failed to trigger retrain:', err.message);
+    return null;
+  }
+}
 
 /**
  * records: Array<{
@@ -76,9 +131,9 @@ const summarizeCommodity = (doc, selectedMarketFilter = '') => {
  *   maxPrice?: number
  * }>
  */
-async function ingestPriceRecords(records = [], { io = null } = {}) {
+async function ingestPriceRecords(records = [], { io = null, retrain = true } = {}) {
   if (!Array.isArray(records) || records.length === 0) {
-    return { updatedCommodities: [], triggeredNotifications: [] };
+    return { updatedCommodities: [], triggeredNotifications: [], mlRetrain: null };
   }
 
   const beforeEvalTime = new Date();
@@ -127,6 +182,8 @@ async function ingestPriceRecords(records = [], { io = null } = {}) {
   }
 
   const updatedCommodities = [];
+  const savedDocs = [];
+  const affectedPairs = [];
 
   for (const [, cGroup] of byCommodity.entries()) {
     let doc = await Commodity.findOne({
@@ -134,15 +191,22 @@ async function ingestPriceRecords(records = [], { io = null } = {}) {
     });
 
     if (!doc) {
+      const imageUrl = await resolveCommodityImage(cGroup.name);
       doc = new Commodity({
         name: cGroup.name,
         category: cGroup.category,
         unit: cGroup.unit,
+        imageUrl,
         markets: [],
         history: [],
       });
-    } else if (cGroup.category && !doc.category) {
-      doc.category = cGroup.category;
+    } else {
+      if (cGroup.category && !doc.category) {
+        doc.category = cGroup.category;
+      }
+      if (!doc.imageUrl) {
+        doc.imageUrl = await resolveCommodityImage(doc.name);
+      }
     }
 
     const historyMap = new Map();
@@ -158,6 +222,8 @@ async function ingestPriceRecords(records = [], { io = null } = {}) {
     }
 
     for (const [, mGroup] of cGroup.byMarket.entries()) {
+      affectedPairs.push([doc.name, mGroup.market]);
+
       const sortedRows = [...mGroup.rows].sort((a, b) => a.date - b.date);
       const latestRow = sortedRows[sortedRows.length - 1];
       const priorRow = sortedRows.length > 1 ? sortedRows[sortedRows.length - 2] : null;
@@ -205,8 +271,12 @@ async function ingestPriceRecords(records = [], { io = null } = {}) {
     doc.markModified('history');
     await doc.save();
 
+    savedDocs.push(doc);
     updatedCommodities.push(summarizeCommodity(doc));
   }
+
+  // Retrain affected (commodity, market) models on fresh mandi history
+  const mlRetrain = retrain ? await triggerMlRetrain(savedDocs, affectedPairs) : null;
 
   // Evaluate active price alerts against newly saved Commodity prices
   await evaluateAllActiveAlerts();
@@ -231,7 +301,7 @@ async function ingestPriceRecords(records = [], { io = null } = {}) {
     }
   }
 
-  return { updatedCommodities, triggeredNotifications };
+  return { updatedCommodities, triggeredNotifications, mlRetrain };
 }
 
 module.exports = { ingestPriceRecords, summarizeCommodity };

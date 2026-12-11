@@ -19,9 +19,13 @@ function isGrainCategory(category = '') {
 
 export default function CommodityCard({ item, onRemove }) {
   const prefersReduced = useReducedMotion();
+  const [failedUrl, setFailedUrl] = useState('');
+
   const delta = Number(item.deltaPercent || 0);
   const tone = delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat';
   const grain = isGrainCategory(item.category);
+  const imageUrl = String(item.imageUrl || '').trim();
+  const hasImage = Boolean(imageUrl) && failedUrl !== imageUrl;
 
   const low = Number(item.periodLow);
   const high = Number(item.periodHigh);
@@ -70,16 +74,26 @@ export default function CommodityCard({ item, onRemove }) {
         className="group flex flex-col justify-between gap-4 h-full theme-transition transition-all duration-200 hover:border-accent/40 hover:shadow-elevated"
       >
         <Link to={`/commodities/${targetId}`} className="block space-y-4 flex-1 focus:outline-none">
-          {/* Top row: Name + Category + Delta */}
+          {/* Top row: Image/Icon + Name + Category + Delta */}
           <div className="flex items-start justify-between gap-3">
-            <div className="flex items-start gap-2.5 min-w-0">
-              <span className="w-8 h-8 rounded-xl bg-accent-soft border border-accent/20 text-accent flex items-center justify-center shrink-0 mt-0.5 transition-transform duration-200 group-hover:scale-105">
-                {grain ? (
-                  <Wheat className="w-4 h-4" aria-hidden="true" />
-                ) : (
-                  <Sprout className="w-4 h-4" aria-hidden="true" />
-                )}
-              </span>
+            <div className="flex items-start gap-3 min-w-0">
+              {hasImage ? (
+                <img
+                  src={imageUrl}
+                  alt={item.name}
+                  loading="lazy"
+                  onError={() => setFailedUrl(imageUrl)}
+                  className="w-10 h-10 rounded-xl object-cover border border-line-strong bg-surface-elevated shrink-0 mt-0.5 transition-transform duration-200 group-hover:scale-105"
+                />
+              ) : (
+                <span className="w-10 h-10 rounded-xl bg-accent-soft border border-accent/20 text-accent flex items-center justify-center shrink-0 mt-0.5 transition-transform duration-200 group-hover:scale-105">
+                  {grain ? (
+                    <Wheat className="w-4 h-4" aria-hidden="true" />
+                  ) : (
+                    <Sprout className="w-4 h-4" aria-hidden="true" />
+                  )}
+                </span>
+              )}
               <div className="min-w-0">
                 <h2 className="text-base font-semibold text-ink truncate">{item.name}</h2>
                 <p className="text-xs text-ink-muted flex items-center gap-1.5 mt-0.5 truncate">

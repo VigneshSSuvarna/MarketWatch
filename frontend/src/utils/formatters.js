@@ -17,6 +17,18 @@ export function formatINR(value, { decimals = false } = {}) {
   return decimals ? inrDecimalFormatter.format(num) : inrFormatter.format(num);
 }
 
+export function formatMaeBadge(mae, { decimals = false } = {}) {
+  const num = Number(mae);
+  if (!Number.isFinite(num) || num <= 0) return '';
+  return `±${formatINR(num, { decimals })} MAE`;
+}
+
+export function formatProjectedWithMae(projectedPrice, mae, { decimals = false } = {}) {
+  const priceText = formatINR(projectedPrice, { decimals });
+  const maeText = formatMaeBadge(mae, { decimals });
+  return maeText ? `${priceText} (${maeText})` : priceText;
+}
+
 export function formatDeltaPercent(delta) {
   const num = Number(delta);
   if (!Number.isFinite(num) || num === 0) return '0.00%';

@@ -1,11 +1,31 @@
 ﻿from pathlib import Path
 import glob
+import numpy as np
 import pandas as pd
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 RAW_DIR = BASE_DIR / "data" / "raw"
 PROCESSED_DIR = BASE_DIR / "data" / "processed"
 OUTPUT_FILE = PROCESSED_DIR / "features.csv"
+
+REFERENCE_MARKETS = {"bengaluru", "mysuru", "chennai", "hyderabad"}
+
+FEATURE_COLS = [
+    "lag_1",
+    "lag_2",
+    "lag_3",
+    "lag_7",
+    "lag_14",
+    "delta_1",
+    "delta_2",
+    "rolling_mean_7",
+    "rolling_std_7",
+    "ewma_3d",
+    "cross_market_mean",
+    "cross_market_spread",
+    "day_of_week",
+    "month",
+]
 
 COLUMN_ALIASES = {
     "date": ["date", "arrival_date", "price_date", "reported_date", "timestamp"],
@@ -110,21 +130,64 @@ def engineer_features(df: pd.DataFrame) -> pd.DataFrame:
         g["max_price"] = g["max_price"].fillna(g["modal_price"])
         g = g.reset_index()
 
+        # Autoregressive price lags
         g["lag_1"] = g["modal_price"].shift(1)
+        g["lag_2"] = g["modal_price"].shift(2)
+        g["lag_3"] = g["modal_price"].shift(3)
         g["lag_7"] = g["modal_price"].shift(7)
         g["lag_14"] = g["modal_price"].shift(14)
 
-        shifted = g["modal_price"].shift(1)
-        g["roll_mean_7"] = shifted.rolling(window=7, min_periods=2).mean()
-        g["roll_std_7"] = shifted.rolling(window=7, min_periods=2).std().fillna(0.0)
+        # Recent momentum (day-over-day price deltas up to t-1)
+        g["delta_1"] = g["lag_1"] - g["lag_2"]
+        g["delta_2"] = g["lag_2"] - g["lag_3"]
 
+        # Rolling volatility & short-term EWMA anchor (computed strictly on t-1 and earlier)
+        shifted = g["modal_price"].shift(1)
+        g["rolling_mean_7"] = shifted.rolling(window=7, min_periods=2).mean()
+        g["rolling_std_7"] = shifted.rolling(window=7, min_periods=2).std().fillna(0.0)
+        g["ewma_3d"] = shifted.ewm(span=3, adjust=False).mean()
+
+        # Calendar features
         g["day_of_week"] = g["date"].dt.dayofweek
         g["month"] = g["date"].dt.month
+
+        # Stationary prediction targets (day-over-day delta & log return)
+        g["target_delta"] = g["modal_price"] - g["lag_1"]
+        g["target_log_return"] = np.log(g["modal_price"] / g["lag_1"])
 
         grouped_frames.append(g)
 
     featured = pd.concat(grouped_frames, ignore_index=True)
-    featured = featured.dropna(subset=["lag_1", "lag_7", "lag_14", "roll_mean_7"]).reset_index(drop=True)
+
+    # Cross-market average across Bengaluru, Mysuru, Chennai, and Hyderabad using lag_1 (t-1)
+    ref_mask = featured["market"].str.lower().isin(REFERENCE_MARKETS)
+    ref_means = (
+        featured[ref_mask]
+        .groupby(["commodity", "date"])["lag_1"]
+        .mean()
+        .rename("_ref_cross_mean")
+        .reset_index()
+    )
+    all_means = (
+        featured.groupby(["commodity", "date"])["lag_1"]
+        .mean()
+        .rename("_all_cross_mean")
+        .reset_index()
+    )
+
+    featured = featured.merge(ref_means, on=["commodity", "date"], how="left")
+    featured = featured.merge(all_means, on=["commodity", "date"], how="left")
+    featured["cross_market_mean"] = (
+        featured["_ref_cross_mean"]
+        .fillna(featured["_all_cross_mean"])
+        .fillna(featured["lag_1"])
+    )
+    featured["cross_market_spread"] = featured["lag_1"] - featured["cross_market_mean"]
+    featured = featured.drop(columns=["_ref_cross_mean", "_all_cross_mean"])
+
+    featured = featured.dropna(
+        subset=FEATURE_COLS + ["target_delta", "target_log_return"]
+    ).reset_index(drop=True)
     return featured
 
 

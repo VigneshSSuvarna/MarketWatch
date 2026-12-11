@@ -70,8 +70,11 @@ backend/
     feedRoutes.js
     forecastRoutes.js
     notificationRoutes.js
+  scripts/
+    test-local-ingestion.js
   services/
     alertEvaluator.js
+    commodityImageResolver.js
     liveFeedService.js
     mlServiceClient.js
     priceIngestionService.js
@@ -198,6 +201,143 @@ README.md
 
 <files>
 This section contains the contents of the repository's files.
+
+<file path="backend/scripts/test-local-ingestion.js">
+const path = require('path');
+require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
+
+const mongoose = require('mongoose');
+const connectDB = require('../config/db');
+const Commodity = require('../models/Commodity');
+const { ingestPriceRecords } = require('../services/priceIngestionService');
+
+async function runLocalTest() {
+  await connectDB();
+
+  const testRecords = [
+    {
+      date: '2026-12-09',
+      commodity: 'Tomato',
+      category: 'Vegetables',
+      unit: 'Quintal',
+      market: 'Bengaluru',
+      modalPrice: 2050,
+      minPrice: 1850,
+      maxPrice: 2250,
+    },
+    {
+      date: '2026-12-09',
+      commodity: 'Garlic',
+      category: 'Vegetables',
+      unit: 'Quintal',
+      market: 'Bengaluru',
+      modalPrice: 14200,
+      minPrice: 12800,
+      maxPrice: 15500,
+    },
+  ];
+
+  try {
+    console.log('\n--- Running ingestPriceRecords test ---');
+    const result = await ingestPriceRecords(testRecords);
+
+    console.log('Updated commodities count:', result.updatedCommodities.length);
+    for (const item of result.updatedCommodities) {
+      console.log({
+        name: item.name,
+        category: item.category,
+        activeMarket: item.activeMarket,
+        currentPrice: item.currentPrice,
+        imageUrl: item.imageUrl || '(empty)',
+      });
+    }
+
+    const garlicDoc = await Commodity.findOne({ name: /^garlic$/i }).lean();
+    console.log('\nSaved Garlic doc in MongoDB:', {
+      _id: garlicDoc?._id,
+      name: garlicDoc?.name,
+      imageUrl: garlicDoc?.imageUrl || '(empty)',
+      markets: garlicDoc?.markets,
+    });
+  } finally {
+    // Clean up synthetic test crop ("Garlic") so your DB stays tidy
+    await Commodity.deleteOne({ name: /^garlic$/i });
+    await mongoose.disconnect();
+    console.log('\nCleaned up test crop and disconnected from MongoDB.');
+  }
+}
+
+runLocalTest().catch((err) => {
+  console.error('Local test failed:', err);
+  process.exit(1);
+});
+</file>
+
+<file path="backend/services/commodityImageResolver.js">
+// backend/services/commodityImageResolver.js
+const CURATED_IMAGES = {
+  tomato: 'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=200&q=80',
+  potato: 'https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=200&q=80',
+  onion: 'https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?auto=format&fit=crop&w=200&q=80',
+  rice: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=200&q=80',
+  wheat: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=200&q=80',
+  'bengal gram': 'https://images.unsplash.com/photo-1515543904379-3d757afe72e4?auto=format&fit=crop&w=200&q=80',
+  bhindi: 'https://images.unsplash.com/photo-1425543103986-22abb7d7e8d2?auto=format&fit=crop&w=200&q=80',
+  okra: 'https://images.unsplash.com/photo-1425543103986-22abb7d7e8d2?auto=format&fit=crop&w=200&q=80',
+  'bitter gourd': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Momordica_charantia_002.JPG/320px-Momordica_charantia_002.JPG',
+  'bottle gourd': 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Lagenaria_siceraria_-_Calabash_gourd.jpg/320px-Lagenaria_siceraria_-_Calabash_gourd.jpg',
+  brinjal: 'https://images.unsplash.com/photo-1615484477778-ca3b77940c25?auto=format&fit=crop&w=200&q=80',
+  cabbage: 'https://images.unsplash.com/photo-1594282486552-05b4d80fbb9f?auto=format&fit=crop&w=200&q=80',
+  carrot: 'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=200&q=80',
+  cauliflower: 'https://images.unsplash.com/photo-1568584711075-3d021a7c3ca3?auto=format&fit=crop&w=200&q=80',
+  'green chilli': 'https://images.unsplash.com/photo-1588252303782-cb80119abd6d?auto=format&fit=crop&w=200&q=80',
+  maize: 'https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=200&q=80',
+  pumpkin: 'https://images.unsplash.com/photo-1506917728037-b6af01a7d403?auto=format&fit=crop&w=200&q=80',
+  radish: 'https://images.unsplash.com/photo-1593105544559-ecb03bf76f82?auto=format&fit=crop&w=200&q=80',
+  ragi: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Eleusine_coracana_001.JPG/320px-Eleusine_coracana_001.JPG',
+};
+
+const WIKI_ALIASES = {
+  bhindi: 'Okra',
+  brinjal: 'Eggplant',
+  ragi: 'Eleusine coracana',
+  'bengal gram': 'Chickpea',
+  'green chilli': 'Chili pepper',
+};
+
+async function fetchWikipediaThumbnail(cropName) {
+  const queryTitle = WIKI_ALIASES[cropName.toLowerCase()] || cropName;
+  const url = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(
+    queryTitle
+  )}&prop=pageimages&format=json&pithumbsize=300&redirects=1`;
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3500);
+    const res = await fetch(url, { signal: controller.signal });
+    clearTimeout(timer);
+
+    if (!res.ok) return '';
+    const data = await res.json();
+    const pages = data?.query?.pages || {};
+    const firstPage = Object.values(pages)[0];
+    return firstPage?.thumbnail?.source || '';
+  } catch {
+    return '';
+  }
+}
+
+async function resolveCommodityImage(cropName) {
+  const key = String(cropName || '').trim().toLowerCase();
+  if (!key) return '';
+  if (CURATED_IMAGES[key]) return CURATED_IMAGES[key];
+
+  // Auto-fetch image for any brand-new crop added via CSV or feed
+  return await fetchWikipediaThumbnail(cropName);
+}
+
+module.exports = { resolveCommodityImage, CURATED_IMAGES };
+</file>
 
 <file path="backend/controllers/notificationController.js">
 const mongoose = require('mongoose');
@@ -555,6 +695,7 @@ module.exports = { findMarketPrice, evaluateAlertsList, evaluateAllActiveAlerts 
 const Commodity = require('../models/Commodity');
 const Notification = require('../models/Notification');
 const { evaluateAllActiveAlerts } = require('./alertEvaluator');
+const { resolveCommodityImage } = require('./commodityImageResolver');
 
 const toDayKey = (dateVal) => new Date(dateVal).toISOString().slice(0, 10);
 
@@ -606,6 +747,7 @@ const summarizeCommodity = (doc, selectedMarketFilter = '') => {
     name: doc.name,
     category: doc.category,
     unit: doc.unit,
+    imageUrl: doc.imageUrl || '',
     activeMarket: activeMarket ? activeMarket.marketName : null,
     currentPrice,
     previousPrice,
@@ -688,15 +830,22 @@ async function ingestPriceRecords(records = [], { io = null } = {}) {
     });
 
     if (!doc) {
+      const imageUrl = await resolveCommodityImage(cGroup.name);
       doc = new Commodity({
         name: cGroup.name,
         category: cGroup.category,
         unit: cGroup.unit,
+        imageUrl,
         markets: [],
         history: [],
       });
-    } else if (cGroup.category && !doc.category) {
-      doc.category = cGroup.category;
+    } else {
+      if (cGroup.category && !doc.category) {
+        doc.category = cGroup.category;
+      }
+      if (!doc.imageUrl) {
+        doc.imageUrl = await resolveCommodityImage(doc.name);
+      }
     }
 
     const historyMap = new Map();
@@ -3602,6 +3751,7 @@ const historyEntrySchema = new mongoose.Schema(
   { _id: false }
 );
 
+// backend/models/Commodity.js
 const commoditySchema = new mongoose.Schema(
   {
     name: {
@@ -3621,6 +3771,11 @@ const commoditySchema = new mongoose.Schema(
       required: [true, 'Unit is required'],
       trim: true,
       default: 'Quintal',
+    },
+    imageUrl: {
+      type: String,
+      trim: true,
+      default: '',
     },
     markets: {
       type: [marketEntrySchema],
@@ -4448,9 +4603,13 @@ function isGrainCategory(category = '') {
 
 export default function CommodityCard({ item, onRemove }) {
   const prefersReduced = useReducedMotion();
+  const [failedUrl, setFailedUrl] = useState('');
+
   const delta = Number(item.deltaPercent || 0);
   const tone = delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat';
   const grain = isGrainCategory(item.category);
+  const imageUrl = String(item.imageUrl || '').trim();
+  const hasImage = Boolean(imageUrl) && failedUrl !== imageUrl;
 
   const low = Number(item.periodLow);
   const high = Number(item.periodHigh);
@@ -4499,16 +4658,26 @@ export default function CommodityCard({ item, onRemove }) {
         className="group flex flex-col justify-between gap-4 h-full theme-transition transition-all duration-200 hover:border-accent/40 hover:shadow-elevated"
       >
         <Link to={`/commodities/${targetId}`} className="block space-y-4 flex-1 focus:outline-none">
-          {/* Top row: Name + Category + Delta */}
+          {/* Top row: Image/Icon + Name + Category + Delta */}
           <div className="flex items-start justify-between gap-3">
-            <div className="flex items-start gap-2.5 min-w-0">
-              <span className="w-8 h-8 rounded-xl bg-accent-soft border border-accent/20 text-accent flex items-center justify-center shrink-0 mt-0.5 transition-transform duration-200 group-hover:scale-105">
-                {grain ? (
-                  <Wheat className="w-4 h-4" aria-hidden="true" />
-                ) : (
-                  <Sprout className="w-4 h-4" aria-hidden="true" />
-                )}
-              </span>
+            <div className="flex items-start gap-3 min-w-0">
+              {hasImage ? (
+                <img
+                  src={imageUrl}
+                  alt={item.name}
+                  loading="lazy"
+                  onError={() => setFailedUrl(imageUrl)}
+                  className="w-10 h-10 rounded-xl object-cover border border-line-strong bg-surface-elevated shrink-0 mt-0.5 transition-transform duration-200 group-hover:scale-105"
+                />
+              ) : (
+                <span className="w-10 h-10 rounded-xl bg-accent-soft border border-accent/20 text-accent flex items-center justify-center shrink-0 mt-0.5 transition-transform duration-200 group-hover:scale-105">
+                  {grain ? (
+                    <Wheat className="w-4 h-4" aria-hidden="true" />
+                  ) : (
+                    <Sprout className="w-4 h-4" aria-hidden="true" />
+                  )}
+                </span>
+              )}
               <div className="min-w-0">
                 <h2 className="text-base font-semibold text-ink truncate">{item.name}</h2>
                 <p className="text-xs text-ink-muted flex items-center gap-1.5 mt-0.5 truncate">
@@ -9616,11 +9785,27 @@ python-multipart>=0.0.9
 const dns = require('dns');
 const mongoose = require('mongoose');
 
-dns.setServers(['8.8.8.8', '1.1.1.1']);
+const configureSrvDns = (uri = '') => {
+  if (!uri.startsWith('mongodb+srv://')) return;
+  try {
+    if (typeof dns.setServers === 'function') {
+      dns.setServers(['8.8.8.8', '1.1.1.1']);
+    }
+  } catch {
+    // Fall back to system DNS resolver if overriding servers is restricted
+  }
+};
 
 const connectDB = async () => {
   try {
-    const conn = await mongoose.connect(process.env.MONGO_URI);
+    const uri = process.env.MONGO_URI;
+    if (!uri) {
+      throw new Error('MONGO_URI is not defined in environment variables');
+    }
+
+    configureSrvDns(uri);
+
+    const conn = await mongoose.connect(uri);
     console.log(`MongoDB connected: ${conn.connection.host}`);
   } catch (err) {
     console.error('MongoDB connection error:', err.message);
@@ -11072,193 +11257,6 @@ export const forecastService = {
 }
 </file>
 
-<file path="ml-service/pipelines/predict.py">
-from datetime import datetime, timedelta
-from pathlib import Path
-from typing import List, Optional
-import joblib
-import numpy as np
-import pandas as pd
-
-from pipelines.train_models import FEATURE_COLS, MODEL_STORE_DIR, slugify
-
-DRIVER_LABELS = {
-    "lag_1": "Yesterday's modal price momentum",
-    "lag_7": "7-day weekly price cycle",
-    "lag_14": "14-day bi-weekly trend",
-    "roll_mean_7": "7-day moving average baseline",
-    "roll_std_7": "7-day market price volatility",
-    "day_of_week": "Weekday mandi arrival pattern",
-    "month": "Seasonal monthly supply cycle",
-}
-
-
-def _find_artifact(commodity: str, market: Optional[str] = None) -> Optional[dict]:
-    c_slug = slugify(commodity)
-    if market:
-        exact = MODEL_STORE_DIR / f"{c_slug}__{slugify(market)}.pkl"
-        if exact.exists():
-            return joblib.load(exact)
-
-    matches = sorted(MODEL_STORE_DIR.glob(f"{c_slug}__*.pkl"))
-    if matches:
-        return joblib.load(matches[0])
-    return None
-
-
-def _detect_anomaly(prices: List[float]) -> dict:
-    if len(prices) < 5:
-        return {"is_anomaly": False, "z_score": 0.0, "reason": "Insufficient history for anomaly check"}
-
-    latest = float(prices[-1])
-    window = np.array(prices[-14:-1], dtype=float)
-    mean = float(np.mean(window))
-    std = float(np.std(window))
-
-    if std < 1e-6:
-        pct_jump = ((latest - mean) / mean * 100.0) if mean > 0 else 0.0
-        is_anom = abs(pct_jump) >= 15.0
-        return {
-            "is_anomaly": bool(is_anom),
-            "z_score": round(pct_jump / 5.0, 2),
-            "reason": (
-                f"Sudden {pct_jump:+.1f}% price shift against flat recent baseline"
-                if is_anom
-                else "Price within normal historical range"
-            ),
-        }
-
-    z_score = (latest - mean) / std
-    is_anom = abs(z_score) >= 2.0
-    direction = "spike" if z_score > 0 else "drop"
-    return {
-        "is_anomaly": bool(is_anom),
-        "z_score": round(float(z_score), 2),
-        "reason": (
-            f"Unusual price {direction} detected (z-score {z_score:+.2f} vs 14-day window)"
-            if is_anom
-            else "Price movement within normal 2σ band"
-        ),
-    }
-
-
-def generate_forecast(
-    commodity: str,
-    market: Optional[str] = None,
-    horizon: int = 7,
-    history: Optional[List[dict]] = None,
-) -> dict:
-    horizon = 14 if int(horizon) >= 14 else 7
-    artifact = _find_artifact(commodity, market)
-
-    if artifact is None and not history:
-        raise FileNotFoundError(
-            f"No trained model artifact found for '{commodity}' ({market or 'any market'}) and no fallback history supplied."
-        )
-
-    # Merge or choose price series
-    if history and (len(history) >= 7 or artifact is None):
-        hist_df = pd.DataFrame(history)
-        hist_df["date"] = pd.to_datetime(hist_df["date"])
-        hist_df["modal_price"] = pd.to_numeric(hist_df["modal_price"])
-        hist_df = hist_df.sort_values("date").reset_index(drop=True)
-    else:
-        hist_df = pd.DataFrame(artifact["recent_history"])
-        hist_df["date"] = pd.to_datetime(hist_df["date"])
-        hist_df["modal_price"] = pd.to_numeric(hist_df["modal_price"])
-        hist_df = hist_df.sort_values("date").reset_index(drop=True)
-
-    prices = hist_df["modal_price"].tolist()
-    last_date = hist_df["date"].iloc[-1]
-
-    # Ensure at least 14 points by left-padding with earliest value if needed
-    if len(prices) < 14:
-        prices = [prices[0]] * (14 - len(prices)) + prices
-
-    model = artifact["model"] if artifact else None
-    residual_std = float(artifact["residual_std"]) if artifact else float(np.std(prices[-14:]) or prices[-1] * 0.04)
-    importances = artifact["feature_importances"] if artifact else {"lag_1": 0.45, "roll_mean_7": 0.35, "lag_7": 0.20}
-    metrics = artifact["metrics"] if artifact else {"rf_mae": None, "rf_rmse": None, "baseline_mae": None}
-    resolved_market = market or (artifact["market"] if artifact else "Default")
-
-    forecast_points = []
-    rolling_series = list(prices)
-
-    for step in range(1, horizon + 1):
-        target_date = last_date + timedelta(days=step)
-        lag_1 = rolling_series[-1]
-        lag_7 = rolling_series[-7]
-        lag_14 = rolling_series[-14]
-        recent_7 = rolling_series[-7:]
-        roll_mean_7 = float(np.mean(recent_7))
-        roll_std_7 = float(np.std(recent_7, ddof=1)) if len(recent_7) > 1 else 0.0
-
-        baseline_pred = float(0.6 * roll_mean_7 + 0.4 * lag_7)
-
-        if model is not None:
-            row = pd.DataFrame(
-                [
-                    {
-                        "lag_1": lag_1,
-                        "lag_7": lag_7,
-                        "lag_14": lag_14,
-                        "roll_mean_7": roll_mean_7,
-                        "roll_std_7": roll_std_7,
-                        "day_of_week": target_date.weekday(),
-                        "month": target_date.month,
-                    }
-                ]
-            )[FEATURE_COLS]
-            pred_price = float(model.predict(row)[0])
-        else:
-            pred_price = baseline_pred
-
-        # Widen confidence band gently with forecast horizon
-        band_half = 1.645 * residual_std * np.sqrt(1 + (step - 1) * 0.12)
-        lower_bound = max(0.0, pred_price - band_half)
-        upper_bound = pred_price + band_half
-
-        forecast_points.append(
-            {
-                "date": target_date.strftime("%Y-%m-%d"),
-                "predictedPrice": round(pred_price, 2),
-                "baselinePrice": round(baseline_pred, 2),
-                "lowerBound": round(lower_bound, 2),
-                "upperBound": round(upper_bound, 2),
-            }
-        )
-        rolling_series.append(pred_price)
-
-    sorted_drivers = sorted(importances.items(), key=lambda kv: kv[1], reverse=True)[:3]
-    key_drivers = [
-        {
-            "feature": feat,
-            "label": DRIVER_LABELS.get(feat, feat),
-            "importance": round(float(score) * 100, 1),
-        }
-        for feat, score in sorted_drivers
-    ]
-
-    anomaly = _detect_anomaly(prices)
-    current_price = float(prices[-1])
-    end_price = float(forecast_points[-1]["predictedPrice"])
-    projected_delta_pct = round(((end_price - current_price) / current_price) * 100.0, 2) if current_price > 0 else 0.0
-
-    return {
-        "commodity": commodity,
-        "market": resolved_market,
-        "horizon": horizon,
-        "currentPrice": round(current_price, 2),
-        "projectedEndPrice": round(end_price, 2),
-        "projectedDeltaPercent": projected_delta_pct,
-        "forecast": forecast_points,
-        "keyDrivers": key_drivers,
-        "anomaly": anomaly,
-        "metrics": metrics,
-        "generatedAt": datetime.utcnow().isoformat() + "Z",
-    }
-</file>
-
 <file path="backend/controllers/authController.js">
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
@@ -12488,6 +12486,210 @@ export function downloadCsv(filename, rows = []) {
     "vite": "^8.4.0"
   }
 }
+</file>
+
+<file path="ml-service/pipelines/predict.py">
+from datetime import datetime, timedelta, timezone
+from typing import List, Optional
+import joblib
+import numpy as np
+import pandas as pd
+
+from pipelines.train_models import FEATURE_COLS, MODEL_STORE_DIR, slugify
+
+DRIVER_LABELS = {
+    "lag_1": "Yesterday's modal price momentum",
+    "lag_7": "7-day weekly price cycle",
+    "lag_14": "14-day bi-weekly trend",
+    "roll_mean_7": "7-day moving average baseline",
+    "roll_std_7": "7-day market price volatility",
+    "day_of_week": "Weekday mandi arrival pattern",
+    "month": "Seasonal monthly supply cycle",
+}
+
+
+def _find_artifact(commodity: str, market: Optional[str] = None) -> Optional[dict]:
+    c_slug = slugify(commodity)
+    if market:
+        exact = MODEL_STORE_DIR / f"{c_slug}__{slugify(market)}.pkl"
+        if exact.exists():
+            return joblib.load(exact)
+
+    matches = sorted(MODEL_STORE_DIR.glob(f"{c_slug}__*.pkl"))
+    if matches:
+        return joblib.load(matches[0])
+    return None
+
+
+def _detect_anomaly(prices: List[float]) -> dict:
+    if len(prices) < 5:
+        return {"is_anomaly": False, "z_score": 0.0, "reason": "Insufficient history for anomaly check"}
+
+    latest = float(prices[-1])
+    window = np.array(prices[-14:-1], dtype=float)
+    mean = float(np.mean(window))
+    std = float(np.std(window))
+
+    if std < 1e-6:
+        pct_jump = ((latest - mean) / mean * 100.0) if mean > 0 else 0.0
+        is_anom = abs(pct_jump) >= 15.0
+        return {
+            "is_anomaly": bool(is_anom),
+            "z_score": round(pct_jump / 5.0, 2),
+            "reason": (
+                f"Sudden {pct_jump:+.1f}% price shift against flat recent baseline"
+                if is_anom
+                else "Price within normal historical range"
+            ),
+        }
+
+    z_score = (latest - mean) / std
+    is_anom = abs(z_score) >= 2.0
+    direction = "spike" if z_score > 0 else "drop"
+    return {
+        "is_anomaly": bool(is_anom),
+        "z_score": round(float(z_score), 2),
+        "reason": (
+            f"Unusual price {direction} detected (z-score {z_score:+.2f} vs 14-day window)"
+            if is_anom
+            else "Price movement within normal 2σ band"
+        ),
+    }
+
+
+def generate_forecast(
+    commodity: str,
+    market: Optional[str] = None,
+    horizon: int = 7,
+    history: Optional[List[dict]] = None,
+) -> dict:
+    horizon = 14 if int(horizon) >= 14 else 7
+    artifact = _find_artifact(commodity, market)
+
+    if artifact is None and not history:
+        raise FileNotFoundError(
+            f"No trained model artifact found for '{commodity}' ({market or 'any market'}) and no fallback history supplied."
+        )
+
+    # Prefer live history when available (or when no artifact exists), while keeping artifact metrics below
+    if history and (len(history) >= 7 or artifact is None):
+        hist_df = pd.DataFrame(history)
+    else:
+        hist_df = pd.DataFrame(artifact["recent_history"])
+
+    hist_df["date"] = pd.to_datetime(hist_df["date"], utc=True).dt.tz_localize(None)
+    hist_df["modal_price"] = pd.to_numeric(hist_df["modal_price"], errors="coerce")
+    hist_df = hist_df.dropna(subset=["date", "modal_price"]).sort_values("date").reset_index(drop=True)
+
+    if hist_df.empty:
+        raise ValueError(f"No valid historical price points available for '{commodity}' ({market or 'any market'}).")
+
+    prices = hist_df["modal_price"].astype(float).tolist()
+    last_date = hist_df["date"].iloc[-1]
+
+    # Ensure at least 14 points by left-padding with earliest value if needed
+    if len(prices) < 14:
+        prices = [prices[0]] * (14 - len(prices)) + prices
+
+    model = artifact["model"] if artifact else None
+    has_artifact_std = artifact is not None and artifact.get("residual_std") is not None
+    residual_std = (
+        float(artifact["residual_std"])
+        if has_artifact_std
+        else float(np.std(prices[-14:]) or prices[-1] * 0.04)
+    )
+    importances = (
+        artifact["feature_importances"]
+        if artifact and artifact.get("feature_importances")
+        else {"lag_1": 0.45, "roll_mean_7": 0.35, "lag_7": 0.20}
+    )
+    metrics = (
+        artifact["metrics"]
+        if artifact and artifact.get("metrics")
+        else {"rf_mae": None, "rf_rmse": None, "baseline_mae": None}
+    )
+    resolved_market = market or (artifact["market"] if artifact else "Default")
+
+    forecast_points = []
+    rolling_series = list(prices)
+
+    for step in range(1, horizon + 1):
+        target_date = last_date + timedelta(days=step)
+        lag_1 = rolling_series[-1]
+        lag_7 = rolling_series[-7]
+        lag_14 = rolling_series[-14]
+        recent_7 = rolling_series[-7:]
+        roll_mean_7 = float(np.mean(recent_7))
+        roll_std_7 = float(np.std(recent_7, ddof=1)) if len(recent_7) > 1 else 0.0
+
+        baseline_pred = float(0.6 * roll_mean_7 + 0.4 * lag_7)
+
+        if model is not None:
+            row = pd.DataFrame(
+                [
+                    {
+                        "lag_1": lag_1,
+                        "lag_7": lag_7,
+                        "lag_14": lag_14,
+                        "roll_mean_7": roll_mean_7,
+                        "roll_std_7": roll_std_7,
+                        "day_of_week": int(target_date.weekday()),
+                        "month": int(target_date.month),
+                    }
+                ]
+            )[FEATURE_COLS]
+            pred_price = float(model.predict(row)[0])
+        else:
+            pred_price = baseline_pred
+
+        # Widen confidence band gently with forecast horizon
+        band_half = 1.645 * residual_std * np.sqrt(1 + (step - 1) * 0.12)
+        lower_bound = max(0.0, pred_price - band_half)
+        upper_bound = pred_price + band_half
+
+        forecast_points.append(
+            {
+                "date": target_date.strftime("%Y-%m-%d"),
+                "predictedPrice": round(pred_price, 2),
+                "baselinePrice": round(baseline_pred, 2),
+                "lowerBound": round(lower_bound, 2),
+                "upperBound": round(upper_bound, 2),
+            }
+        )
+        rolling_series.append(pred_price)
+
+    sorted_drivers = sorted(importances.items(), key=lambda kv: kv[1], reverse=True)[:3]
+    key_drivers = [
+        {
+            "feature": feat,
+            "label": DRIVER_LABELS.get(feat, feat),
+            "importance": round(float(score) * 100, 1),
+        }
+        for feat, score in sorted_drivers
+    ]
+
+    anomaly = _detect_anomaly(prices)
+    current_price = float(prices[-1])
+    end_price = float(forecast_points[-1]["predictedPrice"])
+    projected_delta_pct = (
+        round(((end_price - current_price) / current_price) * 100.0, 2)
+        if current_price > 0
+        else 0.0
+    )
+
+    return {
+        "commodity": commodity,
+        "market": resolved_market,
+        "horizon": horizon,
+        "currentPrice": round(current_price, 2),
+        "projectedEndPrice": round(end_price, 2),
+        "projectedDeltaPercent": projected_delta_pct,
+        "forecast": forecast_points,
+        "keyDrivers": key_drivers,
+        "anomaly": anomaly,
+        "metrics": metrics,
+        "generatedAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+    }
 </file>
 
 <file path=".gitignore">
@@ -15750,346 +15952,6 @@ export default function RegisterPage() {
 }
 </file>
 
-<file path="README.md">
-<div align="center">
-
-# 🌾 MarketWatch
-
-**Live mandi prices, price alerts, and ML-powered 7/14-day forecasts for Indian agricultural markets.**
-
-![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
-![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
-![Tailwind](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
-![Node](https://img.shields.io/badge/Node.js-Express_5-339933?logo=nodedotjs&logoColor=white)
-![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose_9-47A248?logo=mongodb&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-Python-009688?logo=fastapi&logoColor=white)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-RandomForest-F7931E?logo=scikitlearn&logoColor=white)
-
-</div>
-
----
-
-## Overview
-
-MarketWatch helps farmers, traders and households track **mandi (wholesale market) prices** across commodities and markets, understand where prices are heading, and get notified when a price crosses a target.
-
-It is a three-service full-stack app:
-
-| Service | Folder | Stack | Default URL |
-| --- | --- | --- | --- |
-| **Frontend** | `frontend/` | React 19, Vite, Tailwind CSS v4, Recharts, React Router, Lucide | `http://localhost:5173` |
-| **Backend API** | `backend/` | Node.js, Express 5, MongoDB (Mongoose), JWT, Multer, csv-parse | `http://localhost:5000` |
-| **ML Service** | `ml-service/` | Python, FastAPI, pandas, NumPy, scikit-learn, joblib | `http://localhost:8000` |
-
-## ✨ Features
-
-- **Mandi price dashboard**: search by commodity or mandi, filter by category and market, sort, and switch between **Grid** and **Table** views. Summary cards show tracked commodities, average modal price, top gainer and biggest dip.
-- **Commodity detail and analytics**: historical price chart with `1M / 3M / 6M / All` range controls, a **7-day or 14-day forecast overlay with a 90% confidence band**, top forecast drivers, sortable mandi price breakdown, and a cross-market min / current / max comparison chart.
-- **ML price forecasting**: a RandomForest model per commodity-and-market pair, with holdout MAE / RMSE shown in the UI.
-- **Anomaly detection**: flags unusual price spikes or drops using a z-score against a 14-day window.
-- **Price alerts**: create `above` / `below` target-price alerts per commodity and mandi. Alerts are evaluated against live prices when fetched, then auto-deactivate with a `triggeredAt` timestamp. Pause, resume or delete them from `/alerts`.
-- **Personal watchlist**: save commodities (and markets) to your profile.
-- **Household Impact Estimator**: enter your monthly consumption (kg or quintal) to see how the forecast changes your spend in ₹.
-- **Auth and roles**: JWT registration and login, session restore via `/api/auth/me`, and `user` / `admin` role-based access.
-- **Admin bulk CSV import**: upload AGMARKNET-style CSVs with flexible column names, row-level validation warnings, daily de-duplication, and an optional one-click ML retrain.
-- **Polished UI**: dark / light theme with system preference, responsive layout, skeleton loaders, toasts, empty and error states, and a shared UI kit in `frontend/src/components/ui`.
-
-## 🏗️ Architecture
-
-```mermaid
-flowchart LR
-    U[Browser<br/>React + Vite] -->|REST + JWT| B[Express API<br/>:5000]
-    B -->|Mongoose| M[(MongoDB)]
-    B -->|POST /predict · /train| ML[FastAPI ML Service<br/>:8000]
-    ML -->|loads| A[(Model artifacts<br/>.pkl + registry.json)]
-    ML -.->|trains from| D[(data/raw/*.csv)]
-```
-
-**Forecast request flow**
-
-1. The frontend calls `GET /api/forecasts/:commodityId?market=…&horizon=7|14`.
-2. The backend loads the last 30 history points for that market from MongoDB and sends them to the ML service `POST /predict`.
-3. The ML service rolls the model forward day by day, adds a 90% prediction band, runs anomaly detection, and returns the forecast, metrics and key drivers.
-4. If no trained model exists for a commodity-and-market pair but history is supplied, the service falls back to a moving-average and seasonal-lag blend, so the UI still shows a forecast.
-
-## 📁 Project structure
-
-```text
-MarketWatch/
-├── backend/
-│   ├── config/db.js                 # MongoDB connection
-│   ├── controllers/                 # admin, alert, auth, commodity, forecast
-│   ├── middleware/                  # authMiddleware, adminMiddleware
-│   ├── models/                      # User, Commodity, Alert
-│   ├── routes/                      # /auth /commodities /forecasts /alerts /admin
-│   ├── services/mlServiceClient.js  # Axios client for the ML service
-│   ├── utils/parsePriceCsv.js       # CSV normalisation and validation
-│   └── server.js
-├── frontend/
-│   └── src/
-│       ├── components/              # Navbar, CommodityCard, PriceChart, MarketCompareChart,
-│       │   └── ui/                  #   HouseholdImpactBox, WatchlistButton, StatCard, shared UI kit
-│       ├── context/                 # AuthContext, ThemeContext
-│       ├── layouts/AppLayout.jsx
-│       ├── pages/                   # Dashboard, CommodityDetail, Alerts, Profile, Admin, Login, Register
-│       ├── services/                # api, auth, commodity, forecast, alert clients
-│       └── utils/formatters.js      # INR / percent / date formatting (en-IN)
-├── ml-service/
-│   ├── app.py                       # FastAPI app: /health /predict /train
-│   ├── pipelines/                   # prepare_data.py, train_models.py, predict.py
-│   ├── artifacts/model_store/       # trained .pkl models + registry.json
-│   └── data/{raw,processed}/        # input CSVs and generated features.csv
-└── README.md
-```
-
-## 🚀 Getting started
-
-### Prerequisites
-
-- **Node.js** 20 or newer and npm
-- **Python** 3.11 or newer
-- **MongoDB**: a local instance or a [MongoDB Atlas](https://www.mongodb.com/atlas) cluster
-
-### 1. Clone
-
-```bash
-git clone https://github.com/<your-username>/MarketWatch.git
-cd MarketWatch
-```
-
-### 2. ML service (port 8000)
-
-```bash
-cd ml-service
-python -m venv venv
-
-# macOS / Linux
-source venv/bin/activate
-# Windows (PowerShell)
-.\venv\Scripts\Activate.ps1
-
-pip install -r requirements.txt
-uvicorn app:app --reload --port 8000
-```
-
-Check it: <http://localhost:8000/health> should return `{"status": "ok", "service": "marketwatch-ml"}`.
-
-> The repo ships with sample trained models for **Onion, Potato, Rice, Tomato and Wheat** across **Bengaluru, Chennai, Hyderabad and Mysuru**. To train on your own data, see [Training the models](#-training-the-models).
-
-### 3. Backend API (port 5000)
-
-```bash
-cd backend
-npm install
-```
-
-Create `backend/.env`:
-
-```env
-PORT=5000
-MONGO_URI=mongodb://127.0.0.1:27017/marketwatch
-JWT_SECRET=replace-with-a-long-random-string
-ML_SERVICE_URL=http://localhost:8000
-```
-
-Then start it:
-
-```bash
-npm run dev     # if you add a nodemon script, see note below
-# or
-npm start
-```
-
-> `nodemon` is already a dev dependency, but `package.json` only defines `start`. To get auto-reload, add `"dev": "nodemon server.js"` to the backend `scripts`.
-
-Check it: <http://localhost:5000/api/health>.
-
-### 4. Frontend (port 5173)
-
-```bash
-cd frontend
-npm install
-```
-
-Optionally create `frontend/.env` (the default already points to the local backend):
-
-```env
-VITE_API_URL=http://localhost:5000/api
-```
-
-```bash
-npm run dev
-```
-
-Open <http://localhost:5173>, register an account, and you're in.
-
-### 5. Load price data
-
-The dashboard needs commodities in MongoDB. Bring in data through the admin importer:
-
-1. Register a normal account in the app.
-2. **Promote it to admin.** There is no admin signup, so set the role directly in MongoDB:
-
-   ```js
-   // mongosh
-   use marketwatch
-   db.users.updateOne({ email: "you@example.com" }, { $set: { role: "admin" } })
-   ```
-
-3. Log out and back in, open **`/admin`**, and upload a CSV (see [CSV format](#-csv-import-format)).
-4. Tick the retrain option if you want the ML models refreshed from the new data.
-
-## 🔐 Environment variables
-
-| Variable | Where | Default | Description |
-| --- | --- | --- | --- |
-| `MONGO_URI` | backend | none (required) | MongoDB connection string |
-| `JWT_SECRET` | backend | none (required) | Secret used to sign JWTs (tokens expire in 7 days) |
-| `PORT` | backend | `5000` | API port |
-| `CLIENT_URL` | backend | `http://localhost:5173` | Allowed CORS origin & password reset base URL |
-| `ML_SERVICE_URL` | backend | `http://localhost:8000` | Base URL of the FastAPI service |
-| `SMTP_HOST` | backend | none (optional) | SMTP server host (if omitted, emails log to console) |
-| `SMTP_PORT` | backend | `587` | SMTP server port |
-| `SMTP_USER` | backend | none (optional) | SMTP username |
-| `SMTP_PASS` | backend | none (optional) | SMTP password |
-| `SMTP_FROM` | backend | `SMTP_USER` | Sender address for reset & alert emails |
-| `VITE_API_URL` | frontend | `http://localhost:5000/api` | Base URL the frontend uses to reach the API |
-
-Never commit `.env` files.
-
-## 📥 CSV import format
-
-The importer accepts flexible, case-insensitive column names (BOM, quotes and `₹` / commas in numbers are handled).
-
-| Field | Required | Accepted column names |
-| --- | :---: | --- |
-| Date | ✅ | `date`, `arrival_date`, `price_date`, `reported_date`, `timestamp` |
-| Commodity | ✅ | `commodity`, `commodity_name`, `crop`, `item` |
-| Market | ✅ | `market`, `market_name`, `mandi`, `center`, `district` |
-| Modal price | ✅ | `modal_price`, `modal price (rs./quintal)`, `price`, `modal`, `avg_price`, `close` |
-| Min price | | `min_price`, `min`, `low_price` |
-| Max price | | `max_price`, `max`, `high_price` |
-| Category | | `category`, `group`, `commodity_group` (otherwise inferred, e.g. Tomato → Vegetables) |
-| Unit | | `unit`, `price_unit` (default: Quintal) |
-
-Dates accept `YYYY-MM-DD` and `DD-MM-YYYY` / `DD/MM/YYYY`. Uploads must be `.csv` and up to **15 MB**. Bad rows are skipped and reported, and they never crash the import.
-
-Example:
-
-```csv
-date,commodity,market,modal_price,min_price,max_price
-2026-11-01,Tomato,Bengaluru,2400,2000,2800
-2026-11-01,Onion,Mysuru,1850,1600,2100
-```
-
-## 🤖 Training the models
-
-Place one or more CSVs in `ml-service/data/raw/` (same columns as above), then either:
-
-```bash
-cd ml-service
-python -m pipelines.train_models
-```
-
-or trigger it over HTTP: `POST http://localhost:8000/train` (the admin importer can also do this for you).
-
-**How it works**
-
-- `prepare_data.py` merges the raw CSVs and builds features: `lag_1`, `lag_7`, `lag_14`, `roll_mean_7`, `roll_std_7`, `day_of_week`, `month`.
-- `train_models.py` trains one **RandomForestRegressor** (160 trees, depth 10) per commodity-and-market pair that has **at least 20 rows**. It evaluates on a time-ordered holdout against a moving-average baseline and saves `*.pkl` artifacts plus `registry.json`.
-- `predict.py` forecasts recursively for **7 or 14 days**, with a 90% interval from holdout residuals that widens with the horizon.
-- **Anomalies**: a latest price with `|z| ≥ 2` against the last 14 days is flagged as a spike or drop.
-
-> Forecasts are statistical estimates from historical data. They are **not financial advice** and can be wrong, especially around weather events, policy changes or sparse data.
-
-## 🔌 API reference
-
-Base URL: `http://localhost:5000/api`. 🔒 means a `Bearer <token>` header is required. 🛡️ means an admin is required.
-
-| Method | Endpoint | Auth | Description |
-| --- | --- | :---: | --- |
-| `GET` | `/health` | | Backend health check |
-| `POST` | `/auth/register` | | Create an account |
-| `POST` | `/auth/login` | | Log in and receive a JWT |
-| `POST` | `/auth/forgot-password` | | Request a 30-min password reset link |
-| `POST` | `/auth/reset-password` | | Reset password using single-use token |
-| `GET` | `/auth/me` | 🔒 | Current user |
-| `PATCH` | `/auth/profile` | 🔒 | Update profile fields & avatar |
-| `PATCH` | `/auth/preferences` | 🔒 | Update market, horizon, unit & notification preferences |
-| `POST` | `/auth/change-password` | 🔒 | Change password & revoke older tokens |
-| `POST` | `/auth/logout-all` | 🔒 | Revoke all active JWT sessions |
-| `DELETE` | `/auth/account` | 🔒 | Delete account, alerts & notifications |
-| `GET` | `/auth/export` | 🔒 | Download account data as JSON |
-| `GET` | `/auth/stats` | 🔒 | Account summary counts |
-| `GET` | `/auth/watchlist` | 🔒 | Get the saved watchlist |
-| `POST` | `/auth/watchlist` | 🔒 | Add or remove a watchlist item (toggle) |
-| `GET` | `/notifications` | 🔒 | Paginated in-app notifications |
-| `GET` | `/notifications/unread-count` | 🔒 | Unread notification count |
-| `PATCH` | `/notifications/read-all` | 🔒 | Mark all notifications as read |
-| `PATCH` | `/notifications/:id/read` | 🔒 | Mark a notification as read |
-| `DELETE` | `/notifications/:id` | 🔒 | Delete a notification |
-| `GET` | `/commodities` | | List commodities (search, category and market filters) |
-| `GET` | `/commodities/:id` | | Commodity detail with markets and history |
-| `GET` | `/forecasts/:commodityId?market=&horizon=7\|14` | | ML forecast, metrics, drivers and anomaly |
-| `GET` | `/alerts` | 🔒 | List your alerts (live prices evaluated) |
-| `POST` | `/alerts` | 🔒 | Create an alert (`condition`: `above` / `below`, `targetPrice`) |
-| `PATCH` | `/alerts/:id` | 🔒 | Pause or resume an alert |
-| `DELETE` | `/alerts/:id` | 🔒 | Delete an alert |
-| `POST` | `/admin/import-csv` | 🔒🛡️ | Bulk import CSV (`multipart/form-data`, field `file`, optional `?retrain=true`) |
-
-**ML service** (`:8000`): `GET /health`, `POST /predict`, `POST /train`.
-
-<details>
-<summary>Example forecast response (shape)</summary>
-
-```json
-{
-  "commodityId": "…",
-  "forecast": [
-    { "date": "2026-12-01", "predictedPrice": 2450.5, "lowerBound": 2210.0, "upperBound": 2690.9 }
-  ],
-  "projectedDeltaPercent": 2.1,
-  "metrics": { "rf_mae": 54.02, "rf_rmse": 74.07, "baseline_mae": 132.34 },
-  "keyDrivers": [{ "feature": "lag_1", "label": "…", "importance": 45.0 }],
-  "anomaly": { "is_anomaly": false, "z_score": 0.4, "reason": "…" }
-}
-```
-
-</details>
-
-## 🧪 Scripts
-
-| Where | Command | Purpose |
-| --- | --- | --- |
-| `frontend` | `npm run dev` | Start the Vite dev server |
-| `frontend` | `npm run build` / `npm run preview` | Production build / preview it |
-| `frontend` | `npm run lint` | Run ESLint |
-| `backend` | `npm start` | Start the API |
-| `ml-service` | `uvicorn app:app --reload --port 8000` | Start the ML API |
-| `ml-service` | `python -m pipelines.train_models` | Train all models |
-
-## 🗺️ Roadmap
-
-- [x] In-app notifications & optional SMTP email delivery for triggered alerts (plus 15-min background evaluator)
-- [x] Account hub (`/profile` tabs, avatar upload, preferences, password reset, JSON export, account deletion)
-- [ ] Scheduled data ingestion straight from AGMARKNET
-- [ ] More commodities, markets and regional-language UI
-- [ ] Automated tests (backend and frontend) and CI
-- [ ] Docker Compose for one-command setup
-
-## 🤝 Contributing
-
-Contributions are welcome. Fork the repo, create a branch (`git checkout -b feature/your-feature`), commit your changes, and open a pull request. Run `npm run lint` in `frontend/` before submitting.
-
-## 📄 License
-
-Add a `LICENSE` file to state how others may use this project (MIT is a common choice for open-source projects).
-
-## 🙏 Acknowledgements
-
-Price data format is based on India's [AGMARKNET](https://agmarknet.gov.in/) mandi reports. Built with React, Express, FastAPI and scikit-learn.
-</file>
-
 <file path="backend/controllers/forecastController.js">
 const mongoose = require('mongoose');
 const Commodity = require('../models/Commodity');
@@ -16661,6 +16523,346 @@ export default function LoginPage() {
     </AuthShell>
   );
 }
+</file>
+
+<file path="README.md">
+<div align="center">
+
+# 🌾 MarketWatch
+
+**Live mandi prices, price alerts, and ML-powered 7/14-day forecasts for Indian agricultural markets.....................**
+
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![Tailwind](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+![Node](https://img.shields.io/badge/Node.js-Express_5-339933?logo=nodedotjs&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose_9-47A248?logo=mongodb&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Python-009688?logo=fastapi&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-RandomForest-F7931E?logo=scikitlearn&logoColor=white)
+
+</div>
+
+----------------------------------
+
+## Overview
+
+MarketWatch helps farmers, traders and households track **mandi (wholesale market) prices** across commodities and markets, understand where prices are heading, and get notified when a price crosses a target.
+
+It is a three-service full-stack app:
+
+| Service | Folder | Stack | Default URL |
+| --- | --- | --- | --- |
+| **Frontend** | `frontend/` | React 19, Vite, Tailwind CSS v4, Recharts, React Router, Lucide | `http://localhost:5173` |
+| **Backend API** | `backend/` | Node.js, Express 5, MongoDB (Mongoose), JWT, Multer, csv-parse | `http://localhost:5000` |
+| **ML Service** | `ml-service/` | Python, FastAPI, pandas, NumPy, scikit-learn, joblib | `http://localhost:8000` |
+
+## ✨ Features
+
+- **Mandi price dashboard**: search by commodity or mandi, filter by category and market, sort, and switch between **Grid** and **Table** views. Summary cards show tracked commodities, average modal price, top gainer and biggest dip.
+- **Commodity detail and analytics**: historical price chart with `1M / 3M / 6M / All` range controls, a **7-day or 14-day forecast overlay with a 90% confidence band**, top forecast drivers, sortable mandi price breakdown, and a cross-market min / current / max comparison chart.
+- **ML price forecasting**: a RandomForest model per commodity-and-market pair, with holdout MAE / RMSE shown in the UI.
+- **Anomaly detection**: flags unusual price spikes or drops using a z-score against a 14-day window.
+- **Price alerts**: create `above` / `below` target-price alerts per commodity and mandi. Alerts are evaluated against live prices when fetched, then auto-deactivate with a `triggeredAt` timestamp. Pause, resume or delete them from `/alerts`.
+- **Personal watchlist**: save commodities (and markets) to your profile.
+- **Household Impact Estimator**: enter your monthly consumption (kg or quintal) to see how the forecast changes your spend in ₹.
+- **Auth and roles**: JWT registration and login, session restore via `/api/auth/me`, and `user` / `admin` role-based access.
+- **Admin bulk CSV import**: upload AGMARKNET-style CSVs with flexible column names, row-level validation warnings, daily de-duplication, and an optional one-click ML retrain.
+- **Polished UI**: dark / light theme with system preference, responsive layout, skeleton loaders, toasts, empty and error states, and a shared UI kit in `frontend/src/components/ui`.
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+    U[Browser<br/>React + Vite] -->|REST + JWT| B[Express API<br/>:5000]
+    B -->|Mongoose| M[(MongoDB)]
+    B -->|POST /predict · /train| ML[FastAPI ML Service<br/>:8000]
+    ML -->|loads| A[(Model artifacts<br/>.pkl + registry.json)]
+    ML -.->|trains from| D[(data/raw/*.csv)]
+```
+
+**Forecast request flow**
+
+1. The frontend calls `GET /api/forecasts/:commodityId?market=…&horizon=7|14`.
+2. The backend loads the last 30 history points for that market from MongoDB and sends them to the ML service `POST /predict`.
+3. The ML service rolls the model forward day by day, adds a 90% prediction band, runs anomaly detection, and returns the forecast, metrics and key drivers.
+4. If no trained model exists for a commodity-and-market pair but history is supplied, the service falls back to a moving-average and seasonal-lag blend, so the UI still shows a forecast.
+
+## 📁 Project structure
+
+```text
+MarketWatch/
+├── backend/
+│   ├── config/db.js                 # MongoDB connection
+│   ├── controllers/                 # admin, alert, auth, commodity, forecast
+│   ├── middleware/                  # authMiddleware, adminMiddleware
+│   ├── models/                      # User, Commodity, Alert
+│   ├── routes/                      # /auth /commodities /forecasts /alerts /admin
+│   ├── services/mlServiceClient.js  # Axios client for the ML service
+│   ├── utils/parsePriceCsv.js       # CSV normalisation and validation
+│   └── server.js
+├── frontend/
+│   └── src/
+│       ├── components/              # Navbar, CommodityCard, PriceChart, MarketCompareChart,
+│       │   └── ui/                  #   HouseholdImpactBox, WatchlistButton, StatCard, shared UI kit
+│       ├── context/                 # AuthContext, ThemeContext
+│       ├── layouts/AppLayout.jsx
+│       ├── pages/                   # Dashboard, CommodityDetail, Alerts, Profile, Admin, Login, Register
+│       ├── services/                # api, auth, commodity, forecast, alert clients
+│       └── utils/formatters.js      # INR / percent / date formatting (en-IN)
+├── ml-service/
+│   ├── app.py                       # FastAPI app: /health /predict /train
+│   ├── pipelines/                   # prepare_data.py, train_models.py, predict.py
+│   ├── artifacts/model_store/       # trained .pkl models + registry.json
+│   └── data/{raw,processed}/        # input CSVs and generated features.csv
+└── README.md
+```
+
+## 🚀 Getting started
+
+### Prerequisites
+
+- **Node.js** 20 or newer and npm
+- **Python** 3.11 or newer
+- **MongoDB**: a local instance or a [MongoDB Atlas](https://www.mongodb.com/atlas) cluster
+
+### 1. Clone
+
+```bash
+git clone https://github.com/<your-username>/MarketWatch.git
+cd MarketWatch
+```
+
+### 2. ML service (port 8000)
+
+```bash
+cd ml-service
+python -m venv venv
+
+# macOS / Linux
+source venv/bin/activate
+# Windows (PowerShell)
+.\venv\Scripts\Activate.ps1
+
+pip install -r requirements.txt
+uvicorn app:app --reload --port 8000
+```
+
+Check it: <http://localhost:8000/health> should return `{"status": "ok", "service": "marketwatch-ml"}`.
+
+> The repo ships with sample trained models for **Onion, Potato, Rice, Tomato and Wheat** across **Bengaluru, Chennai, Hyderabad and Mysuru**. To train on your own data, see [Training the models](#-training-the-models).
+
+### 3. Backend API (port 5000)
+
+```bash
+cd backend
+npm install
+```
+
+Create `backend/.env`:
+
+```env
+PORT=5000
+MONGO_URI=mongodb://127.0.0.1:27017/marketwatch
+JWT_SECRET=replace-with-a-long-random-string
+ML_SERVICE_URL=http://localhost:8000
+```
+
+Then start it:
+
+```bash
+npm run dev     # if you add a nodemon script, see note below
+# or
+npm start
+```
+
+> `nodemon` is already a dev dependency, but `package.json` only defines `start`. To get auto-reload, add `"dev": "nodemon server.js"` to the backend `scripts`.
+
+Check it: <http://localhost:5000/api/health>.
+
+### 4. Frontend (port 5173)
+
+```bash
+cd frontend
+npm install
+```
+
+Optionally create `frontend/.env` (the default already points to the local backend):
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+```bash
+npm run dev
+```
+
+Open <http://localhost:5173>, register an account, and you're in.
+
+### 5. Load price data
+
+The dashboard needs commodities in MongoDB. Bring in data through the admin importer:
+
+1. Register a normal account in the app.
+2. **Promote it to admin.** There is no admin signup, so set the role directly in MongoDB:
+
+   ```js
+   // mongosh
+   use marketwatch
+   db.users.updateOne({ email: "you@example.com" }, { $set: { role: "admin" } })
+   ```
+
+3. Log out and back in, open **`/admin`**, and upload a CSV (see [CSV format](#-csv-import-format)).
+4. Tick the retrain option if you want the ML models refreshed from the new data.
+
+## 🔐 Environment variables
+
+| Variable | Where | Default | Description |
+| --- | --- | --- | --- |
+| `MONGO_URI` | backend | none (required) | MongoDB connection string |
+| `JWT_SECRET` | backend | none (required) | Secret used to sign JWTs (tokens expire in 7 days) |
+| `PORT` | backend | `5000` | API port |
+| `CLIENT_URL` | backend | `http://localhost:5173` | Allowed CORS origin & password reset base URL |
+| `ML_SERVICE_URL` | backend | `http://localhost:8000` | Base URL of the FastAPI service |
+| `SMTP_HOST` | backend | none (optional) | SMTP server host (if omitted, emails log to console) |
+| `SMTP_PORT` | backend | `587` | SMTP server port |
+| `SMTP_USER` | backend | none (optional) | SMTP username |
+| `SMTP_PASS` | backend | none (optional) | SMTP password |
+| `SMTP_FROM` | backend | `SMTP_USER` | Sender address for reset & alert emails |
+| `VITE_API_URL` | frontend | `http://localhost:5000/api` | Base URL the frontend uses to reach the API |
+
+Never commit `.env` files.
+
+## 📥 CSV import format
+
+The importer accepts flexible, case-insensitive column names (BOM, quotes and `₹` / commas in numbers are handled).
+
+| Field | Required | Accepted column names |
+| --- | :---: | --- |
+| Date | ✅ | `date`, `arrival_date`, `price_date`, `reported_date`, `timestamp` |
+| Commodity | ✅ | `commodity`, `commodity_name`, `crop`, `item` |
+| Market | ✅ | `market`, `market_name`, `mandi`, `center`, `district` |
+| Modal price | ✅ | `modal_price`, `modal price (rs./quintal)`, `price`, `modal`, `avg_price`, `close` |
+| Min price | | `min_price`, `min`, `low_price` |
+| Max price | | `max_price`, `max`, `high_price` |
+| Category | | `category`, `group`, `commodity_group` (otherwise inferred, e.g. Tomato → Vegetables) |
+| Unit | | `unit`, `price_unit` (default: Quintal) |
+
+Dates accept `YYYY-MM-DD` and `DD-MM-YYYY` / `DD/MM/YYYY`. Uploads must be `.csv` and up to **15 MB**. Bad rows are skipped and reported, and they never crash the import.
+
+Example:
+
+```csv
+date,commodity,market,modal_price,min_price,max_price
+2026-11-01,Tomato,Bengaluru,2400,2000,2800
+2026-11-01,Onion,Mysuru,1850,1600,2100
+```
+
+## 🤖 Training the models
+
+Place one or more CSVs in `ml-service/data/raw/` (same columns as above), then either:
+
+```bash
+cd ml-service
+python -m pipelines.train_models
+```
+
+or trigger it over HTTP: `POST http://localhost:8000/train` (the admin importer can also do this for you).
+
+**How it works**
+
+- `prepare_data.py` merges the raw CSVs and builds features: `lag_1`, `lag_7`, `lag_14`, `roll_mean_7`, `roll_std_7`, `day_of_week`, `month`.
+- `train_models.py` trains one **RandomForestRegressor** (160 trees, depth 10) per commodity-and-market pair that has **at least 20 rows**. It evaluates on a time-ordered holdout against a moving-average baseline and saves `*.pkl` artifacts plus `registry.json`.
+- `predict.py` forecasts recursively for **7 or 14 days**, with a 90% interval from holdout residuals that widens with the horizon.
+- **Anomalies**: a latest price with `|z| ≥ 2` against the last 14 days is flagged as a spike or drop.
+
+> Forecasts are statistical estimates from historical data. They are **not financial advice** and can be wrong, especially around weather events, policy changes or sparse data.
+
+## 🔌 API reference
+
+Base URL: `http://localhost:5000/api`. 🔒 means a `Bearer <token>` header is required. 🛡️ means an admin is required.
+
+| Method | Endpoint | Auth | Description |
+| --- | --- | :---: | --- |
+| `GET` | `/health` | | Backend health check |
+| `POST` | `/auth/register` | | Create an account |
+| `POST` | `/auth/login` | | Log in and receive a JWT |
+| `POST` | `/auth/forgot-password` | | Request a 30-min password reset link |
+| `POST` | `/auth/reset-password` | | Reset password using single-use token |
+| `GET` | `/auth/me` | 🔒 | Current user |
+| `PATCH` | `/auth/profile` | 🔒 | Update profile fields & avatar |
+| `PATCH` | `/auth/preferences` | 🔒 | Update market, horizon, unit & notification preferences |
+| `POST` | `/auth/change-password` | 🔒 | Change password & revoke older tokens |
+| `POST` | `/auth/logout-all` | 🔒 | Revoke all active JWT sessions |
+| `DELETE` | `/auth/account` | 🔒 | Delete account, alerts & notifications |
+| `GET` | `/auth/export` | 🔒 | Download account data as JSON |
+| `GET` | `/auth/stats` | 🔒 | Account summary counts |
+| `GET` | `/auth/watchlist` | 🔒 | Get the saved watchlist |
+| `POST` | `/auth/watchlist` | 🔒 | Add or remove a watchlist item (toggle) |
+| `GET` | `/notifications` | 🔒 | Paginated in-app notifications |
+| `GET` | `/notifications/unread-count` | 🔒 | Unread notification count |
+| `PATCH` | `/notifications/read-all` | 🔒 | Mark all notifications as read |
+| `PATCH` | `/notifications/:id/read` | 🔒 | Mark a notification as read |
+| `DELETE` | `/notifications/:id` | 🔒 | Delete a notification |
+| `GET` | `/commodities` | | List commodities (search, category and market filters) |
+| `GET` | `/commodities/:id` | | Commodity detail with markets and history |
+| `GET` | `/forecasts/:commodityId?market=&horizon=7\|14` | | ML forecast, metrics, drivers and anomaly |
+| `GET` | `/alerts` | 🔒 | List your alerts (live prices evaluated) |
+| `POST` | `/alerts` | 🔒 | Create an alert (`condition`: `above` / `below`, `targetPrice`) |
+| `PATCH` | `/alerts/:id` | 🔒 | Pause or resume an alert |
+| `DELETE` | `/alerts/:id` | 🔒 | Delete an alert |
+| `POST` | `/admin/import-csv` | 🔒🛡️ | Bulk import CSV (`multipart/form-data`, field `file`, optional `?retrain=true`) |
+
+**ML service** (`:8000`): `GET /health`, `POST /predict`, `POST /train`.
+
+<details>
+<summary>Example forecast response (shape)</summary>
+
+```json
+{
+  "commodityId": "…",
+  "forecast": [
+    { "date": "2026-12-01", "predictedPrice": 2450.5, "lowerBound": 2210.0, "upperBound": 2690.9 }
+  ],
+  "projectedDeltaPercent": 2.1,
+  "metrics": { "rf_mae": 54.02, "rf_rmse": 74.07, "baseline_mae": 132.34 },
+  "keyDrivers": [{ "feature": "lag_1", "label": "…", "importance": 45.0 }],
+  "anomaly": { "is_anomaly": false, "z_score": 0.4, "reason": "…" }
+}
+```
+
+</details>
+
+## 🧪 Scripts
+
+| Where | Command | Purpose |
+| --- | --- | --- |
+| `frontend` | `npm run dev` | Start the Vite dev server |
+| `frontend` | `npm run build` / `npm run preview` | Production build / preview it |
+| `frontend` | `npm run lint` | Run ESLint |
+| `backend` | `npm start` | Start the API |
+| `ml-service` | `uvicorn app:app --reload --port 8000` | Start the ML API |
+| `ml-service` | `python -m pipelines.train_models` | Train all models |
+
+## 🗺️ Roadmap
+
+- [x] In-app notifications & optional SMTP email delivery for triggered alerts (plus 15-min background evaluator)
+- [x] Account hub (`/profile` tabs, avatar upload, preferences, password reset, JSON export, account deletion)
+- [ ] Scheduled data ingestion straight from AGMARKNET
+- [ ] More commodities, markets and regional-language UI
+- [ ] Automated tests (backend and frontend) and CI
+- [ ] Docker Compose for one-command setup
+
+## 🤝 Contributing
+
+Contributions are welcome. Fork the repo, create a branch (`git checkout -b feature/your-feature`), commit your changes, and open a pull request. Run `npm run lint` in `frontend/` before submitting.
+
+## 📄 License
+
+Add a `LICENSE` file to state how others may use this project (MIT is a common choice for open-source projects).
+
+## 🙏 Acknowledgements
+
+Price data format is based on India's [AGMARKNET](https://agmarknet.gov.in/) mandi reports. Built with React, Express, FastAPI and scikit-learn.
 </file>
 
 <file path="frontend/src/pages/DashboardPage.jsx">

@@ -65,6 +65,7 @@ const historyEntrySchema = new mongoose.Schema(
   { _id: false }
 );
 
+// backend/models/Commodity.js
 const commoditySchema = new mongoose.Schema(
   {
     name: {
@@ -84,6 +85,11 @@ const commoditySchema = new mongoose.Schema(
       required: [true, 'Unit is required'],
       trim: true,
       default: 'Quintal',
+    },
+    imageUrl: {
+      type: String,
+      trim: true,
+      default: '',
     },
     markets: {
       type: [marketEntrySchema],

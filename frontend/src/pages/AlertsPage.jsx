@@ -1,9 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Bell, Plus, Trash2 } from 'lucide-react';
+import {
+  Bell,
+  CheckCircle2,
+  PauseCircle,
+  Plus,
+  RefreshCw,
+  Trash2,
+  TrendingUp,
+} from 'lucide-react';
 import { alertService } from '../services/alertService';
 import { commodityService } from '../services/commodityService';
+import StatCard from '../components/StatCard';
 import {
   Badge,
   Button,
@@ -13,6 +22,7 @@ import {
   Input,
   Select,
   Skeleton,
+  StatCardSkeleton,
   useToast,
 } from '../components/ui';
 import { Reveal } from '../components/motion';
@@ -38,6 +48,7 @@ export default function AlertsPage() {
   const [commodities, setCommodities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
 
   const [selectedCommodityId, setSelectedCommodityId] = useState(
     () => searchParams.get('commodityId') || ''
@@ -62,7 +73,7 @@ export default function AlertsPage() {
         ]);
         if (!active) return;
         const list = alertsRes.alerts || [];
-        const commList = commRes.commodities || [];
+        const commList = Array.isArray(commRes) ? commRes : commRes.commodities || [];
 
         setAlerts(list);
         setCommodities(commList);
@@ -99,6 +110,15 @@ export default function AlertsPage() {
     [commodities, selectedCommodityId]
   );
 
+  const commodityMap = useMemo(() => {
+    const map = new Map();
+    for (const c of commodities) {
+      map.set(String(c._id), c);
+      if (c.name) map.set(String(c.name).toLowerCase(), c);
+    }
+    return map;
+  }, [commodities]);
+
   const availableMarkets = useMemo(() => {
     const list = selectedCommodity?.markets || [];
     return list.map((m) => m.marketName).filter(Boolean);
@@ -108,6 +128,22 @@ export default function AlertsPage() {
     if (!availableMarkets.length) return '';
     return availableMarkets.includes(selectedMarket) ? selectedMarket : availableMarkets[0];
   }, [availableMarkets, selectedMarket]);
+
+  const stats = useMemo(() => {
+    const active = alerts.filter((a) => Boolean(a.isActive)).length;
+    const triggered = alerts.filter((a) => Boolean(a.triggeredAt)).length;
+    const paused = alerts.filter((a) => !a.isActive && !a.triggeredAt).length;
+    return { total: alerts.length, active, triggered, paused };
+  }, [alerts]);
+
+  const filteredAlerts = useMemo(() => {
+    return alerts.filter((a) => {
+      if (statusFilter === 'active') return Boolean(a.isActive);
+      if (statusFilter === 'triggered') return Boolean(a.triggeredAt);
+      if (statusFilter === 'paused') return !a.isActive && !a.triggeredAt;
+      return true;
+    });
+  }, [alerts, statusFilter]);
 
   const handleCreate = async (e) => {
     e.preventDefault();
@@ -182,73 +218,161 @@ export default function AlertsPage() {
 
   return (
     <div className="space-y-6 text-left">
-      <Reveal>
-        <h1 className="text-2xl sm:text-[30px] font-semibold tracking-tight text-ink leading-tight">
-          Price Alerts
-        </h1>
-        <p className="text-sm text-ink-muted mt-1">
-          Set target modal price thresholds per mandi and track triggered alerts.
-        </p>
+      {/* Header Strip */}
+      <Reveal className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-5">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-2xl sm:text-[28px] font-semibold tracking-tight text-ink leading-tight">
+              Price Alerts
+            </h1>
+            <Badge tone="accent">{stats.active} Active</Badge>
+          </div>
+          <p className="text-xs sm:text-sm text-ink-muted">
+            Set target modal price thresholds per mandi and track triggered alerts.
+          </p>
+        </div>
+
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={loadData}
+          disabled={loading}
+          className="self-start md:self-auto"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+          Refresh Prices
+        </Button>
       </Reveal>
 
-      {/* Create Alert Form */}
-      <Reveal delay={0.05}>
-        <Card>
+      {/* 4-Card KPI Row */}
+      {loading ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <StatCardSkeleton />
+          <StatCardSkeleton />
+          <StatCardSkeleton />
+          <StatCardSkeleton />
+        </div>
+      ) : (
+        <Reveal delay={0.03}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <StatCard
+              icon={Bell}
+              label="Total Alerts"
+              numericValue={stats.total}
+              formatNumeric={(n) => String(Math.round(n))}
+              subtext="Configured thresholds"
+            />
+            <StatCard
+              icon={TrendingUp}
+              label="Active Rules"
+              numericValue={stats.active}
+              formatNumeric={(n) => String(Math.round(n))}
+              subtext="Watching mandi rates"
+              tone="up"
+            />
+            <StatCard
+              icon={CheckCircle2}
+              label="Triggered"
+              numericValue={stats.triggered}
+              formatNumeric={(n) => String(Math.round(n))}
+              subtext="Targets hit"
+            />
+            <StatCard
+              icon={PauseCircle}
+              label="Paused"
+              numericValue={stats.paused}
+              formatNumeric={(n) => String(Math.round(n))}
+              subtext="Temporarily disabled"
+            />
+          </div>
+        </Reveal>
+      )}
+
+      {/* Create Alert Bar */}
+      <Reveal delay={0.06}>
+        <Card padding="p-4 sm:p-5">
           <form onSubmit={handleCreate} className="space-y-4">
-            <h2 className="text-base font-semibold text-ink">Create New Alert</h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base font-semibold text-ink">Create New Alert</h2>
+              {selectedCommodity && (
+                <span className="text-xs text-ink-muted font-mono">
+                  Unit: {selectedCommodity.unit || 'Quintal'}
+                </span>
+              )}
+            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <Select
-                label="Commodity"
-                value={selectedCommodityId}
-                onChange={(e) => setSelectedCommodityId(e.target.value)}
-              >
-                {commodities.length === 0 ? (
-                  <option value="">No commodities available</option>
-                ) : (
-                  commodities.map((c) => (
-                    <option key={c._id} value={c._id}>
-                      {c.name} ({c.category})
-                    </option>
-                  ))
-                )}
-              </Select>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-end">
+              <div className="lg:col-span-3">
+                <Select
+                  label="Commodity"
+                  value={selectedCommodityId}
+                  onChange={(e) => setSelectedCommodityId(e.target.value)}
+                >
+                  {commodities.length === 0 ? (
+                    <option value="">No commodities available</option>
+                  ) : (
+                    commodities.map((c) => (
+                      <option key={c._id} value={c._id}>
+                        {c.name} ({c.category})
+                      </option>
+                    ))
+                  )}
+                </Select>
+              </div>
 
-              <Select
-                label="Mandi Market"
-                value={effectiveMarket}
-                onChange={(e) => setSelectedMarket(e.target.value)}
-                disabled={availableMarkets.length === 0}
-              >
-                {availableMarkets.length === 0 ? (
-                  <option value="">No markets</option>
-                ) : (
-                  availableMarkets.map((mkt) => (
-                    <option key={mkt} value={mkt}>
-                      {mkt}
-                    </option>
-                  ))
-                )}
-              </Select>
+              <div className="lg:col-span-3">
+                <Select
+                  label="Mandi Market"
+                  value={effectiveMarket}
+                  onChange={(e) => setSelectedMarket(e.target.value)}
+                  disabled={availableMarkets.length === 0}
+                >
+                  {availableMarkets.length === 0 ? (
+                    <option value="">No markets</option>
+                  ) : (
+                    availableMarkets.map((mkt) => (
+                      <option key={mkt} value={mkt}>
+                        {mkt}
+                      </option>
+                    ))
+                  )}
+                </Select>
+              </div>
 
-              <Select
-                label="Condition"
-                value={condition}
-                onChange={(e) => setCondition(e.target.value)}
-              >
-                <option value="above">Above target</option>
-                <option value="below">Below target</option>
-              </Select>
+              <div className="lg:col-span-2">
+                <Select
+                  label="Condition"
+                  value={condition}
+                  onChange={(e) => setCondition(e.target.value)}
+                >
+                  <option value="above">Above target</option>
+                  <option value="below">Below target</option>
+                </Select>
+              </div>
 
-              <Input
-                label="Target Price (₹ / Quintal)"
-                type="number"
-                min="0"
-                step="0.01"
-                placeholder="e.g. 2500"
-                value={targetPrice}
-                onChange={(e) => setTargetPrice(e.target.value)}
-              />
+              <div className="lg:col-span-2">
+                <Input
+                  label="Target Price (₹)"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder="e.g. 2500"
+                  value={targetPrice}
+                  onChange={(e) => setTargetPrice(e.target.value)}
+                />
+              </div>
+
+              <div className="lg:col-span-2">
+                <Button
+                  type="submit"
+                  loading={submitting}
+                  disabled={!commodities.length}
+                  className="w-full"
+                >
+                  <Plus className="w-4 h-4" aria-hidden="true" />
+                  Create Alert
+                </Button>
+              </div>
             </div>
 
             {formError && (
@@ -256,26 +380,37 @@ export default function AlertsPage() {
                 {formError}
               </p>
             )}
-
-            <div className="pt-1">
-              <Button type="submit" loading={submitting} disabled={!commodities.length}>
-                <Plus className="w-4 h-4" aria-hidden="true" />
-                Create Alert
-              </Button>
-            </div>
           </form>
         </Card>
       </Reveal>
 
       {/* Alerts List / Table */}
       <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base sm:text-lg font-semibold text-ink">
-            Your Alerts ({alerts.length})
-          </h2>
-          <Button variant="secondary" size="sm" onClick={loadData} disabled={loading}>
-            Refresh Prices
-          </Button>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {[
+              { id: 'all', label: `All (${stats.total})` },
+              { id: 'active', label: `Active (${stats.active})` },
+              { id: 'triggered', label: `Triggered (${stats.triggered})` },
+              { id: 'paused', label: `Paused (${stats.paused})` },
+            ].map((tab) => {
+              const active = statusFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setStatusFilter(tab.id)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-accent text-accent-fg shadow-xs'
+                      : 'bg-surface-subtle text-ink-secondary hover:text-ink border border-line'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {loading ? (
@@ -286,11 +421,15 @@ export default function AlertsPage() {
           </Card>
         ) : error ? (
           <ErrorState title="Could not load alerts" message={error} onRetry={loadData} />
-        ) : alerts.length === 0 ? (
+        ) : filteredAlerts.length === 0 ? (
           <EmptyState
             icon={Bell}
-            title="No price alerts yet"
-            description="Create an alert above to monitor when a commodity crosses your target price in a mandi."
+            title={alerts.length === 0 ? 'No price alerts yet' : 'No alerts match this filter'}
+            description={
+              alerts.length === 0
+                ? 'Create an alert above to monitor when a commodity crosses your target price in a mandi.'
+                : 'Switch status filters above to inspect other alert rules.'
+            }
           />
         ) : (
           <Card padding="p-0" className="overflow-hidden">
@@ -308,9 +447,13 @@ export default function AlertsPage() {
                 </thead>
                 <tbody className="divide-y divide-line">
                   <AnimatePresence initial={false}>
-                    {alerts.map((alert, idx) => {
+                    {filteredAlerts.map((alert, idx) => {
                       const status = getAlertStatus(alert);
                       const isBusy = busyId === alert._id;
+                      const matchedCommodity =
+                        commodityMap.get(String(alert.commodity)) ||
+                        commodityMap.get(String(alert.commodityName || '').toLowerCase());
+
                       return (
                         <motion.tr
                           key={alert._id}
@@ -326,10 +469,21 @@ export default function AlertsPage() {
                           className="hover:bg-surface-elevated/60 transition-colors"
                         >
                           <td className="py-3 px-4">
-                            <span className="font-semibold text-ink block">
-                              {alert.commodityName || 'Commodity'}
-                            </span>
-                            <span className="text-xs text-ink-muted">{alert.marketName}</span>
+                            <div className="flex items-center gap-2.5">
+                              {matchedCommodity?.imageUrl && (
+                                <img
+                                  src={matchedCommodity.imageUrl}
+                                  alt={alert.commodityName || matchedCommodity.name}
+                                  className="w-8 h-8 rounded-lg object-cover border border-line shrink-0"
+                                />
+                              )}
+                              <div>
+                                <span className="font-semibold text-ink block">
+                                  {alert.commodityName || matchedCommodity?.name || 'Commodity'}
+                                </span>
+                                <span className="text-xs text-ink-muted">{alert.marketName}</span>
+                              </div>
+                            </div>
                           </td>
                           <td className="py-3 px-4 text-xs text-ink-secondary capitalize">
                             {alert.condition} target
@@ -374,7 +528,6 @@ export default function AlertsPage() {
                           </td>
                           <td className="py-3 px-4 text-right">
                             <div className="inline-flex items-center justify-end gap-3">
-                              {/* Spring Switch */}
                               <button
                                 type="button"
                                 role="switch"

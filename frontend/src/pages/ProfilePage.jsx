@@ -411,10 +411,49 @@ export default function ProfilePage() {
 
   return (
     <div className="space-y-6 text-left">
-      {/* Header Card */}
-      <Reveal>
-        <Card className="space-y-5">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+      {/* Top Page Strip (Matches Dashboard Header Rhythm) */}
+      <Reveal className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-5">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl sm:text-[28px] font-semibold tracking-tight text-ink">
+              Account &amp; Profile
+            </h1>
+            <Badge tone={user?.role === 'admin' ? 'accent' : 'neutral'}>
+              {user?.role || 'user'}
+            </Badge>
+            <Badge tone="neutral" className="capitalize">
+              {user?.userType || 'farmer'}
+            </Badge>
+          </div>
+          <p className="text-xs sm:text-sm text-ink-muted">
+            Manage your profile identity, saved watchlist, price alerts, and mandi preferences.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <Button variant="secondary" size="sm" onClick={() => setEditOpen(true)}>
+            <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
+            Edit Profile
+          </Button>
+          {user?.role === 'admin' && (
+            <Link to="/admin">
+              <Button variant="secondary" size="sm">
+                <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                Admin
+              </Button>
+            </Link>
+          )}
+          <Button variant="danger" size="sm" onClick={logout}>
+            <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+            Logout
+          </Button>
+        </div>
+      </Reveal>
+
+      {/* Identity & Completeness Card */}
+      <Reveal delay={0.03}>
+        <Card className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start sm:items-center gap-4 min-w-0">
               <Avatar
                 name={user?.name}
@@ -423,20 +462,10 @@ export default function ProfilePage() {
                 size="xl"
               />
               <div className="min-w-0 space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-xl sm:text-2xl font-semibold text-ink truncate">
-                    {user?.name || 'User Profile'}
-                  </h1>
-                  <Badge tone={user?.role === 'admin' ? 'accent' : 'neutral'}>
-                    {user?.role || 'user'}
-                  </Badge>
-                  <Badge tone="neutral" className="capitalize">
-                    {user?.userType || 'farmer'}
-                  </Badge>
-                </div>
-
+                <h2 className="text-lg sm:text-xl font-semibold text-ink truncate">
+                  {user?.name || 'User Profile'}
+                </h2>
                 <p className="text-xs sm:text-sm text-ink-muted truncate">{user?.email}</p>
-
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-secondary pt-0.5">
                   {locationStr && (
                     <span className="inline-flex items-center gap-1">
@@ -451,30 +480,18 @@ export default function ProfilePage() {
                     </span>
                   )}
                 </div>
-
                 {user?.bio && (
                   <p className="text-xs text-ink-secondary pt-1 max-w-2xl">{user.bio}</p>
                 )}
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <Button variant="secondary" size="sm" onClick={() => setEditOpen(true)}>
-                <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
-                Edit Profile
-              </Button>
-              {user?.role === 'admin' && (
-                <Link to="/admin">
-                  <Button variant="secondary" size="sm">
-                    <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                    Admin
-                  </Button>
-                </Link>
-              )}
-              <Button variant="danger" size="sm" onClick={logout}>
-                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-                Logout
-              </Button>
+            <div className="flex items-center gap-2 shrink-0">
+              <Link to="/">
+                <Button variant="ghost" size="sm">
+                  Back to Dashboard
+                </Button>
+              </Link>
             </div>
           </div>
 
@@ -513,7 +530,7 @@ export default function ProfilePage() {
             exit="exit"
             className="space-y-6"
           >
-            <Stagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" stagger={0.05}>
+            <Stagger className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" stagger={0.05}>
               <motion.div variants={prefersReduced ? undefined : listItem}>
                 <StatCard
                   icon={Star}
@@ -540,7 +557,7 @@ export default function ProfilePage() {
                   label="Triggered Alerts"
                   value={stats?.triggeredAlerts ?? triggeredAlertsCount}
                   numericValue={stats?.triggeredAlerts ?? triggeredAlertsCount}
-                  formatNumeric={(n) => Math.round(n).toString()}
+                  formatNumeric={(n) => String(Math.round(n))}
                   subtext="Target reached"
                   trend={(stats?.triggeredAlerts ?? triggeredAlertsCount) > 0 ? 'up' : 'flat'}
                 />
@@ -812,6 +829,7 @@ export default function ProfilePage() {
                             name: w.name,
                             category: w.category,
                             unit: w.unit,
+                            imageUrl: w.imageUrl,
                             currentPrice: w.currentPrice,
                             deltaPercent: w.deltaPercent,
                             activeMarket: w.market || 'Default Market',

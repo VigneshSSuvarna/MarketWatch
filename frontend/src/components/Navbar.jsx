@@ -123,79 +123,55 @@ export default function Navbar() {
     }
   };
 
-  const desktopNavClass = ({ isActive }) =>
-    `relative px-3 py-1.5 rounded-lg text-sm font-medium transition-colors duration-150 ${
-      isActive ? 'text-ink' : 'text-ink-muted hover:text-ink hover:bg-surface-elevated/60'
+  const sideNavClass = ({ isActive }) =>
+    `relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors duration-150 ${
+      isActive
+        ? 'text-accent bg-accent-soft border border-accent/25 shadow-xs'
+        : 'text-ink-muted hover:text-ink hover:bg-surface-elevated/70 border border-transparent'
     }`;
 
   const isWatchlistActive = location.pathname === '/profile' && location.hash === '#watchlist';
   const isProfileActive = location.pathname === '/profile' && location.hash !== '#watchlist';
 
   const navLinks = [
-    { to: '/', label: 'Dashboard', end: true },
-    { to: '/alerts', label: 'Alerts', end: false },
-    { to: '/profile', label: 'Profile', end: false },
-    ...(user?.role === 'admin' ? [{ to: '/admin', label: 'Admin', end: false }] : []),
+    { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+    { to: '/alerts', label: 'Alerts', icon: Bell, end: false },
+    { to: '/profile', label: 'Profile', icon: User, end: false },
+    ...(user?.role === 'admin'
+      ? [{ to: '/admin', label: 'Admin', icon: ShieldCheck, end: false }]
+      : []),
   ];
+
+  const headerHeightClass = scrolled ? 'h-12' : 'h-14';
+  const sidebarTopClass = scrolled ? 'top-12' : 'top-14';
 
   return (
     <>
+      {/* Top Utility Bar */}
       <header
         className={`sticky top-0 z-30 border-b transition-all duration-200 theme-transition ${
           scrolled
-            ? 'border-accent/25 bg-bg/92 backdrop-blur-xl shadow-[0_8px_24px_-12px_rgba(20,184,166,0.18)]'
-            : 'border-line bg-bg/80 backdrop-blur-md'
+            ? 'border-line-strong bg-bg/92 backdrop-blur-xl shadow-card'
+            : 'border-line bg-bg/85 backdrop-blur-md'
         }`}
       >
         <div
-          className={`max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4 transition-[height] duration-200 ${
-            scrolled ? 'h-12' : 'h-14'
-          }`}
+          className={`w-full px-4 sm:px-6 flex items-center justify-between gap-4 transition-[height] duration-200 ${headerHeightClass}`}
         >
-          <div className="flex items-center gap-6">
-            <Link
-              to="/"
-              className="flex items-center gap-2.5 text-ink font-semibold tracking-tight group"
+          <Link
+            to="/"
+            className="flex items-center gap-2.5 text-ink font-semibold tracking-tight group"
+          >
+            <motion.span
+              whileHover={prefersReduced ? undefined : { rotate: -8, scale: 1.08 }}
+              whileTap={prefersReduced ? undefined : { scale: 0.94 }}
+              transition={SPRINGS.snappy}
+              className="w-8 h-8 rounded-xl bg-accent-soft border border-accent/30 flex items-center justify-center text-accent"
             >
-              <motion.span
-                whileHover={prefersReduced ? undefined : { rotate: -8, scale: 1.08 }}
-                whileTap={prefersReduced ? undefined : { scale: 0.94 }}
-                transition={SPRINGS.snappy}
-                className="w-8 h-8 rounded-xl bg-accent-soft border border-accent/30 flex items-center justify-center text-accent"
-              >
-                <Sprout className="w-4 h-4" aria-hidden="true" />
-              </motion.span>
-              <span className="text-base font-semibold tracking-tight">MarketWatch</span>
-            </Link>
-
-            <nav aria-label="Primary" className="hidden sm:flex items-center gap-1">
-              {navLinks.map((item) => (
-                <NavLink key={item.to} to={item.to} end={item.end} className={desktopNavClass}>
-                  {({ isActive }) => (
-                    <>
-                      {isActive && (
-                        <motion.span
-                          layoutId="mw-desktop-nav-pill"
-                          transition={prefersReduced ? { duration: 0 } : SPRINGS.snappy}
-                          aria-hidden="true"
-                          className="absolute inset-0 rounded-lg bg-surface-elevated border border-line -z-10"
-                        />
-                      )}
-                      <span className="relative z-10">{item.label}</span>
-                      {isActive && (
-                        <motion.span
-                          layoutId="mw-desktop-nav-underline"
-                          transition={prefersReduced ? { duration: 0 } : SPRINGS.snappy}
-                          aria-hidden="true"
-                          className="absolute inset-x-2.5 -bottom-[9px] h-0.5 rounded-full bg-accent"
-                        />
-                      )}
-                    </>
-                  )}
-                </NavLink>
-              ))}
-            </nav>
-          </div>
+              <Sprout className="w-4 h-4" aria-hidden="true" />
+            </motion.span>
+            <span className="text-base font-semibold tracking-tight">MarketWatch</span>
+          </Link>
 
           <div className="flex items-center gap-2">
             {/* Notification Bell */}
@@ -215,7 +191,11 @@ export default function Navbar() {
                         ? { rotate: [0, -10, 10, -6, 6, 0] }
                         : { rotate: 0 }
                     }
-                    transition={{ duration: 0.6, repeat: unreadCount > 0 ? Infinity : 0, repeatDelay: 6 }}
+                    transition={{
+                      duration: 0.6,
+                      repeat: unreadCount > 0 ? Infinity : 0,
+                      repeatDelay: 6,
+                    }}
                     className="inline-flex"
                   >
                     <Bell className="w-4 h-4" aria-hidden="true" />
@@ -442,6 +422,49 @@ export default function Navbar() {
           </div>
         </div>
       </header>
+
+      {/* Fixed Left Sidebar Rail (Desktop/Tablet) */}
+      {user && (
+        <aside
+          aria-label="Primary Sidebar"
+          className={`hidden sm:flex sm:flex-col sm:fixed sm:left-0 sm:bottom-0 sm:w-56 z-20 border-r border-line bg-surface/85 backdrop-blur-md px-3 py-4 justify-between transition-[top] duration-200 ${sidebarTopClass}`}
+        >
+          <nav aria-label="Primary" className="space-y-1.5">
+            {navLinks.map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink key={item.to} to={item.to} end={item.end} className={sideNavClass}>
+                  {({ isActive }) => (
+                    <>
+                      {isActive && (
+                        <motion.span
+                          layoutId="mw-desktop-side-pill"
+                          transition={prefersReduced ? { duration: 0 } : SPRINGS.snappy}
+                          aria-hidden="true"
+                          className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-accent"
+                        />
+                      )}
+                      <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span className="relative z-10">{item.label}</span>
+                    </>
+                  )}
+                </NavLink>
+              );
+            })}
+          </nav>
+
+          <div className="pt-3 border-t border-line">
+            <button
+              type="button"
+              onClick={logout}
+              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-ink-muted hover:text-down hover:bg-down-soft transition-colors cursor-pointer text-left"
+            >
+              <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Logout</span>
+            </button>
+          </div>
+        </aside>
+      )}
 
       {/* Mobile Bottom Tab Bar */}
       {user && (

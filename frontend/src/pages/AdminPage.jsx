@@ -160,17 +160,21 @@ export default function AdminPage() {
 
   return (
     <div className="space-y-6 text-left">
-      <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl sm:text-[30px] font-semibold tracking-tight text-ink">
-            Admin Dashboard
-          </h1>
-          <p className="text-sm text-ink-muted mt-1">
+      {/* Header Strip */}
+      <Reveal className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-5">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-2xl sm:text-[28px] font-semibold tracking-tight text-ink">
+              Admin Dashboard
+            </h1>
+            <Badge tone="accent">{stats?.commoditiesCount ?? 0} Crops</Badge>
+          </div>
+          <p className="text-xs sm:text-sm text-ink-muted">
             Monitor commodities, mandis, active alerts, live feed syncs, and bulk CSV imports.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <Button
             variant="secondary"
             size="sm"
@@ -180,8 +184,10 @@ export default function AdminPage() {
             <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
             {syncingFeed ? 'Syncing...' : 'Sync Live Feed'}
           </Button>
-          <Link to="/" className="text-xs font-medium text-accent hover:underline">
-            View Dashboard →
+          <Link to="/">
+            <Button variant="ghost" size="sm">
+              View Dashboard →
+            </Button>
           </Link>
         </div>
       </Reveal>

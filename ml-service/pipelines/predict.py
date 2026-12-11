@@ -4,14 +4,27 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from pipelines.train_models import FEATURE_COLS, MODEL_STORE_DIR, slugify
+from pipelines.train_models import (
+    BLEND_WEIGHT_EWMA,
+    BLEND_WEIGHT_ML,
+    FEATURE_COLS,
+    MODEL_STORE_DIR,
+    slugify,
+)
 
 DRIVER_LABELS = {
     "lag_1": "Yesterday's modal price momentum",
+    "lag_2": "2-day short-term price lag",
+    "lag_3": "3-day short-term price lag",
     "lag_7": "7-day weekly price cycle",
     "lag_14": "14-day bi-weekly trend",
-    "roll_mean_7": "7-day moving average baseline",
-    "roll_std_7": "7-day market price volatility",
+    "delta_1": "Latest day-over-day price change",
+    "delta_2": "Prior day-over-day price change",
+    "rolling_mean_7": "7-day moving average baseline",
+    "rolling_std_7": "7-day market price volatility",
+    "ewma_3d": "3-day exponential moving average anchor",
+    "cross_market_mean": "Cross-mandi average price benchmark",
+    "cross_market_spread": "Local vs. cross-mandi price spread",
     "day_of_week": "Weekday mandi arrival pattern",
     "month": "Seasonal monthly supply cycle",
 }
@@ -71,6 +84,7 @@ def generate_forecast(
     market: Optional[str] = None,
     horizon: int = 7,
     history: Optional[List[dict]] = None,
+    cross_market_mean: Optional[float] = None,
 ) -> dict:
     horizon = 14 if int(horizon) >= 14 else 7
     artifact = _find_artifact(commodity, market)
@@ -101,23 +115,41 @@ def generate_forecast(
         prices = [prices[0]] * (14 - len(prices)) + prices
 
     model = artifact["model"] if artifact else None
-    has_artifact_std = artifact is not None and artifact.get("residual_std") is not None
-    residual_std = (
-        float(artifact["residual_std"])
-        if has_artifact_std
-        else float(np.std(prices[-14:]) or prices[-1] * 0.04)
+    artifact_cols = artifact.get("feature_cols", FEATURE_COLS) if artifact else FEATURE_COLS
+    target_type = artifact.get("target_type", "level") if artifact else "level"
+    w_ml = float(artifact.get("blend_weight_ml", BLEND_WEIGHT_ML)) if artifact else BLEND_WEIGHT_ML
+    w_ewma = float(artifact.get("blend_weight_ewma", BLEND_WEIGHT_EWMA)) if artifact else BLEND_WEIGHT_EWMA
+
+    metrics = (
+        dict(artifact["metrics"])
+        if artifact and artifact.get("metrics")
+        else {"mae": None, "rmse": None, "rf_mae": None, "rf_rmse": None, "baseline_mae": None}
     )
+    raw_mae = metrics.get("mae") if metrics.get("mae") is not None else metrics.get("rf_mae")
+    mae = (
+        round(float(raw_mae), 2)
+        if raw_mae is not None
+        else round(float(np.mean(np.abs(np.diff(prices[-14:])))), 2)
+    )
+    metrics["mae"] = mae
+
     importances = (
         artifact["feature_importances"]
         if artifact and artifact.get("feature_importances")
-        else {"lag_1": 0.45, "roll_mean_7": 0.35, "lag_7": 0.20}
-    )
-    metrics = (
-        artifact["metrics"]
-        if artifact and artifact.get("metrics")
-        else {"rf_mae": None, "rf_rmse": None, "baseline_mae": None}
+        else {"lag_1": 0.45, "ewma_3d": 0.35, "rolling_mean_7": 0.20}
     )
     resolved_market = market or (artifact["market"] if artifact else "Default")
+
+    # Initialize 3-day EWMA anchor (span=3 -> alpha = 2 / (3 + 1) = 0.5)
+    ewma_3d = float(pd.Series(prices).ewm(span=3, adjust=False).mean().iloc[-1])
+
+    # Maintain local-to-cross-market offset across Bengaluru, Mysuru, Chennai, Hyderabad
+    latest_cross_mean = (
+        float(cross_market_mean)
+        if cross_market_mean is not None and float(cross_market_mean) > 0
+        else float(np.mean(prices[-7:]))
+    )
+    market_spread = float(prices[-1]) - latest_cross_mean
 
     forecast_points = []
     rolling_series = list(prices)
@@ -125,47 +157,64 @@ def generate_forecast(
     for step in range(1, horizon + 1):
         target_date = last_date + timedelta(days=step)
         lag_1 = rolling_series[-1]
+        lag_2 = rolling_series[-2]
+        lag_3 = rolling_series[-3]
         lag_7 = rolling_series[-7]
         lag_14 = rolling_series[-14]
-        recent_7 = rolling_series[-7:]
-        roll_mean_7 = float(np.mean(recent_7))
-        roll_std_7 = float(np.std(recent_7, ddof=1)) if len(recent_7) > 1 else 0.0
 
-        baseline_pred = float(0.6 * roll_mean_7 + 0.4 * lag_7)
+        delta_1 = lag_1 - lag_2
+        delta_2 = lag_2 - lag_3
+
+        recent_7 = rolling_series[-7:]
+        rolling_mean_7 = float(np.mean(recent_7))
+        rolling_std_7 = float(np.std(recent_7, ddof=1)) if len(recent_7) > 1 else 0.0
+
+        step_cross_mean = lag_1 - market_spread
+        baseline_pred = float(0.6 * rolling_mean_7 + 0.4 * lag_7)
 
         if model is not None:
-            row = pd.DataFrame(
-                [
-                    {
-                        "lag_1": lag_1,
-                        "lag_7": lag_7,
-                        "lag_14": lag_14,
-                        "roll_mean_7": roll_mean_7,
-                        "roll_std_7": roll_std_7,
-                        "day_of_week": int(target_date.weekday()),
-                        "month": int(target_date.month),
-                    }
-                ]
-            )[FEATURE_COLS]
-            pred_price = float(model.predict(row)[0])
+            feature_row = {
+                "lag_1": lag_1,
+                "lag_2": lag_2,
+                "lag_3": lag_3,
+                "lag_7": lag_7,
+                "lag_14": lag_14,
+                "delta_1": delta_1,
+                "delta_2": delta_2,
+                "rolling_mean_7": rolling_mean_7,
+                "roll_mean_7": rolling_mean_7,
+                "rolling_std_7": rolling_std_7,
+                "roll_std_7": rolling_std_7,
+                "ewma_3d": ewma_3d,
+                "cross_market_mean": step_cross_mean,
+                "cross_market_spread": market_spread,
+                "day_of_week": int(target_date.weekday()),
+                "month": int(target_date.month),
+            }
+            X_step = pd.DataFrame([feature_row])[artifact_cols]
+            raw_pred = float(model.predict(X_step)[0])
+            ml_pred = (lag_1 + raw_pred) if target_type == "delta" else raw_pred
         else:
-            pred_price = baseline_pred
+            ml_pred = baseline_pred
 
-        # Widen confidence band gently with forecast horizon
-        band_half = 1.645 * residual_std * np.sqrt(1 + (step - 1) * 0.12)
-        lower_bound = max(0.0, pred_price - band_half)
-        upper_bound = pred_price + band_half
+        # Blend ML point forecast with short-term 3-day EWMA anchor
+        point_price = max(0.0, float(w_ml * ml_pred + w_ewma * ewma_3d))
+        rounded_point = round(point_price, 2)
 
         forecast_points.append(
             {
                 "date": target_date.strftime("%Y-%m-%d"),
-                "predictedPrice": round(pred_price, 2),
+                "projectedPrice": rounded_point,
+                "predictedPrice": rounded_point,
                 "baselinePrice": round(baseline_pred, 2),
-                "lowerBound": round(lower_bound, 2),
-                "upperBound": round(upper_bound, 2),
+                "mae": mae,
+                "lowerBound": round(max(0.0, point_price - mae), 2),
+                "upperBound": round(point_price + mae, 2),
             }
         )
-        rolling_series.append(pred_price)
+
+        rolling_series.append(point_price)
+        ewma_3d = 0.5 * point_price + 0.5 * ewma_3d
 
     sorted_drivers = sorted(importances.items(), key=lambda kv: kv[1], reverse=True)[:3]
     key_drivers = [
@@ -179,7 +228,7 @@ def generate_forecast(
 
     anomaly = _detect_anomaly(prices)
     current_price = float(prices[-1])
-    end_price = float(forecast_points[-1]["predictedPrice"])
+    end_price = float(forecast_points[-1]["projectedPrice"])
     projected_delta_pct = (
         round(((end_price - current_price) / current_price) * 100.0, 2)
         if current_price > 0
@@ -191,7 +240,9 @@ def generate_forecast(
         "market": resolved_market,
         "horizon": horizon,
         "currentPrice": round(current_price, 2),
+        "projectedPrice": round(end_price, 2),
         "projectedEndPrice": round(end_price, 2),
+        "mae": mae,
         "projectedDeltaPercent": projected_delta_pct,
         "forecast": forecast_points,
         "keyDrivers": key_drivers,

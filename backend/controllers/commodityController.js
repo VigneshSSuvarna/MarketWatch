@@ -10,10 +10,10 @@ const summarizeCommodity = (doc, selectedMarketFilter = '') => {
   const markets = Array.isArray(doc.markets) ? doc.markets : [];
   const history = Array.isArray(doc.history) ? doc.history : [];
 
-  const normalizedMarket = selectedMarketFilter.trim().toLowerCase();
+  const normalizedMarket = String(selectedMarketFilter || '').trim().toLowerCase();
   const activeMarket =
     (normalizedMarket &&
-      markets.find((m) => (m.marketName || '').toLowerCase() === normalizedMarket)) ||
+      markets.find((m) => String(m.marketName || '').toLowerCase() === normalizedMarket)) ||
     markets[0] ||
     null;
 
@@ -28,7 +28,7 @@ const summarizeCommodity = (doc, selectedMarketFilter = '') => {
       : 0;
 
   const previousPrice =
-    activeMarket && activeMarket.previousPrice > 0
+    activeMarket && Number(activeMarket.previousPrice) > 0
       ? Number(activeMarket.previousPrice)
       : prevHist
         ? Number(prevHist.modalPrice)
@@ -53,6 +53,7 @@ const summarizeCommodity = (doc, selectedMarketFilter = '') => {
     name: doc.name,
     category: doc.category,
     unit: doc.unit,
+    imageUrl: doc.imageUrl || '',
     activeMarket: activeMarket ? activeMarket.marketName : null,
     currentPrice,
     previousPrice,
@@ -69,11 +70,14 @@ const summarizeCommodity = (doc, selectedMarketFilter = '') => {
 const getCommodities = async (req, res) => {
   try {
     const { search = '', category = '', market = '' } = req.query;
-    const trimmedSearch = search.trim().toLowerCase();
-    const trimmedCategory = category.trim().toLowerCase();
-    const trimmedMarket = market.trim().toLowerCase();
+    const trimmedSearch = String(search || '').trim().toLowerCase();
+    const trimmedCategory = String(category || '').trim().toLowerCase();
+    const trimmedMarket = String(market || '').trim().toLowerCase();
 
-    const allDocs = await Commodity.find({}, 'name category unit markets updatedAt')
+    const allDocs = await Commodity.find(
+      {},
+      'name category unit imageUrl markets updatedAt'
+    )
       .sort({ name: 1 })
       .lean();
 
@@ -145,6 +149,7 @@ const getCommodityById = async (req, res) => {
     return res.json({
       commodity: {
         ...summary,
+        imageUrl: doc.imageUrl || '',
         history: sortedHistory,
       },
     });
