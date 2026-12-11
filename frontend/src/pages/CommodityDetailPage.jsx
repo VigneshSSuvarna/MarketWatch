@@ -322,7 +322,7 @@ export default function CommodityDetailPage() {
           message={error || 'Commodity not found'}
           onRetry={hasValidId ? () => setReloadTick((t) => t + 1) : undefined}
         />
-        <Link to="/" className="inline-flex items-center text-sm text-accent hover:underline">
+        <Link to="/dashboard" className="inline-flex items-center text-sm text-accent hover:underline">
           ← Back to Dashboard
         </Link>
       </div>
@@ -341,7 +341,7 @@ export default function CommodityDetailPage() {
       {/* Breadcrumb + Hero Header */}
       <Reveal className="space-y-4">
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-ink-muted">
-          <Link to="/" className="hover:text-ink transition-colors">
+          <Link to="/dashboard" className="hover:text-ink transition-colors">
             Dashboard
           </Link>
           <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />

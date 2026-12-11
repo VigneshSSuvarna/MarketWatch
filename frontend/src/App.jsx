@@ -53,10 +53,16 @@ function PageFallback() {
   );
 }
 
-function ProtectedAppRoute({ children, requireAdmin = false }) {
+function ProtectedAppRoute({ children, requireAdmin = false, lazyRoute = false }) {
+  const content = lazyRoute ? (
+    <Suspense fallback={<PageFallback />}>{children}</Suspense>
+  ) : (
+    children
+  );
+
   return (
     <ProtectedRoute requireAdmin={requireAdmin}>
-      <AppLayout>{children}</AppLayout>
+      <AppLayout>{content}</AppLayout>
     </ProtectedRoute>
   );
 }
@@ -69,17 +75,17 @@ export default function App() {
           <AuthProvider>
             <BrowserRouter>
               <Routes>
-                {/* Instant public landing page on "/" and "/welcome" */}
+                {/* Public landing page on "/" and "/welcome" */}
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/welcome" element={<LandingPage />} />
 
-                {/* Auth Routes */}
+                {/* Auth routes */}
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
                 <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                 <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
 
-                {/* Main App Routes */}
+                {/* Main user workspace routes */}
                 <Route
                   path="/dashboard"
                   element={
@@ -91,10 +97,8 @@ export default function App() {
                 <Route
                   path="/commodities/:id"
                   element={
-                    <ProtectedAppRoute>
-                      <Suspense fallback={<PageFallback />}>
-                        <CommodityDetailPage />
-                      </Suspense>
+                    <ProtectedAppRoute lazyRoute>
+                      <CommodityDetailPage />
                     </ProtectedAppRoute>
                   }
                 />
@@ -123,7 +127,7 @@ export default function App() {
                   }
                 />
 
-                {/* Admin Routes */}
+                {/* Admin workspace routes */}
                 <Route
                   path="/admin/dashboard"
                   element={
@@ -135,15 +139,13 @@ export default function App() {
                 <Route
                   path="/admin"
                   element={
-                    <ProtectedAppRoute requireAdmin>
-                      <Suspense fallback={<PageFallback />}>
-                        <AdminPage />
-                      </Suspense>
+                    <ProtectedAppRoute requireAdmin lazyRoute>
+                      <AdminPage />
                     </ProtectedAppRoute>
                   }
                 />
 
-                {/* Fallback Route */}
+                {/* Fallback route */}
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </BrowserRouter>
