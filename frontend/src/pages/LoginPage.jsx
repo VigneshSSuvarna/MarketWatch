@@ -31,10 +31,16 @@ const DASHBOARD_OPTIONS = [
   },
 ];
 
-const MAX_FAILED_ATTEMPTS = 5;
+const FIRST_LOCKOUT_ATTEMPTS = 5;
+const SECOND_LOCKOUT_ATTEMPTS = 8;
 const CAPTCHA_THRESHOLD = 2;
-const LOCKOUT_SECONDS = 30;
-const LOCKOUT_STORAGE_KEY = 'mw_login_security_state';
+const SECURITY_STORAGE_KEY = 'mw_login_security_v2';
+
+function getLockoutDurationMs(attempts) {
+  if (attempts >= SECOND_LOCKOUT_ATTEMPTS) return 60 * 1000;
+  if (attempts >= FIRST_LOCKOUT_ATTEMPTS) return 30 * 1000;
+  return 0;
+}
 
 function createChallenge() {
   const a = Math.floor(Math.random() * 8) + 2; // 2..9
@@ -44,7 +50,7 @@ function createChallenge() {
 
 function readSecurityState() {
   try {
-    const raw = sessionStorage.getItem(LOCKOUT_STORAGE_KEY);
+    const raw = sessionStorage.getItem(SECURITY_STORAGE_KEY);
     if (!raw) return { attempts: 0, lockedUntil: 0 };
     const parsed = JSON.parse(raw);
     return {
@@ -58,20 +64,41 @@ function readSecurityState() {
 
 function writeSecurityState(state) {
   try {
-    sessionStorage.setItem(LOCKOUT_STORAGE_KEY, JSON.stringify(state));
+    sessionStorage.setItem(SECURITY_STORAGE_KEY, JSON.stringify(state));
   } catch {
     // ignore storage restrictions
   }
 }
 
 function isSafeInternalPath(path) {
-  return typeof path === 'string' && path.startsWith('/') && !path.startsWith('//');
+  return (
+    typeof path === 'string' &&
+    path.startsWith('/') &&
+    !path.startsWith('//') &&
+    !/^\/[a-zA-Z][a-zA-Z\d+\-.]*:/.test(path)
+  );
+}
+
+function getAuthenticatedDestination(user, fromPath) {
+  if (user?.role === 'admin') {
+    return isSafeInternalPath(fromPath) && fromPath.startsWith('/admin')
+      ? fromPath
+      : '/admin/dashboard';
+  }
+  return isSafeInternalPath(fromPath) &&
+    fromPath !== '/' &&
+    fromPath !== '/welcome' &&
+    fromPath !== '/login' &&
+    fromPath !== '/register' &&
+    !fromPath.startsWith('/admin')
+    ? fromPath
+    : '/dashboard';
 }
 
 export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, loading: authLoading, login, logout } = useAuth();
+  const { user, token, loading: authLoading, login, logout } = useAuth();
   const { toast } = useToast();
   const prefersReduced = useReducedMotion();
 
@@ -97,13 +124,30 @@ export default function LoginPage() {
   const isAdminPortal = selectedDashboard === 'admin';
   const isLockedOut = secondsLeft > 0;
   const requiresCaptcha = securityState.attempts >= CAPTCHA_THRESHOLD;
+  const isAuthenticated = Boolean(user && (token || user._id || user.id || user.email));
 
-  // If already signed in, never show /login—replace history entry with dashboard
+  // Immediately bounce authenticated users away from /login (including via Back/Forward buttons)
   useEffect(() => {
-    if (authLoading || !user || submitting) return;
-    const defaultDest = user.role === 'admin' ? '/admin/dashboard' : '/dashboard';
-    navigate(defaultDest, { replace: true });
-  }, [user, authLoading, submitting, navigate]);
+    if (authLoading || !isAuthenticated || submitting) return;
+    const dest = getAuthenticatedDestination(user, location.state?.from?.pathname);
+    try {
+      window.history.replaceState(null, '', dest);
+    } catch {
+      // ignore history errors
+    }
+    navigate(dest, { replace: true });
+  }, [authLoading, isAuthenticated, submitting, user, location.state, navigate]);
+
+  // Extra popstate listener so browser Back/Forward never leaves user stuck on /login
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const onPopState = () => {
+      const dest = user?.role === 'admin' ? '/admin/dashboard' : '/dashboard';
+      navigate(dest, { replace: true });
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [isAuthenticated, user, navigate]);
 
   // Countdown timer for temporary brute-force lockout
   useEffect(() => {
@@ -111,9 +155,12 @@ export default function LoginPage() {
     const timer = setInterval(() => {
       const remaining = Math.ceil((securityState.lockedUntil - Date.now()) / 1000);
       if (remaining <= 0) {
-        const reset = { attempts: 0, lockedUntil: 0 };
-        setSecurityState(reset);
-        writeSecurityState(reset);
+        const nextState = {
+          attempts: securityState.attempts >= SECOND_LOCKOUT_ATTEMPTS ? 0 : securityState.attempts,
+          lockedUntil: 0,
+        };
+        setSecurityState(nextState);
+        writeSecurityState(nextState);
         setSecondsLeft(0);
         setCaptchaInput('');
         setChallenge(createChallenge());
@@ -122,28 +169,36 @@ export default function LoginPage() {
       }
     }, 500);
     return () => clearInterval(timer);
-  }, [secondsLeft, securityState.lockedUntil]);
+  }, [secondsLeft, securityState.lockedUntil, securityState.attempts]);
 
   const recordFailedAttempt = (customMessage) => {
     const nextAttempts = securityState.attempts + 1;
-    if (nextAttempts >= MAX_FAILED_ATTEMPTS) {
-      const lockedUntil = Date.now() + LOCKOUT_SECONDS * 1000;
+    const lockMs = getLockoutDurationMs(nextAttempts);
+    setPassword('');
+    setCaptchaInput('');
+
+    if (lockMs > 0) {
+      const lockSec = Math.ceil(lockMs / 1000);
+      const lockedUntil = Date.now() + lockMs;
       const nextState = { attempts: nextAttempts, lockedUntil };
       setSecurityState(nextState);
       writeSecurityState(nextState);
-      setSecondsLeft(LOCKOUT_SECONDS);
-      setError(`Too many failed attempts. Sign-in is locked for ${LOCKOUT_SECONDS} seconds.`);
+      setSecondsLeft(lockSec);
+      setError(`Too many failed sign-in attempts. Locked for ${lockSec} seconds.`);
     } else {
       const nextState = { attempts: nextAttempts, lockedUntil: 0 };
       setSecurityState(nextState);
       writeSecurityState(nextState);
-      const remainingTries = MAX_FAILED_ATTEMPTS - nextAttempts;
+      const nextLockAt =
+        nextAttempts < FIRST_LOCKOUT_ATTEMPTS
+          ? FIRST_LOCKOUT_ATTEMPTS
+          : SECOND_LOCKOUT_ATTEMPTS;
+      const remainingTries = Math.max(1, nextLockAt - nextAttempts);
       setError(
-        `${customMessage} (${remainingTries} ${remainingTries === 1 ? 'attempt' : 'attempts'} remaining before temporary lockout.)`
+        `${customMessage} (${remainingTries} ${remainingTries === 1 ? 'attempt' : 'attempts'} before temporary lockout.)`
       );
       if (nextAttempts >= CAPTCHA_THRESHOLD) {
         setChallenge(createChallenge());
-        setCaptchaInput('');
       }
     }
     setShakeKey((k) => k + 1);
@@ -155,6 +210,7 @@ export default function LoginPage() {
     writeSecurityState(clean);
     setSecondsLeft(0);
     setCaptchaInput('');
+    setPassword('');
   };
 
   const handlePasswordKeyEvent = (e) => {
@@ -194,7 +250,7 @@ export default function LoginPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (isLockedOut || submitting) return;
+    if (isLockedOut || submitting || isAuthenticated) return;
 
     setError('');
     if (!validate()) return;
@@ -204,6 +260,13 @@ export default function LoginPage() {
       const normalizedEmail = email.trim().toLowerCase();
       const res = await login({ email: normalizedEmail, password });
       const loggedInUser = res?.user || res;
+
+      // Reject incomplete/unverified login responses so invalid sessions cannot enter the dashboard
+      if (!loggedInUser || (!loggedInUser.email && !loggedInUser._id && !loggedInUser.id)) {
+        logout?.();
+        recordFailedAttempt('Authentication could not be verified.');
+        return;
+      }
 
       if (isAdminPortal) {
         if (loggedInUser?.role !== 'admin') {
@@ -219,16 +282,8 @@ export default function LoginPage() {
 
       clearSecurityState();
       toast({ message: 'Signed in successfully', tone: 'success' });
-      const from = location.state?.from?.pathname;
-      const target =
-        isSafeInternalPath(from) &&
-        from !== '/' &&
-        from !== '/welcome' &&
-        from !== '/login' &&
-        !from.startsWith('/admin')
-          ? from
-          : '/dashboard';
-      navigate(target, { replace: true });
+      const dest = getAuthenticatedDestination(loggedInUser, location.state?.from?.pathname);
+      navigate(dest, { replace: true });
     } catch (err) {
       const status = err.response?.status;
       if (status === 429) {
@@ -242,7 +297,7 @@ export default function LoginPage() {
     }
   };
 
-  if (authLoading || user) {
+  if (authLoading || isAuthenticated) {
     return null;
   }
 
