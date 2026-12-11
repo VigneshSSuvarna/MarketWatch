@@ -8,7 +8,6 @@ import {
   List as ListIcon,
   RotateCcw,
   Search,
-  TrendingDown,
   TrendingUp,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -195,6 +194,9 @@ export default function DashboardPage() {
     };
   }, [commodities]);
 
+  const topGainerId = summary.topGainer?._id || summary.topGainer?.commodityId;
+  const biggestDipId = summary.biggestDip?._id || summary.biggestDip?.commodityId;
+
   const categories = useMemo(() => {
     const base = ['All', ...(filtersMeta.categories || [])];
     return [...new Set(base)];
@@ -204,6 +206,38 @@ export default function DashboardPage() {
     const base = ['All', ...(filtersMeta.markets || [])];
     return [...new Set(base)];
   }, [filtersMeta.markets]);
+
+  const topGainerCard = (
+    <StatCard
+      icon={ArrowUpRight}
+      label="Top Gainer"
+      value={summary.topGainer?.name || '—'}
+      subtext={
+        summary.topGainer
+          ? `${formatDeltaPercent(summary.topGainer.deltaPercent)} · ${formatINR(
+              summary.topGainer.currentPrice
+            )}`
+          : 'No movement'
+      }
+      tone="up"
+    />
+  );
+
+  const biggestDipCard = (
+    <StatCard
+      icon={ArrowDownRight}
+      label="Biggest Dip"
+      value={summary.biggestDip?.name || '—'}
+      subtext={
+        summary.biggestDip
+          ? `${formatDeltaPercent(summary.biggestDip.deltaPercent)} · ${formatINR(
+              summary.biggestDip.currentPrice
+            )}`
+          : 'No movement'
+      }
+      tone="down"
+    />
+  );
 
   return (
     <div className="space-y-6 text-left">
@@ -261,32 +295,28 @@ export default function DashboardPage() {
               formatNumeric={(n) => formatINR(n)}
               subtext="Per quintal benchmark"
             />
-            <StatCard
-              icon={ArrowUpRight}
-              label="Top Gainer"
-              value={summary.topGainer?.name || '—'}
-              subtext={
-                summary.topGainer
-                  ? `${formatDeltaPercent(summary.topGainer.deltaPercent)} · ${formatINR(
-                      summary.topGainer.currentPrice
-                    )}`
-                  : 'No movement'
-              }
-              tone="up"
-            />
-            <StatCard
-              icon={ArrowDownRight}
-              label="Biggest Dip"
-              value={summary.biggestDip?.name || '—'}
-              subtext={
-                summary.biggestDip
-                  ? `${formatDeltaPercent(summary.biggestDip.deltaPercent)} · ${formatINR(
-                      summary.biggestDip.currentPrice
-                    )}`
-                  : 'No movement'
-              }
-              tone="down"
-            />
+            {topGainerId ? (
+              <Link
+                to={`/commodities/${topGainerId}`}
+                aria-label={`View ${summary.topGainer.name} details`}
+                className="block rounded-card transition-transform duration-150 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                {topGainerCard}
+              </Link>
+            ) : (
+              topGainerCard
+            )}
+            {biggestDipId ? (
+              <Link
+                to={`/commodities/${biggestDipId}`}
+                aria-label={`View ${summary.biggestDip.name} details`}
+                className="block rounded-card transition-transform duration-150 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                {biggestDipCard}
+              </Link>
+            ) : (
+              biggestDipCard
+            )}
           </div>
         </Reveal>
       )}
@@ -423,13 +453,13 @@ export default function DashboardPage() {
                       <td className="py-3 px-4 font-medium text-ink">
                         <Link
                           to={`/commodities/${id}`}
-                          className="inline-flex items-center gap-2.5 hover:text-accent"
+                          className="inline-flex items-center gap-3 hover:text-accent"
                         >
                           {item.imageUrl && (
                             <img
                               src={item.imageUrl}
                               alt={item.name}
-                              className="w-7 h-7 rounded-lg object-cover border border-line shrink-0"
+                              className="w-9 h-9 rounded-lg object-cover border border-line shrink-0"
                             />
                           )}
                           <span>{item.name}</span>
