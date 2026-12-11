@@ -368,7 +368,7 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
                   <Avatar
                     name={user.name}
                     src={user.avatar}
-                    color={user.avatarColor}
+                    color="#52525b"
                     size="sm"
                   />
                   <span className="hidden md:inline text-xs font-medium text-ink max-w-[120px] truncate">
