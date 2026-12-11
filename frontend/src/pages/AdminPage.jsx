@@ -31,6 +31,14 @@ import { Reveal } from '../components/motion';
 import { DURATIONS, EASINGS, SPRINGS, fadeUp } from '../lib/motion';
 import { formatDeltaPercent, formatINR, formatRelativeTime } from '../utils/formatters';
 
+function getNextSixHourRunLabel() {
+  const now = new Date();
+  const next = new Date(now);
+  const nextHour = (Math.floor(now.getHours() / 6) + 1) * 6;
+  next.setHours(nextHour, 0, 0, 0);
+  return next.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
 export default function AdminPage() {
   const { toast } = useToast();
   const prefersReduced = useReducedMotion();
@@ -157,6 +165,7 @@ export default function AdminPage() {
 
   const stats = overview?.stats;
   const summary = result?.summary;
+  const nextRunLabel = getNextSixHourRunLabel();
 
   return (
     <div className="space-y-6 text-left">
@@ -184,7 +193,7 @@ export default function AdminPage() {
             <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
             {syncingFeed ? 'Syncing...' : 'Sync Live Feed'}
           </Button>
-          <Link to="/">
+          <Link to="/dashboard" className="relative z-10">
             <Button variant="ghost" size="sm">
               View Dashboard →
             </Button>
@@ -241,15 +250,20 @@ export default function AdminPage() {
       )}
 
       <Reveal delay={0.07}>
-        <Card padding="p-4" className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 text-xs">
+        <Card padding="p-4" className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 text-xs">
             <Activity className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
             <span className="font-medium text-ink">Feed &amp; Ingestion Status:</span>
-            <span className="text-ink-muted">
-              {lastSyncAt
-                ? `Manual sync ran ${formatRelativeTime(lastSyncAt)}`
-                : 'Scheduled cron active (0 */6 * * *)'}
-            </span>
+            <Badge tone={syncingFeed ? 'warn' : 'up'}>
+              {syncingFeed ? 'Syncing Now' : 'Cron Active · Every 6h'}
+            </Badge>
+            <span className="font-mono text-[11px] text-ink-muted">0 */6 * * *</span>
+            <span className="text-ink-muted">· Next run ~{nextRunLabel}</span>
+            {lastSyncAt && (
+              <span className="text-ink-secondary">
+                · Last manual sync {formatRelativeTime(lastSyncAt)}
+              </span>
+            )}
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
             {(overview?.markets || []).map((mkt) => (
@@ -461,15 +475,14 @@ export default function AdminPage() {
                       <span className="text-xs font-medium text-ink truncate">{file.name}</span>
                       <Badge tone="neutral">{(file.size / 1024).toFixed(1)} KB</Badge>
                     </div>
-                    <Button
-                    type="button"
-                    variant="secondary"
-                    onClick={() => navigate('/dashboard')}
-                    className="inline-flex items-center gap-1.5"
-                  >
-                    <span>View Dashboard</span>
-                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                  </Button>
+                    <button
+                      type="button"
+                      onClick={() => selectFile(null)}
+                      aria-label="Remove selected CSV file"
+                      className="p-1 rounded-md text-ink-muted hover:text-ink hover:bg-surface-subtle transition-colors cursor-pointer"
+                    >
+                      <X className="w-4 h-4" aria-hidden="true" />
+                    </button>
                   </motion.div>
                 )}
               </AnimatePresence>
