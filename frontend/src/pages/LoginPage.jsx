@@ -80,11 +80,15 @@ function isSafeInternalPath(path) {
 }
 
 function getAuthenticatedDestination(user, portalMode, fromPath) {
-  if (portalMode === 'admin' && user?.role === 'admin') {
-    return isSafeInternalPath(fromPath) && fromPath.startsWith('/admin')
-      ? fromPath
-      : '/admin/dashboard';
+  if (portalMode === 'admin') {
+    if (user?.role === 'admin') {
+      return isSafeInternalPath(fromPath) && fromPath.startsWith('/admin')
+        ? fromPath
+        : '/admin/dashboard';
+    }
+    return '/dashboard';
   }
+
   return isSafeInternalPath(fromPath) &&
     fromPath !== '/' &&
     fromPath !== '/welcome' &&
