@@ -75,7 +75,10 @@ export default function LandingPage() {
               : 'bg-bg border-transparent'
           }`}
         >
-          <div className="mw-load-stagger max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-16 sm:h-20 flex items-center justify-between gap-4">
+          <div
+            className="mw-load-stagger max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-16 sm:h-20 flex items-center justify-between gap-4"
+            style={{ '--stagger-delay': '0ms' }}
+          >
             <Link
               to="/"
               className="inline-flex items-center gap-2.5 text-ink font-semibold tracking-tight"
@@ -157,7 +160,7 @@ export default function LandingPage() {
             <div className="max-w-2xl md:max-w-[52%] space-y-6 text-left">
               <h1
                 className="mw-load-stagger font-sans font-medium tracking-[-0.03em] leading-[1.03]"
-                style={{ fontSize: 'clamp(2.5rem, 6vw, 5.75rem)', '--stagger-delay': '80ms' }}
+                style={{ fontSize: 'clamp(2.5rem, 6vw, 5.75rem)', '--stagger-delay': '40ms' }}
               >
                 <span className="block text-ink">Track Every Mandi.</span>
                 <span className="block text-accent">Predict Every Price.</span>
@@ -165,7 +168,7 @@ export default function LandingPage() {
 
               <p
                 className="mw-load-stagger text-base sm:text-lg text-ink-muted max-w-lg leading-relaxed"
-                style={{ '--stagger-delay': '160ms' }}
+                style={{ '--stagger-delay': '80ms' }}
               >
                 Live mandi prices, price alerts and ML-powered 7/14-day forecasts for the
                 vegetables you buy and sell.
@@ -173,7 +176,7 @@ export default function LandingPage() {
 
               <div
                 className="mw-load-stagger flex flex-wrap items-center gap-3.5 pt-2"
-                style={{ '--stagger-delay': '240ms' }}
+                style={{ '--stagger-delay': '120ms' }}
               >
                 <Link
                   to="/login"
@@ -199,7 +202,7 @@ export default function LandingPage() {
           <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pb-7 pt-2 flex flex-wrap items-center justify-between gap-4">
             <p
               className="mw-load-stagger text-[11px] font-mono uppercase tracking-[0.2em] text-ink-muted"
-              style={{ '--stagger-delay': '320ms' }}
+              style={{ '--stagger-delay': '120ms' }}
             >
               LIVE MANDI PRICES · ML FORECASTS · PRICE ALERTS
             </p>
