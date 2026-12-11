@@ -10323,146 +10323,6 @@ export default function CommodityExplorerSection() {
 }
 </file>
 
-<file path="frontend/src/components/landing/FaqAndCtaSection.jsx">
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronDown } from 'lucide-react';
-import ParticleMorphCanvas from '../hero/ParticleMorphCanvas';
-import ScrollRevealHeading from './ScrollRevealHeading';
-import { ScrollReveal } from './MotionPrimitives';
-
-const FAQS = [
-  {
-    q: 'Where does the mandi price data come from?',
-    a: 'MarketWatch ingests AGMARKNET-style daily wholesale reports and admin CSV batches with automated validation and daily deduplication. <!-- TODO: note live scheduled AGMARKNET feed status when automated ingestion is enabled -->',
-  },
-  {
-    q: 'How are the 7 and 14-day forecasts made?',
-    a: 'Each commodity-and-market pair uses a trained scikit-learn RandomForest regressor rolled forward day by day with a 90% prediction interval. If no trained model exists for a pair yet, the service falls back to a moving-average and seasonal-lag blend.',
-  },
-  {
-    q: 'How accurate are the forecasts?',
-    a: 'Every forecast surfaces holdout MAE and RMSE alongside the 90% confidence band so you can judge uncertainty directly. Forecasts are statistical estimates based on historical prices and are not guaranteed market outcomes.',
-  },
-  {
-    q: 'How do price alerts work?',
-    a: 'You set above or below target prices per commodity and mandi. Alerts are evaluated against newly fetched prices and via a 15-minute background evaluator, delivering in-app notifications and optional SMTP email.',
-  },
-  {
-    q: 'Is MarketWatch free to use?',
-    a: 'MarketWatch is an open-source workspace you can self-host with Node.js, MongoDB, and FastAPI. <!-- TODO: confirm public hosted tier or pricing if deployed as a managed service -->',
-  },
-];
-
-export default function FaqAndCtaSection({ showFaq = true }) {
-  const [openIdx, setOpenIdx] = useState(0);
-
-  return (
-    <>
-      {/* FAQ Accordion */}
-      {showFaq && (
-        <section id="faq" className="relative py-20 sm:py-28 border-b border-line">
-        <div className="max-w-4xl mx-auto px-5 sm:px-8 lg:px-12 space-y-10">
-          <div className="space-y-4">
-            <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-accent">
-              07 · Questions
-            </p>
-            <ScrollRevealHeading
-              primary="Clear answers,"
-              accent="no guesswork."
-              className="text-3xl sm:text-5xl text-ink"
-            />
-          </div>
-
-          <div className="divide-y divide-line border-y border-line">
-            {FAQS.map((item, idx) => {
-              const isOpen = openIdx === idx;
-              const panelId = `faq-panel-${idx}`;
-              const btnId = `faq-btn-${idx}`;
-              const cleanAnswer = item.a.replace(/<!--[\s\S]*?-->/g, '').trim();
-
-              return (
-                <div key={item.q} className="py-1">
-                  <button
-                    id={btnId}
-                    type="button"
-                    aria-expanded={isOpen}
-                    aria-controls={panelId}
-                    onClick={() => setOpenIdx(isOpen ? -1 : idx)}
-                    className="w-full py-5 flex items-center justify-between gap-4 text-left cursor-pointer group"
-                  >
-                    <span className="text-base sm:text-lg font-medium text-ink group-hover:text-accent transition-colors">
-                      {item.q}
-                    </span>
-                    <ChevronDown
-                      className={`w-4 h-4 text-ink-muted shrink-0 transition-transform duration-200 ${
-                        isOpen ? 'rotate-180 text-accent' : ''
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </button>
-                  <div
-                    id={panelId}
-                    role="region"
-                    aria-labelledby={btnId}
-                    hidden={!isOpen}
-                    className="pb-5 pr-8 text-sm sm:text-base text-ink-muted leading-relaxed"
-                  >
-                    {cleanAnswer}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-      )}
-
-      {/* Closing CTA with calm compact point cloud */}
-      <section className="relative overflow-hidden py-24 sm:py-32">
-        <ScrollReveal className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
-          <div className="md:col-span-7 space-y-6 relative z-10">
-            <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-accent">
-              Ready when you are
-            </p>
-            <ScrollRevealHeading
-              primary="Start tracking your"
-              accent="mandis today."
-              className="text-3xl sm:text-5xl text-ink"
-            />
-            <p className="text-sm sm:text-base text-ink-muted max-w-lg leading-relaxed">
-              Create a free workspace account to explore live mandi dashboards, ML forecast bands,
-              and automated price alerts.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3.5 pt-2">
-              <Link
-                to="/register"
-                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-[4px] bg-accent text-accent-fg hover:bg-accent-hover text-sm font-medium transition-colors"
-              >
-                <span>Get Started</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Link>
-
-              <Link
-                to="/login"
-                className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-[4px] border border-line bg-surface text-ink hover:bg-surface-elevated hover:border-line-strong text-sm font-medium transition-colors"
-              >
-                Sign in
-              </Link>
-            </div>
-          </div>
-
-          <div className="md:col-span-5 relative h-56 sm:h-64">
-            <ParticleMorphCanvas compact />
-          </div>
-        </ScrollReveal>
-      </section>
-    </>
-  );
-}
-</file>
-
 <file path="frontend/src/components/landing/HowItWorksSection.jsx">
 import { useEffect, useRef, useState } from 'react';
 import ScrollRevealHeading from './ScrollRevealHeading';
@@ -14066,6 +13926,146 @@ function startLiveFeedScheduler(io) {
 module.exports = { runLiveFeedSync, startLiveFeedScheduler };
 </file>
 
+<file path="frontend/src/components/landing/FaqAndCtaSection.jsx">
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, ChevronDown } from 'lucide-react';
+import ParticleMorphCanvas from '../hero/ParticleMorphCanvas';
+import ScrollRevealHeading from './ScrollRevealHeading';
+import { ScrollReveal } from './MotionPrimitives';
+
+const FAQS = [
+  {
+    q: 'Where does the mandi price data come from?',
+    a: 'MarketWatch ingests AGMARKNET-style daily wholesale reports and admin CSV batches with automated validation and daily deduplication. <!-- TODO: note live scheduled AGMARKNET feed status when automated ingestion is enabled -->',
+  },
+  {
+    q: 'How are the 7 and 14-day forecasts made?',
+    a: 'Each commodity-and-market pair uses a trained scikit-learn RandomForest regressor rolled forward day by day with a 90% prediction interval. If no trained model exists for a pair yet, the service falls back to a moving-average and seasonal-lag blend.',
+  },
+  {
+    q: 'How accurate are the forecasts?',
+    a: 'Every forecast surfaces holdout MAE and RMSE alongside the 90% confidence band so you can judge uncertainty directly. Forecasts are statistical estimates based on historical prices and are not guaranteed market outcomes.',
+  },
+  {
+    q: 'How do price alerts work?',
+    a: 'You set above or below target prices per commodity and mandi. Alerts are evaluated against newly fetched prices and via a 15-minute background evaluator, delivering in-app notifications and optional SMTP email.',
+  },
+  {
+    q: 'Is MarketWatch free to use?',
+    a: 'MarketWatch is an open-source workspace you can self-host with Node.js, MongoDB, and FastAPI. <!-- TODO: confirm public hosted tier or pricing if deployed as a managed service -->',
+  },
+];
+
+export default function FaqAndCtaSection({ showFaq = true }) {
+  const [openIdx, setOpenIdx] = useState(0);
+
+  return (
+    <>
+      {/* FAQ Accordion */}
+      {showFaq && (
+        <section id="faq" className="relative py-20 sm:py-28 border-b border-line">
+          <div className="max-w-4xl mx-auto px-5 sm:px-8 lg:px-12 space-y-10">
+            <div className="space-y-4">
+              <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-accent">
+                07 · Questions
+              </p>
+              <ScrollRevealHeading
+                primary="Clear answers,"
+                accent="no guesswork."
+                className="text-3xl sm:text-5xl text-ink"
+              />
+            </div>
+
+            <div className="divide-y divide-line border-y border-line">
+              {FAQS.map((item, idx) => {
+                const isOpen = openIdx === idx;
+                const panelId = `faq-panel-${idx}`;
+                const btnId = `faq-btn-${idx}`;
+                const cleanAnswer = item.a.replace(/<!--[\s\S]*?-->/g, '').trim();
+
+                return (
+                  <div key={item.q} className="py-1">
+                    <button
+                      id={btnId}
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      onClick={() => setOpenIdx(isOpen ? -1 : idx)}
+                      className="w-full py-5 flex items-center justify-between gap-4 text-left cursor-pointer group"
+                    >
+                      <span className="text-base sm:text-lg font-medium text-ink group-hover:text-accent transition-colors">
+                        {item.q}
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-ink-muted shrink-0 transition-transform duration-200 ${
+                          isOpen ? 'rotate-180 text-accent' : ''
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                    <div
+                      id={panelId}
+                      role="region"
+                      aria-labelledby={btnId}
+                      hidden={!isOpen}
+                      className="pb-5 pr-8 text-sm sm:text-base text-ink-muted leading-relaxed"
+                    >
+                      {cleanAnswer}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Closing CTA with calm compact point cloud */}
+      <section className="relative overflow-hidden py-24 sm:py-32">
+        <ScrollReveal className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
+          <div className="md:col-span-7 space-y-6 relative z-10">
+            <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-accent">
+              Ready when you are
+            </p>
+            <ScrollRevealHeading
+              primary="Start tracking your"
+              accent="mandis today."
+              className="text-3xl sm:text-5xl text-ink"
+            />
+            <p className="text-sm sm:text-base text-ink-muted max-w-lg leading-relaxed">
+              Sign in to your workspace account to explore live mandi dashboards, ML forecast bands,
+              and automated price alerts.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3.5 pt-2">
+              <Link
+                to="/login"
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-[4px] bg-accent text-accent-fg hover:bg-accent-hover text-sm font-medium transition-colors"
+              >
+                <span>Get Started</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+
+              <Link
+                to="/register"
+                className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-[4px] border border-line bg-surface text-ink hover:bg-surface-elevated hover:border-line-strong text-sm font-medium transition-colors"
+              >
+                Create account
+              </Link>
+            </div>
+          </div>
+
+          <div className="md:col-span-5 relative h-56 sm:h-64">
+            <ParticleMorphCanvas compact />
+          </div>
+        </ScrollReveal>
+      </section>
+    </>
+  );
+}
+</file>
+
 <file path="frontend/src/components/ui/Toast.jsx">
 import { createContext, useCallback, useContext, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
@@ -14934,255 +14934,6 @@ export default function WatchlistButton({ commodityId, market = '', onChange }) 
 }
 </file>
 
-<file path="frontend/src/pages/LandingPage.jsx">
-import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, Moon, Sun } from 'lucide-react';
-import ParticleMorphCanvas from '../components/hero/ParticleMorphCanvas';
-import { SHAPES } from '../components/hero/shapes';
-import { useTheme } from '../context/ThemeContext';
-import PriceTickerStrip from '../components/landing/PriceTickerStrip';
-import TrackMandiSection from '../components/landing/TrackMandiSection';
-import PredictForecastSection from '../components/landing/PredictForecastSection';
-import AlertDemoSection from '../components/landing/AlertDemoSection';
-import HowItWorksSection from '../components/landing/HowItWorksSection';
-import StatsAndPersonasSection from '../components/landing/StatsAndPersonasSection';
-import CommodityExplorerSection from '../components/landing/CommodityExplorerSection';
-import FaqAndCtaSection from '../components/landing/FaqAndCtaSection';
-import '../components/landing/landing-motion.css';
-
-const FLOATING_TAGS = [
-  { label: 'Bangalore · ₹32/kg', top: '24%', right: '8%' },
-  { label: 'Hyderabad · ▲ 3.2%', top: '68%', right: '11%' },
-  { label: '7d Band · 90% CI', top: '34%', right: '34%' },
-];
-
-export default function LandingPage() {
-  const { theme, toggleTheme } = useTheme();
-  const isDark = theme === 'dark';
-
-  const [activeShape, setActiveShape] = useState(SHAPES[0]);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [scrolled, setScrolled] = useState(false);
-  const [navHidden, setNavHidden] = useState(false);
-  const lastScrollY = useRef(0);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY || 0;
-      const maxScroll = Math.max(
-        1,
-        document.documentElement.scrollHeight - window.innerHeight
-      );
-      setScrollProgress(Math.min(1, Math.max(0, y / maxScroll)));
-      setScrolled(y > 24);
-
-      if (y > 90 && y > lastScrollY.current + 6) {
-        setNavHidden(true);
-      } else if (y < lastScrollY.current - 6 || y <= 40) {
-        setNavHidden(false);
-      }
-      lastScrollY.current = y;
-    };
-
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  return (
-    <div className="landing-theme relative min-h-dvh w-full bg-bg text-ink theme-transition flex flex-col">
-      {/* Thin top scroll-progress bar */}
-      <div
-        aria-hidden="true"
-        className="fixed top-0 left-0 right-0 h-0.5 z-50 bg-accent origin-left transition-transform duration-75"
-        style={{ transform: `scaleX(${scrollProgress})` }}
-      />
-
-      {/* Sticky Header */}
-      <header
-        className={`fixed top-0 left-0 right-0 z-30 transition-transform duration-200 ${
-          navHidden ? '-translate-y-full' : 'translate-y-0'
-        }`}
-      >
-        <div
-          className={`transition-colors duration-150 border-b ${
-            scrolled
-              ? 'bg-bg border-line'
-              : 'bg-bg border-transparent'
-          }`}
-        >
-          <div className="mw-load-stagger max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-16 sm:h-20 flex items-center justify-between gap-4">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-2.5 text-ink font-semibold tracking-tight"
-            >
-              <span
-                aria-hidden="true"
-                className="w-2.5 h-2.5 rounded-full bg-accent"
-              />
-              <span className="text-base sm:text-lg font-medium tracking-tight">MarketWatch</span>
-            </Link>
-
-            <nav
-              aria-label="Landing sections"
-              className="hidden md:flex items-center gap-7 text-xs font-mono uppercase tracking-wider text-ink-muted"
-            >
-              <a href="#track" className="hover:text-ink transition-colors">
-                Track
-              </a>
-              <a href="#predict" className="hover:text-ink transition-colors">
-                Predict
-              </a>
-              <a href="#alerts" className="hover:text-ink transition-colors">
-                Alerts
-              </a>
-            </nav>
-
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-                className="w-9 h-9 rounded-[4px] border border-line bg-surface hover:bg-surface-elevated text-ink-secondary hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
-              >
-                {isDark ? (
-                  <Sun className="w-4 h-4" aria-hidden="true" />
-                ) : (
-                  <Moon className="w-4 h-4" aria-hidden="true" />
-                )}
-              </button>
-
-              <Link
-                to="/register"
-                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-[4px] bg-surface border border-line hover:bg-surface-elevated hover:border-line-strong text-ink text-xs sm:text-sm font-medium transition-colors"
-              >
-                <span>Get Started</span>
-                <ArrowRight className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* Flat Paper & Ink Hero Section */}
-      <section className="relative min-h-dvh w-full overflow-hidden flex flex-col justify-between pt-20">
-        {/* Flat surface-2 geometric backdrop behind the tomato */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none hidden md:block absolute top-1/2 left-[74%] -translate-x-1/2 -translate-y-1/2 w-[38vmax] h-[38vmax] rounded-full bg-surface-elevated border border-line"
-        />
-
-        <ParticleMorphCanvas onActiveShapeChange={setActiveShape} />
-
-        {/* Static sample price tags around the point cloud (desktop) */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden lg:block z-10">
-          {FLOATING_TAGS.map((tag) => (
-            <div
-              key={tag.label}
-              style={{ top: tag.top, right: tag.right }}
-              className="absolute rounded-[4px] border border-line bg-surface px-3 py-1 text-[11px] font-mono text-ink-muted"
-            >
-              {tag.label}
-            </div>
-          ))}
-        </div>
-
-        {/* Main Hero Content */}
-        <div className="relative z-10 flex-1 flex items-center">
-          <div className="w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
-            <div className="max-w-2xl md:max-w-[52%] space-y-6 text-left">
-              <h1
-                className="mw-load-stagger font-sans font-medium tracking-[-0.03em] leading-[1.03]"
-                style={{ fontSize: 'clamp(2.5rem, 6vw, 5.75rem)', '--stagger-delay': '80ms' }}
-              >
-                <span className="block text-ink">Track Every Mandi.</span>
-                <span className="block text-accent">Predict Every Price.</span>
-              </h1>
-
-              <p
-                className="mw-load-stagger text-base sm:text-lg text-ink-muted max-w-lg leading-relaxed"
-                style={{ '--stagger-delay': '160ms' }}
-              >
-                Live mandi prices, price alerts and ML-powered 7/14-day forecasts for the
-                vegetables you buy and sell.
-              </p>
-
-              <div
-                className="mw-load-stagger flex flex-wrap items-center gap-3.5 pt-2"
-                style={{ '--stagger-delay': '240ms' }}
-              >
-                <Link
-                  to="/register"
-                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-[4px] bg-accent text-accent-fg hover:bg-accent-hover text-sm font-medium transition-colors"
-                >
-                  <span>Get Started</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </Link>
-
-                <Link
-                  to="/login"
-                  className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-[4px] border border-line bg-surface text-ink hover:bg-surface-elevated hover:border-line-strong text-sm font-medium transition-colors"
-                >
-                  Sign in
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom caption strip + cross-fading active vegetable sample chip */}
-        <div className="relative z-10 w-full">
-          <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pb-7 pt-2 flex flex-wrap items-center justify-between gap-4">
-            <p
-              className="mw-load-stagger text-[11px] font-mono uppercase tracking-[0.2em] text-ink-muted"
-              style={{ '--stagger-delay': '320ms' }}
-            >
-              LIVE MANDI PRICES · ML FORECASTS · PRICE ALERTS
-            </p>
-
-            <div
-              key={activeShape.id}
-              className="inline-flex items-center gap-2.5 rounded-[4px] border border-line bg-surface px-3.5 py-1.5 text-xs font-mono tabular-nums animate-page-in"
-            >
-              <span className="text-ink font-medium">{activeShape.label}</span>
-              <span className="text-ink-muted">·</span>
-              <span className="text-ink">{activeShape.samplePrice}</span>
-              <span className={activeShape.up ? 'text-up' : 'text-down'}>
-                {activeShape.up ? '▲ +' : '▼ -'}
-                {activeShape.sampleDelta}
-              </span>
-              <span className="text-[10px] uppercase tracking-wider text-ink-muted border-l border-line pl-2">
-                Sample data
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Extended Sections */}
-      <main className="relative z-10 flex-1">
-        <PriceTickerStrip />
-        <TrackMandiSection />
-        <PredictForecastSection />
-        <AlertDemoSection />
-        <HowItWorksSection />
-        <StatsAndPersonasSection />
-        <CommodityExplorerSection />
-        <FaqAndCtaSection showFaq={false} />
-      </main>
-
-      {/* Minimal Footer */}
-      <footer className="relative z-10 border-t border-line bg-surface-subtle py-7">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 text-xs font-mono text-ink-muted">
-          © 2026 Vignesh Suvarna
-        </div>
-      </footer>
-    </div>
-  );
-}
-</file>
-
 <file path="frontend/package.json">
 {
   "name": "frontend",
@@ -15563,6 +15314,255 @@ const fetchPrediction = async ({ commodity, market, horizon = 7, history = [] })
 };
 
 module.exports = { fetchPrediction };
+</file>
+
+<file path="frontend/src/pages/LandingPage.jsx">
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Moon, Sun } from 'lucide-react';
+import ParticleMorphCanvas from '../components/hero/ParticleMorphCanvas';
+import { SHAPES } from '../components/hero/shapes';
+import { useTheme } from '../context/ThemeContext';
+import PriceTickerStrip from '../components/landing/PriceTickerStrip';
+import TrackMandiSection from '../components/landing/TrackMandiSection';
+import PredictForecastSection from '../components/landing/PredictForecastSection';
+import AlertDemoSection from '../components/landing/AlertDemoSection';
+import HowItWorksSection from '../components/landing/HowItWorksSection';
+import StatsAndPersonasSection from '../components/landing/StatsAndPersonasSection';
+import CommodityExplorerSection from '../components/landing/CommodityExplorerSection';
+import FaqAndCtaSection from '../components/landing/FaqAndCtaSection';
+import '../components/landing/landing-motion.css';
+
+const FLOATING_TAGS = [
+  { label: 'Bangalore · ₹32/kg', top: '24%', right: '8%' },
+  { label: 'Hyderabad · ▲ 3.2%', top: '68%', right: '11%' },
+  { label: '7d Band · 90% CI', top: '34%', right: '34%' },
+];
+
+export default function LandingPage() {
+  const { theme, toggleTheme } = useTheme();
+  const isDark = theme === 'dark';
+
+  const [activeShape, setActiveShape] = useState(SHAPES[0]);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
+  const [navHidden, setNavHidden] = useState(false);
+  const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY || 0;
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      setScrollProgress(Math.min(1, Math.max(0, y / maxScroll)));
+      setScrolled(y > 24);
+
+      if (y > 90 && y > lastScrollY.current + 6) {
+        setNavHidden(true);
+      } else if (y < lastScrollY.current - 6 || y <= 40) {
+        setNavHidden(false);
+      }
+      lastScrollY.current = y;
+    };
+
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return (
+    <div className="landing-theme relative min-h-dvh w-full bg-bg text-ink theme-transition flex flex-col">
+      {/* Thin top scroll-progress bar */}
+      <div
+        aria-hidden="true"
+        className="fixed top-0 left-0 right-0 h-0.5 z-50 bg-accent origin-left transition-transform duration-75"
+        style={{ transform: `scaleX(${scrollProgress})` }}
+      />
+
+      {/* Sticky Header */}
+      <header
+        className={`fixed top-0 left-0 right-0 z-30 transition-transform duration-200 ${
+          navHidden ? '-translate-y-full' : 'translate-y-0'
+        }`}
+      >
+        <div
+          className={`transition-colors duration-150 border-b ${
+            scrolled
+              ? 'bg-bg border-line'
+              : 'bg-bg border-transparent'
+          }`}
+        >
+          <div className="mw-load-stagger max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-16 sm:h-20 flex items-center justify-between gap-4">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2.5 text-ink font-semibold tracking-tight"
+            >
+              <span
+                aria-hidden="true"
+                className="w-2.5 h-2.5 rounded-full bg-accent"
+              />
+              <span className="text-base sm:text-lg font-medium tracking-tight">MarketWatch</span>
+            </Link>
+
+            <nav
+              aria-label="Landing sections"
+              className="hidden md:flex items-center gap-7 text-xs font-mono uppercase tracking-wider text-ink-muted"
+            >
+              <a href="#track" className="hover:text-ink transition-colors">
+                Track
+              </a>
+              <a href="#predict" className="hover:text-ink transition-colors">
+                Predict
+              </a>
+              <a href="#alerts" className="hover:text-ink transition-colors">
+                Alerts
+              </a>
+            </nav>
+
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+                className="w-9 h-9 rounded-[4px] border border-line bg-surface hover:bg-surface-elevated text-ink-secondary hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
+              >
+                {isDark ? (
+                  <Sun className="w-4 h-4" aria-hidden="true" />
+                ) : (
+                  <Moon className="w-4 h-4" aria-hidden="true" />
+                )}
+              </button>
+
+              <Link
+                to="/login"
+                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-[4px] bg-surface border border-line hover:bg-surface-elevated hover:border-line-strong text-ink text-xs sm:text-sm font-medium transition-colors"
+              >
+                <span>Get Started</span>
+                <ArrowRight className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Flat Paper & Ink Hero Section */}
+      <section className="relative min-h-dvh w-full overflow-hidden flex flex-col justify-between pt-20">
+        {/* Flat surface-2 geometric backdrop behind the tomato */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none hidden md:block absolute top-1/2 left-[74%] -translate-x-1/2 -translate-y-1/2 w-[38vmax] h-[38vmax] rounded-full bg-surface-elevated border border-line"
+        />
+
+        <ParticleMorphCanvas onActiveShapeChange={setActiveShape} />
+
+        {/* Static sample price tags around the point cloud (desktop) */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden lg:block z-10">
+          {FLOATING_TAGS.map((tag) => (
+            <div
+              key={tag.label}
+              style={{ top: tag.top, right: tag.right }}
+              className="absolute rounded-[4px] border border-line bg-surface px-3 py-1 text-[11px] font-mono text-ink-muted"
+            >
+              {tag.label}
+            </div>
+          ))}
+        </div>
+
+        {/* Main Hero Content */}
+        <div className="relative z-10 flex-1 flex items-center">
+          <div className="w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
+            <div className="max-w-2xl md:max-w-[52%] space-y-6 text-left">
+              <h1
+                className="mw-load-stagger font-sans font-medium tracking-[-0.03em] leading-[1.03]"
+                style={{ fontSize: 'clamp(2.5rem, 6vw, 5.75rem)', '--stagger-delay': '80ms' }}
+              >
+                <span className="block text-ink">Track Every Mandi.</span>
+                <span className="block text-accent">Predict Every Price.</span>
+              </h1>
+
+              <p
+                className="mw-load-stagger text-base sm:text-lg text-ink-muted max-w-lg leading-relaxed"
+                style={{ '--stagger-delay': '160ms' }}
+              >
+                Live mandi prices, price alerts and ML-powered 7/14-day forecasts for the
+                vegetables you buy and sell.
+              </p>
+
+              <div
+                className="mw-load-stagger flex flex-wrap items-center gap-3.5 pt-2"
+                style={{ '--stagger-delay': '240ms' }}
+              >
+                <Link
+                  to="/login"
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-[4px] bg-accent text-accent-fg hover:bg-accent-hover text-sm font-medium transition-colors"
+                >
+                  <span>Get Started</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
+
+                <Link
+                  to="/register"
+                  className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-[4px] border border-line bg-surface text-ink hover:bg-surface-elevated hover:border-line-strong text-sm font-medium transition-colors"
+                >
+                  Create account
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom caption strip + cross-fading active vegetable sample chip */}
+        <div className="relative z-10 w-full">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pb-7 pt-2 flex flex-wrap items-center justify-between gap-4">
+            <p
+              className="mw-load-stagger text-[11px] font-mono uppercase tracking-[0.2em] text-ink-muted"
+              style={{ '--stagger-delay': '320ms' }}
+            >
+              LIVE MANDI PRICES · ML FORECASTS · PRICE ALERTS
+            </p>
+
+            <div
+              key={activeShape.id}
+              className="inline-flex items-center gap-2.5 rounded-[4px] border border-line bg-surface px-3.5 py-1.5 text-xs font-mono tabular-nums animate-page-in"
+            >
+              <span className="text-ink font-medium">{activeShape.label}</span>
+              <span className="text-ink-muted">·</span>
+              <span className="text-ink">{activeShape.samplePrice}</span>
+              <span className={activeShape.up ? 'text-up' : 'text-down'}>
+                {activeShape.up ? '▲ +' : '▼ -'}
+                {activeShape.sampleDelta}
+              </span>
+              <span className="text-[10px] uppercase tracking-wider text-ink-muted border-l border-line pl-2">
+                Sample data
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Extended Sections */}
+      <main className="relative z-10 flex-1">
+        <PriceTickerStrip />
+        <TrackMandiSection />
+        <PredictForecastSection />
+        <AlertDemoSection />
+        <HowItWorksSection />
+        <StatsAndPersonasSection />
+        <CommodityExplorerSection />
+        <FaqAndCtaSection showFaq={false} />
+      </main>
+
+      {/* Minimal Footer */}
+      <footer className="relative z-10 border-t border-line bg-surface-subtle py-7">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 text-xs font-mono text-ink-muted">
+          © 2026 Vignesh Suvarna
+        </div>
+      </footer>
+    </div>
+  );
+}
 </file>
 
 <file path="frontend/src/utils/formatters.js">
@@ -18190,240 +18190,6 @@ export default function AppLayout({ children }) {
         </PageTransition>
       </div>
     </div>
-  );
-}
-</file>
-
-<file path="frontend/src/pages/LoginPage.jsx">
-import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { motion, useReducedMotion } from 'motion/react';
-import { AlertTriangle, Mail, ShieldCheck, User } from 'lucide-react';
-import AuthShell from '../components/AuthShell';
-import { Button, Card, Input, PasswordInput, useToast } from '../components/ui';
-import { useAuth } from '../context/AuthContext';
-import { SPRINGS, errorShake } from '../lib/motion';
-
-const DASHBOARD_OPTIONS = [
-  {
-    value: 'user',
-    label: 'User Dashboard',
-    icon: User,
-    redirectTo: '/dashboard',
-  },
-  {
-    value: 'admin',
-    label: 'Admin Dashboard',
-    icon: ShieldCheck,
-    redirectTo: '/admin/dashboard',
-  },
-];
-
-export default function LoginPage() {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const { login, logout } = useAuth();
-  const { toast } = useToast();
-  const prefersReduced = useReducedMotion();
-
-  const [selectedDashboard, setSelectedDashboard] = useState('user');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [fieldErrors, setFieldErrors] = useState({});
-  const [error, setError] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const [shakeKey, setShakeKey] = useState(0);
-
-  const isAdminPortal = selectedDashboard === 'admin';
-
-  const validate = () => {
-    const errs = {};
-    if (!email.trim() || !/\S+@\S+\.\S+/.test(email)) {
-      errs.email = 'Enter a valid email address.';
-    }
-    if (!password) {
-      errs.password = 'Password is required.';
-    }
-    setFieldErrors(errs);
-    if (Object.keys(errs).length > 0) {
-      setShakeKey((k) => k + 1);
-      return false;
-    }
-    return true;
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
-    if (!validate()) return;
-
-    setSubmitting(true);
-    try {
-      const res = await login({ email: email.trim(), password });
-      const loggedInUser = res?.user || res;
-
-      if (isAdminPortal) {
-        if (loggedInUser?.role !== 'admin') {
-          logout?.();
-          setError('This account does not have admin access. Switch to User Dashboard to sign in.');
-          setShakeKey((k) => k + 1);
-          return;
-        }
-        toast({ message: 'Signed in to Admin Dashboard', tone: 'success' });
-        navigate('/admin/dashboard', { replace: true });
-        return;
-      }
-
-      toast({ message: 'Signed in successfully', tone: 'success' });
-      const from = location.state?.from?.pathname;
-      const target =
-        from && from !== '/' && from !== '/welcome' && !from.startsWith('/admin')
-          ? from
-          : '/dashboard';
-      navigate(target, { replace: true });
-    } catch (err) {
-      setError(err.response?.data?.message || 'Invalid email or password.');
-      setShakeKey((k) => k + 1);
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  return (
-    <AuthShell
-      title={isAdminPortal ? 'Admin Sign In' : 'Welcome back'}
-      subtitle={
-        isAdminPortal
-          ? 'Sign in to manage users, live feeds, and mandi datasets.'
-          : 'Sign in to track daily mandi prices and ML forecasts.'
-      }
-    >
-      <Card padding="p-6 sm:p-7" className="text-left">
-        {/* User / Admin Dashboard Switcher */}
-        <div className="mb-5 space-y-1.5">
-          <span className="block text-xs font-medium uppercase tracking-wide text-ink-muted">
-            Select Dashboard
-          </span>
-          <div
-            role="tablist"
-            aria-label="Select login dashboard"
-            className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-surface-subtle p-1"
-          >
-            {DASHBOARD_OPTIONS.map((opt) => {
-              const Icon = opt.icon;
-              const active = selectedDashboard === opt.value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => {
-                    setSelectedDashboard(opt.value);
-                    setError('');
-                  }}
-                  className={`relative min-h-[40px] rounded-lg px-3 py-2 text-xs font-medium transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 ${
-                    active ? 'text-ink' : 'text-ink-muted hover:text-ink'
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="login-dashboard-pill"
-                      transition={prefersReduced ? { duration: 0 } : SPRINGS.snappy}
-                      aria-hidden="true"
-                      className="absolute inset-0 rounded-lg bg-surface border border-line shadow-sm"
-                    />
-                  )}
-                  <span className="relative z-10 inline-flex items-center gap-1.5">
-                    <Icon
-                      className={`w-3.5 h-3.5 ${active ? 'text-accent' : ''}`}
-                      aria-hidden="true"
-                    />
-                    {opt.label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {error && (
-          <motion.div
-            key={`err-${shakeKey}`}
-            animate={prefersReduced ? undefined : errorShake}
-            role="alert"
-            className="mb-5 rounded-xl border border-down/30 bg-down-soft px-3.5 py-2.5 text-xs text-down flex items-center gap-2.5"
-          >
-            <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>{error}</span>
-          </motion.div>
-        )}
-
-        <motion.form
-          key={shakeKey > 0 && Object.keys(fieldErrors).length > 0 ? `shake-${shakeKey}` : 'form'}
-          animate={
-            shakeKey > 0 && Object.keys(fieldErrors).length > 0 && !prefersReduced
-              ? errorShake
-              : undefined
-          }
-          onSubmit={handleSubmit}
-          noValidate
-          className="space-y-4"
-        >
-          <Input
-            label="Email"
-            type="email"
-            icon={Mail}
-            autoComplete="email"
-            required
-            placeholder={isAdminPortal ? 'admin@example.com' : 'you@example.com'}
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: '' }));
-            }}
-            error={fieldErrors.email}
-          />
-
-          <div className="space-y-1.5">
-            <PasswordInput
-              label="Password"
-              autoComplete="current-password"
-              required
-              placeholder="Enter your password"
-              value={password}
-              onChange={(e) => {
-                setPassword(e.target.value);
-                if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: '' }));
-              }}
-              error={fieldErrors.password}
-            />
-            <div className="flex justify-end">
-              <Link to="/forgot-password" className="text-xs text-accent hover:underline">
-                Forgot password?
-              </Link>
-            </div>
-          </div>
-
-          <Button type="submit" loading={submitting} size="lg" className="w-full">
-            {submitting
-              ? 'Signing in...'
-              : isAdminPortal
-                ? 'Sign In to Admin Dashboard'
-                : 'Sign In to User Dashboard'}
-          </Button>
-        </motion.form>
-
-        {!isAdminPortal && (
-          <p className="mt-5 text-xs text-ink-muted text-center">
-            Don&apos;t have an account?{' '}
-            <Link to="/register" className="text-accent font-medium hover:underline">
-              Create an account
-            </Link>
-          </p>
-        )}
-      </Card>
-    </AuthShell>
   );
 }
 </file>
@@ -21271,6 +21037,473 @@ export default function DashboardPage() {
         </Stagger>
       )}
     </div>
+  );
+}
+</file>
+
+<file path="frontend/src/pages/LoginPage.jsx">
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { motion, useReducedMotion } from 'motion/react';
+import {
+  AlertTriangle,
+  Clock,
+  Lock,
+  Mail,
+  RefreshCw,
+  ShieldAlert,
+  ShieldCheck,
+  User,
+} from 'lucide-react';
+import AuthShell from '../components/AuthShell';
+import { Button, Card, Input, PasswordInput, useToast } from '../components/ui';
+import { useAuth } from '../context/AuthContext';
+import { SPRINGS, errorShake } from '../lib/motion';
+
+const DASHBOARD_OPTIONS = [
+  {
+    value: 'user',
+    label: 'User Dashboard',
+    icon: User,
+    redirectTo: '/dashboard',
+  },
+  {
+    value: 'admin',
+    label: 'Admin Dashboard',
+    icon: ShieldCheck,
+    redirectTo: '/admin/dashboard',
+  },
+];
+
+const MAX_FAILED_ATTEMPTS = 5;
+const CAPTCHA_THRESHOLD = 2;
+const LOCKOUT_SECONDS = 30;
+const LOCKOUT_STORAGE_KEY = 'mw_login_security_state';
+
+function createChallenge() {
+  const a = Math.floor(Math.random() * 8) + 2; // 2..9
+  const b = Math.floor(Math.random() * 8) + 1; // 1..8
+  return { a, b, answer: a + b };
+}
+
+function readSecurityState() {
+  try {
+    const raw = sessionStorage.getItem(LOCKOUT_STORAGE_KEY);
+    if (!raw) return { attempts: 0, lockedUntil: 0 };
+    const parsed = JSON.parse(raw);
+    return {
+      attempts: Number(parsed?.attempts) || 0,
+      lockedUntil: Number(parsed?.lockedUntil) || 0,
+    };
+  } catch {
+    return { attempts: 0, lockedUntil: 0 };
+  }
+}
+
+function writeSecurityState(state) {
+  try {
+    sessionStorage.setItem(LOCKOUT_STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // ignore storage restrictions
+  }
+}
+
+function isSafeInternalPath(path) {
+  return typeof path === 'string' && path.startsWith('/') && !path.startsWith('//');
+}
+
+export default function LoginPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { user, loading: authLoading, login, logout } = useAuth();
+  const { toast } = useToast();
+  const prefersReduced = useReducedMotion();
+
+  const [selectedDashboard, setSelectedDashboard] = useState('user');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [capsLockOn, setCapsLockOn] = useState(false);
+
+  const [securityState, setSecurityState] = useState(() => readSecurityState());
+  const [secondsLeft, setSecondsLeft] = useState(() => {
+    const { lockedUntil } = readSecurityState();
+    return lockedUntil > Date.now() ? Math.ceil((lockedUntil - Date.now()) / 1000) : 0;
+  });
+
+  const [challenge, setChallenge] = useState(() => createChallenge());
+  const [captchaInput, setCaptchaInput] = useState('');
+
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [shakeKey, setShakeKey] = useState(0);
+
+  const isAdminPortal = selectedDashboard === 'admin';
+  const isLockedOut = secondsLeft > 0;
+  const requiresCaptcha = securityState.attempts >= CAPTCHA_THRESHOLD;
+
+  // If already signed in, never show /login—replace history entry with dashboard
+  useEffect(() => {
+    if (authLoading || !user || submitting) return;
+    const defaultDest = user.role === 'admin' ? '/admin/dashboard' : '/dashboard';
+    navigate(defaultDest, { replace: true });
+  }, [user, authLoading, submitting, navigate]);
+
+  // Countdown timer for temporary brute-force lockout
+  useEffect(() => {
+    if (secondsLeft <= 0) return;
+    const timer = setInterval(() => {
+      const remaining = Math.ceil((securityState.lockedUntil - Date.now()) / 1000);
+      if (remaining <= 0) {
+        const reset = { attempts: 0, lockedUntil: 0 };
+        setSecurityState(reset);
+        writeSecurityState(reset);
+        setSecondsLeft(0);
+        setCaptchaInput('');
+        setChallenge(createChallenge());
+      } else {
+        setSecondsLeft(remaining);
+      }
+    }, 500);
+    return () => clearInterval(timer);
+  }, [secondsLeft, securityState.lockedUntil]);
+
+  const recordFailedAttempt = (customMessage) => {
+    const nextAttempts = securityState.attempts + 1;
+    if (nextAttempts >= MAX_FAILED_ATTEMPTS) {
+      const lockedUntil = Date.now() + LOCKOUT_SECONDS * 1000;
+      const nextState = { attempts: nextAttempts, lockedUntil };
+      setSecurityState(nextState);
+      writeSecurityState(nextState);
+      setSecondsLeft(LOCKOUT_SECONDS);
+      setError(`Too many failed attempts. Sign-in is locked for ${LOCKOUT_SECONDS} seconds.`);
+    } else {
+      const nextState = { attempts: nextAttempts, lockedUntil: 0 };
+      setSecurityState(nextState);
+      writeSecurityState(nextState);
+      const remainingTries = MAX_FAILED_ATTEMPTS - nextAttempts;
+      setError(
+        `${customMessage} (${remainingTries} ${remainingTries === 1 ? 'attempt' : 'attempts'} remaining before temporary lockout.)`
+      );
+      if (nextAttempts >= CAPTCHA_THRESHOLD) {
+        setChallenge(createChallenge());
+        setCaptchaInput('');
+      }
+    }
+    setShakeKey((k) => k + 1);
+  };
+
+  const clearSecurityState = () => {
+    const clean = { attempts: 0, lockedUntil: 0 };
+    setSecurityState(clean);
+    writeSecurityState(clean);
+    setSecondsLeft(0);
+    setCaptchaInput('');
+  };
+
+  const handlePasswordKeyEvent = (e) => {
+    if (typeof e.getModifierState === 'function') {
+      setCapsLockOn(e.getModifierState('CapsLock'));
+    }
+  };
+
+  const validate = () => {
+    const errs = {};
+    const cleanEmail = email.trim().toLowerCase();
+
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || cleanEmail.length > 254) {
+      errs.email = 'Enter a valid email address.';
+    }
+    if (!password) {
+      errs.password = 'Password is required.';
+    } else if (password.length < 6 || password.length > 128) {
+      errs.password = 'Password must be between 6 and 128 characters.';
+    }
+    if (requiresCaptcha) {
+      const parsed = Number(captchaInput.trim());
+      if (!captchaInput.trim() || !Number.isFinite(parsed) || parsed !== challenge.answer) {
+        errs.captcha = 'Incorrect security check answer.';
+        setChallenge(createChallenge());
+        setCaptchaInput('');
+      }
+    }
+
+    setFieldErrors(errs);
+    if (Object.keys(errs).length > 0) {
+      setShakeKey((k) => k + 1);
+      return false;
+    }
+    return true;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (isLockedOut || submitting) return;
+
+    setError('');
+    if (!validate()) return;
+
+    setSubmitting(true);
+    try {
+      const normalizedEmail = email.trim().toLowerCase();
+      const res = await login({ email: normalizedEmail, password });
+      const loggedInUser = res?.user || res;
+
+      if (isAdminPortal) {
+        if (loggedInUser?.role !== 'admin') {
+          logout?.();
+          recordFailedAttempt('Access denied for Admin Dashboard.');
+          return;
+        }
+        clearSecurityState();
+        toast({ message: 'Signed in to Admin Dashboard', tone: 'success' });
+        navigate('/admin/dashboard', { replace: true });
+        return;
+      }
+
+      clearSecurityState();
+      toast({ message: 'Signed in successfully', tone: 'success' });
+      const from = location.state?.from?.pathname;
+      const target =
+        isSafeInternalPath(from) &&
+        from !== '/' &&
+        from !== '/welcome' &&
+        from !== '/login' &&
+        !from.startsWith('/admin')
+          ? from
+          : '/dashboard';
+      navigate(target, { replace: true });
+    } catch (err) {
+      const status = err.response?.status;
+      if (status === 429) {
+        setError('Server rate limit reached. Please wait a moment and try again.');
+        setShakeKey((k) => k + 1);
+      } else {
+        recordFailedAttempt('Invalid email or password.');
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (authLoading || user) {
+    return null;
+  }
+
+  return (
+    <AuthShell
+      title={isAdminPortal ? 'Admin Sign In' : 'Welcome back'}
+      subtitle={
+        isAdminPortal
+          ? 'Sign in to manage users, live feeds, and mandi datasets.'
+          : 'Sign in to track daily mandi prices and ML forecasts.'
+      }
+    >
+      <Card padding="p-6 sm:p-7" className="text-left">
+        {/* User / Admin Dashboard Switcher */}
+        <div className="mb-5 space-y-1.5">
+          <span className="block text-xs font-medium uppercase tracking-wide text-ink-muted">
+            Select Dashboard
+          </span>
+          <div
+            role="tablist"
+            aria-label="Select login dashboard"
+            className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-surface-subtle p-1"
+          >
+            {DASHBOARD_OPTIONS.map((opt) => {
+              const Icon = opt.icon;
+              const active = selectedDashboard === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    setSelectedDashboard(opt.value);
+                    setError('');
+                  }}
+                  className={`relative min-h-[40px] rounded-lg px-3 py-2 text-xs font-medium transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 ${
+                    active ? 'text-ink' : 'text-ink-muted hover:text-ink'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="login-dashboard-pill"
+                      transition={prefersReduced ? { duration: 0 } : SPRINGS.snappy}
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-lg bg-surface border border-line shadow-sm"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    <Icon
+                      className={`w-3.5 h-3.5 ${active ? 'text-accent' : ''}`}
+                      aria-hidden="true"
+                    />
+                    {opt.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Lockout Banner */}
+        {isLockedOut && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="mb-5 rounded-xl border border-warn/40 bg-warn-soft px-3.5 py-3 text-xs text-warn flex items-center gap-2.5"
+          >
+            <Clock className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>
+              Account sign-in temporarily locked for security. Try again in{' '}
+              <strong className="font-mono tabular-nums">{secondsLeft}s</strong>.
+            </span>
+          </div>
+        )}
+
+        {/* Error Banner */}
+        {error && !isLockedOut && (
+          <motion.div
+            key={`err-${shakeKey}`}
+            animate={prefersReduced ? undefined : errorShake}
+            role="alert"
+            className="mb-5 rounded-xl border border-down/30 bg-down-soft px-3.5 py-2.5 text-xs text-down flex items-center gap-2.5"
+          >
+            <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{error}</span>
+          </motion.div>
+        )}
+
+        <motion.form
+          key={shakeKey > 0 && Object.keys(fieldErrors).length > 0 ? `shake-${shakeKey}` : 'form'}
+          animate={
+            shakeKey > 0 && Object.keys(fieldErrors).length > 0 && !prefersReduced
+              ? errorShake
+              : undefined
+          }
+          onSubmit={handleSubmit}
+          noValidate
+          className="space-y-4"
+        >
+          <Input
+            label="Email"
+            type="email"
+            icon={Mail}
+            autoComplete="email"
+            maxLength={254}
+            required
+            disabled={isLockedOut}
+            placeholder={isAdminPortal ? 'admin@example.com' : 'you@example.com'}
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: '' }));
+            }}
+            error={fieldErrors.email}
+          />
+
+          <div className="space-y-1.5">
+            <PasswordInput
+              label="Password"
+              autoComplete="current-password"
+              maxLength={128}
+              required
+              disabled={isLockedOut}
+              placeholder="Enter your password"
+              value={password}
+              onKeyDown={handlePasswordKeyEvent}
+              onKeyUp={handlePasswordKeyEvent}
+              onBlur={() => setCapsLockOn(false)}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: '' }));
+              }}
+              error={fieldErrors.password}
+            />
+
+            <div className="flex items-center justify-between gap-2">
+              {capsLockOn ? (
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-warn">
+                  <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
+                  Caps Lock is on
+                </span>
+              ) : (
+                <span />
+              )}
+              <Link to="/forgot-password" className="text-xs text-accent hover:underline">
+                Forgot password?
+              </Link>
+            </div>
+          </div>
+
+          {/* Human Verification Challenge after repeated failed attempts */}
+          {requiresCaptcha && !isLockedOut && (
+            <div className="rounded-xl border border-line-strong bg-surface-subtle p-3.5 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-ink-muted">
+                  Security Check · Solve {challenge.a} + {challenge.b}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setChallenge(createChallenge());
+                    setCaptchaInput('');
+                  }}
+                  aria-label="Refresh security challenge"
+                  className="p-1 rounded-md text-ink-muted hover:text-ink hover:bg-surface-elevated transition-colors cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
+              <Input
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder={`What is ${challenge.a} + ${challenge.b}?`}
+                value={captchaInput}
+                onChange={(e) => {
+                  setCaptchaInput(e.target.value);
+                  if (fieldErrors.captcha) setFieldErrors((p) => ({ ...p, captcha: '' }));
+                }}
+                error={fieldErrors.captcha}
+              />
+            </div>
+          )}
+
+          <Button
+            type="submit"
+            loading={submitting}
+            disabled={isLockedOut}
+            size="lg"
+            className="w-full"
+          >
+            {isLockedOut
+              ? `Locked (${secondsLeft}s)`
+              : submitting
+                ? 'Signing in...'
+                : isAdminPortal
+                  ? 'Sign In to Admin Dashboard'
+                  : 'Sign In to User Dashboard'}
+          </Button>
+        </motion.form>
+
+        <div className="mt-4 pt-3.5 border-t border-line flex items-center justify-center gap-1.5 text-[11px] text-ink-muted">
+          <Lock className="w-3 h-3 text-accent shrink-0" aria-hidden="true" />
+          <span>Protected session · Brute-force &amp; redirect safeguards active</span>
+        </div>
+
+        {!isAdminPortal && (
+          <p className="mt-4 text-xs text-ink-muted text-center">
+            Don&apos;t have an account?{' '}
+            <Link to="/register" className="text-accent font-medium hover:underline">
+              Create an account
+            </Link>
+          </p>
+        )}
+      </Card>
+    </AuthShell>
   );
 }
 </file>
