@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
@@ -39,25 +39,19 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
   const location = useLocation();
 
   const isDrawerOpen = typeof setSidebarOpen === 'function' ? sidebarOpen : internalSidebarOpen;
-  const updateDrawerOpen = useCallback(
-    (next) => {
-      if (typeof setSidebarOpen === 'function') {
-        setSidebarOpen(next);
-      } else {
-        setInternalSidebarOpen(next);
-      }
-    },
-    [setSidebarOpen]
-  );
+  const updateDrawerOpen = (next) => {
+    if (typeof setSidebarOpen === 'function') {
+      setSidebarOpen(next);
+    } else {
+      setInternalSidebarOpen(next);
+    }
+  };
 
-  const navRouteKey = `${location.pathname}${location.hash}`;
-  const [prevNavRouteKey, setPrevNavRouteKey] = useState(navRouteKey);
-  if (navRouteKey !== prevNavRouteKey) {
-    setPrevNavRouteKey(navRouteKey);
+  useEffect(() => {
     if (typeof setSidebarOpen !== 'function') {
       setInternalSidebarOpen(false);
     }
-  }
+  }, [location.pathname, location.hash, setSidebarOpen]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -116,7 +110,7 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleEsc);
     };
-  }, [menuOpen, notifOpen, isDrawerOpen, updateDrawerOpen]);
+  }, [menuOpen, notifOpen, isDrawerOpen]);
 
   const toggleNotifDropdown = async () => {
     const next = !notifOpen;
@@ -168,6 +162,7 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
 
   const headerHeightClass = scrolled ? 'h-12' : 'h-14';
   const sidebarTopClass = scrolled ? 'sm:top-12' : 'sm:top-14';
+  const logoDestination = user ? '/dashboard' : '/welcome';
 
   return (
     <>
@@ -175,8 +170,8 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
       <header
         className={`sticky top-0 z-30 border-b transition-all duration-200 theme-transition ${
           scrolled
-            ? 'border-line-strong bg-bg'
-            : 'border-line bg-bg'
+            ? 'border-line-strong bg-bg/92 backdrop-blur-xl shadow-card'
+            : 'border-line bg-bg/85 backdrop-blur-md'
         }`}
       >
         <div
@@ -206,7 +201,7 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
             )}
 
             <Link
-              to="/welcome"
+              to={logoDestination}
               className="flex items-center gap-2.5 text-ink font-semibold tracking-tight group"
             >
               <motion.span
@@ -368,7 +363,7 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
                   <Avatar
                     name={user.name}
                     src={user.avatar}
-                    color="#52525b"
+                    color={user.avatarColor}
                     size="sm"
                   />
                   <span className="hidden md:inline text-xs font-medium text-ink max-w-[120px] truncate">
@@ -482,7 +477,7 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
               transition={{ duration: DURATIONS.fast }}
               onClick={() => updateDrawerOpen(false)}
               aria-hidden="true"
-              className="sm:hidden fixed inset-0 z-40 bg-black/40"
+              className="sm:hidden fixed inset-0 z-40 bg-black/40 backdrop-blur-[1px]"
             />
 
             <motion.aside
@@ -492,12 +487,12 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
               animate={prefersReduced ? { opacity: 1 } : { x: 0 }}
               exit={prefersReduced ? { opacity: 0 } : { x: '-100%' }}
               transition={prefersReduced ? { duration: 0.12 } : SPRINGS.snappy}
-              className={`fixed top-0 left-0 bottom-0 w-64 z-50 sm:z-20 border-r border-line bg-surface shadow-elevated sm:shadow-none flex flex-col justify-between transition-[top] duration-200 ${sidebarTopClass}`}
+              className={`fixed top-0 left-0 bottom-0 w-64 z-50 sm:z-20 border-r border-line bg-surface/95 backdrop-blur-xl shadow-elevated sm:shadow-none flex flex-col justify-between transition-[top] duration-200 ${sidebarTopClass}`}
             >
               <div>
                 <div className="sm:hidden h-14 px-4 border-b border-line flex items-center justify-between">
                   <Link
-                    to="/welcome"
+                    to={logoDestination}
                     onClick={() => updateDrawerOpen(false)}
                     className="flex items-center gap-2.5 text-ink font-semibold tracking-tight"
                   >
@@ -570,7 +565,7 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
       {user && (
         <nav
           aria-label="Mobile navigation"
-          className="sm:hidden fixed bottom-0 inset-x-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]"
+          className="sm:hidden fixed bottom-0 inset-x-0 z-30 border-t border-line bg-surface/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)]"
         >
           <div className="grid grid-cols-4 h-16 px-1">
             <NavLink
