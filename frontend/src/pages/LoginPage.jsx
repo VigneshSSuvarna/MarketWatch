@@ -555,7 +555,11 @@ export default function LoginPage() {
         {!isAdminPortal && (
           <p className="mt-4 text-xs text-ink-muted text-center">
             Don&apos;t have an account?{' '}
-            <Link to="/register" className="text-accent font-medium hover:underline">
+            <Link
+              to="/register?from=landing"
+              state={{ fromLanding: true }}
+              className="text-accent font-medium hover:underline"
+            >
               Create an account
             </Link>
           </p>
