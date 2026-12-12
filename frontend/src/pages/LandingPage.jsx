@@ -31,31 +31,6 @@ export default function LandingPage() {
   const lastScrollY = useRef(0);
 
   useEffect(() => {
-    try {
-      window.history.replaceState(
-        null,
-        '',
-        `${window.location.pathname}${window.location.search}`
-      );
-    } catch {
-      // ignore history restrictions
-    }
-
-    const handlePopState = () => {
-      if (window.location.pathname === '/' || window.location.pathname === '/welcome') {
-        try {
-          window.history.replaceState(null, '', window.location.pathname);
-        } catch {
-          // ignore history restrictions
-        }
-      }
-    };
-
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
-
-  useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY || 0;
       const maxScroll = Math.max(
@@ -145,7 +120,7 @@ export default function LandingPage() {
               </button>
 
               <Link
-                to="/login"
+                to="/login?from=landing"
                 state={{ fromLanding: true }}
                 className="inline-flex items-center gap-1.5 h-9 px-4 rounded-[4px] bg-surface border border-line hover:bg-surface-elevated hover:border-line-strong text-ink text-xs sm:text-sm font-medium transition-colors"
               >
@@ -208,7 +183,7 @@ export default function LandingPage() {
                 style={{ '--stagger-delay': '120ms' }}
               >
                 <Link
-                  to="/login"
+                  to="/login?from=landing"
                   state={{ fromLanding: true }}
                   className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-[4px] bg-accent text-accent-fg hover:bg-accent-hover text-sm font-medium transition-colors"
                 >
