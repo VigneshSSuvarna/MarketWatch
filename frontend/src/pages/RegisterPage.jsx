@@ -227,7 +227,11 @@ export default function RegisterPage() {
 
         <p className="mt-4 text-xs text-ink-muted text-center">
           Already have an account?{' '}
-          <Link to="/login" className="text-accent font-medium hover:underline">
+          <Link
+            to={allowLandingView ? '/login?from=landing' : '/login'}
+            state={allowLandingView ? { fromLanding: true } : undefined}
+            className="text-accent font-medium hover:underline"
+          >
             Sign in
           </Link>
         </p>
