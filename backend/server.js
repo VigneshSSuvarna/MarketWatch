@@ -7,6 +7,8 @@ const dotenv = require('dotenv');
 const jwt = require('jsonwebtoken');
 const { Server } = require('socket.io');
 
+dotenv.config();
+
 const connectDB = require('./config/db');
 const User = require('./models/User');
 const authRoutes = require('./routes/authRoutes');
@@ -19,38 +21,54 @@ const feedRoutes = require('./routes/feedRoutes');
 const { evaluateAllActiveAlerts } = require('./services/alertEvaluator');
 const { startLiveFeedScheduler } = require('./services/liveFeedService');
 
-dotenv.config();
 connectDB();
 
 const app = express();
 app.set('trust proxy', 1);
 
-const envOrigins = [process.env.CLIENT_URL, process.env.CLIENT_ORIGIN]
-  .filter(Boolean)
-  .flatMap((val) => val.split(',').map((s) => s.trim()).filter(Boolean));
+const normalizeOrigin = (value) => String(value || '').trim().replace(/\/+$/, '');
 
-const allowedOrigins = [
+const envOrigins = [
+  process.env.CLIENT_URL,
+  process.env.CLIENT_ORIGIN,
+  process.env.CORS_ORIGINS,
+  process.env.ALLOWED_ORIGINS,
+]
+  .filter(Boolean)
+  .flatMap((val) => val.split(',').map(normalizeOrigin).filter(Boolean));
+
+const allowedOrigins = new Set([
   'https://market-watch-zeta-plum.vercel.app',
   'http://localhost:5173',
+  'http://127.0.0.1:5173',
   ...envOrigins,
-];
+]);
 
-const corsOriginHandler = (origin, callback) => {
-  if (!origin || allowedOrigins.includes(origin)) {
-    return callback(null, true);
-  }
-  return callback(new Error('Not allowed by CORS'));
+const vercelPreviewRegex = /^https:\/\/([a-zA-Z0-9-]+\.)*vercel\.app$/;
+
+const isOriginAllowed = (origin) => {
+  if (!origin) return true;
+  const normalized = normalizeOrigin(origin);
+  return allowedOrigins.has(normalized) || vercelPreviewRegex.test(normalized);
+};
+
+const corsOptions = {
+  origin(origin, callback) {
+    if (isOriginAllowed(origin)) {
+      return callback(null, true);
+    }
+    return callback(null, false);
+  },
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  credentials: true,
+  optionsSuccessStatus: 204,
 };
 
 app.use(helmet());
-app.use(
-  cors({
-    origin: corsOriginHandler,
-    allowedHeaders: ['Content-Type', 'Authorization'],
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    credentials: true,
-  })
-);
+app.use(cors(corsOptions));
+app.options('/{*path}', cors(corsOptions));
+
 app.use(express.json({ limit: '512kb' }));
 
 app.get('/api/health', (req, res) => {
@@ -80,7 +98,12 @@ app.use((err, req, res, next) => {
 const httpServer = http.createServer(app);
 const io = new Server(httpServer, {
   cors: {
-    origin: corsOriginHandler,
+    origin(origin, callback) {
+      if (isOriginAllowed(origin)) {
+        return callback(null, true);
+      }
+      return callback(null, false);
+    },
     methods: ['GET', 'POST'],
     credentials: true,
   },
