@@ -41,6 +41,12 @@ const SORT_OPTIONS = [
   { value: 'name_asc', label: 'Name: A to Z' },
 ];
 
+function getItemKey(item) {
+  const id = String(item?.commodityId || item?._id || item?.name || '');
+  const mkt = String(item?.activeMarket || item?.market || '').toLowerCase();
+  return `${id}::${mkt}`;
+}
+
 export default function DashboardPage() {
   const { user, token, updatePreferences } = useAuth();
   const { toast } = useToast();
@@ -50,6 +56,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [lastUpdated, setLastUpdated] = useState(null);
+  const [removingKey, setRemovingKey] = useState('');
 
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
@@ -139,18 +146,54 @@ export default function DashboardPage() {
   };
 
   const handleRemoveAlertForCommodity = async (commodityId, marketName) => {
+    const key = `${String(commodityId)}::${String(marketName || '').toLowerCase()}`;
+    if (removingKey === key) return;
+    setRemovingKey(key);
+
     try {
-      const res = await alertService.getAll();
-      const alerts = res?.alerts || [];
-      const matching = alerts.filter(
-        (a) =>
-          String(a.commodity) === String(commodityId) &&
-          (!marketName || String(a.marketName || '').toLowerCase() === marketName.toLowerCase())
+      let deletedCount = 0;
+      if (token) {
+        const res = await alertService.getAll();
+        const alerts = res?.alerts || [];
+        const matching = alerts.filter((a) => {
+          const alertCommodityId = String(a.commodity?._id || a.commodity || '');
+          const sameCommodity = alertCommodityId === String(commodityId);
+          const sameMarket =
+            !marketName ||
+            !a.marketName ||
+            String(a.marketName).toLowerCase() === String(marketName).toLowerCase();
+          return sameCommodity && sameMarket;
+        });
+
+        if (matching.length > 0) {
+          await Promise.all(matching.map((a) => alertService.remove(a._id)));
+          deletedCount = matching.length;
+        }
+      }
+
+      setCommodities((prev) =>
+        prev.filter((item) => {
+          const itemId = String(item._id || item.commodityId || '');
+          const itemMarket = String(item.activeMarket || item.market || '').toLowerCase();
+          if (itemId !== String(commodityId)) return true;
+          if (marketName && itemMarket && itemMarket !== String(marketName).toLowerCase()) {
+            return true;
+          }
+          return false;
+        })
       );
-      await Promise.all(matching.map((a) => alertService.remove(a._id)));
-      toast({ message: 'Removed matching price alert', tone: 'info' });
+
+      toast({
+        message:
+          deletedCount > 0
+            ? `Removed ${deletedCount} matching alert${deletedCount > 1 ? 's' : ''}`
+            : 'Removed commodity from dashboard view',
+        tone: 'info',
+      });
     } catch {
       toast({ message: 'Could not remove alert', tone: 'error' });
+    } finally {
+      setRemovingKey('');
     }
   };
 
@@ -491,13 +534,17 @@ export default function DashboardPage() {
         </Card>
       ) : (
         <Stagger className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" stagger={0.04}>
-          {commodities.map((item) => (
-            <CommodityCard
-              key={item._id || item.commodityId || item.name}
-              item={item}
-              onRemove={handleRemoveAlertForCommodity}
-            />
-          ))}
+          {commodities.map((item) => {
+            const key = getItemKey(item);
+            return (
+              <CommodityCard
+                key={key}
+                item={item}
+                removing={removingKey === key}
+                onRemove={handleRemoveAlertForCommodity}
+              />
+            );
+          })}
         </Stagger>
       )}
     </div>

@@ -17,7 +17,7 @@ function isGrainCategory(category = '') {
   );
 }
 
-export default function CommodityCard({ item, onRemove }) {
+export default function CommodityCard({ item, onRemove, removing = false }) {
   const prefersReduced = useReducedMotion();
   const [failedUrl, setFailedUrl] = useState('');
 
@@ -36,8 +36,8 @@ export default function CommodityCard({ item, onRemove }) {
     ? Math.max(0, Math.min(100, ((current - low) / (high - low)) * 100))
     : 50;
 
-  const marketLabel = item.activeMarket || item.market;
-  const targetId = item._id || item.commodityId;
+  const marketLabel = item.activeMarket || item.market || '';
+  const targetId = item.commodityId || item._id;
 
   // Flash price green/rose for 600ms if currentPrice changes after refetch
   const prevPriceRef = useRef(current);
@@ -66,6 +66,13 @@ export default function CommodityCard({ item, onRemove }) {
       : flashTone === 'down'
         ? 'text-down'
         : 'text-ink group-hover:text-accent';
+
+  const handleRemoveClick = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!onRemove || !targetId || removing) return;
+    onRemove(targetId, marketLabel);
+  };
 
   return (
     <PressableCard interactive className="h-full">
@@ -193,11 +200,12 @@ export default function CommodityCard({ item, onRemove }) {
           {onRemove && (
             <button
               type="button"
-              onClick={() => onRemove(targetId, marketLabel || '')}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium text-ink-muted hover:text-down hover:bg-down-soft transition-colors cursor-pointer shrink-0"
+              disabled={removing || !targetId}
+              onClick={handleRemoveClick}
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium text-ink-muted hover:text-down hover:bg-down-soft transition-colors cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-              Remove
+              {removing ? 'Removing...' : 'Remove'}
             </button>
           )}
         </div>
