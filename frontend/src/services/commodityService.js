@@ -12,4 +12,8 @@ export const commodityService = {
     const res = await api.get(`/commodities/${id}`, { params });
     return res.data;
   },
+  remove: async (id) => {
+    const res = await api.delete(`/commodities/${id}`);
+    return res.data;
+  },
 };

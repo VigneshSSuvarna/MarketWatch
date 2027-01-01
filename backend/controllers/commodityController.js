@@ -1,5 +1,8 @@
 ﻿const mongoose = require('mongoose');
 const Commodity = require('../models/Commodity');
+const Alert = require('../models/Alert');
+const Notification = require('../models/Notification');
+const User = require('../models/User');
 
 const calcDeltaPercent = (current, previous) => {
   if (!previous || Number(previous) === 0) return 0;
@@ -158,4 +161,34 @@ const getCommodityById = async (req, res) => {
   }
 };
 
-module.exports = { getCommodities, getCommodityById };
+// DELETE /api/commodities/:id
+const deleteCommodity = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({ message: 'Invalid commodity ID' });
+    }
+
+    const deleted = await Commodity.findByIdAndDelete(id);
+    if (!deleted) {
+      return res.status(404).json({ message: 'Commodity not found' });
+    }
+
+    await Promise.all([
+      Alert.deleteMany({ commodity: deleted._id }),
+      Notification.deleteMany({ commodity: deleted._id }),
+      User.updateMany({}, { $pull: { watchlist: { commodity: deleted._id } } }),
+    ]);
+
+    const io = req.app.get('io');
+    if (io) {
+      io.emit('commodity:deleted', { id: String(deleted._id) });
+    }
+
+    return res.json({ message: 'Commodity deleted permanently', id: deleted._id });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to delete commodity', error: err.message });
+  }
+};
+
+module.exports = { getCommodities, getCommodityById, deleteCommodity };
