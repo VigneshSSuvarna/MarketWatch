@@ -14,6 +14,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { commodityService } from '../services/commodityService';
 import { alertService } from '../services/alertService';
+import { profileService } from '../services/profileService';
 import { createAuthenticatedSocket } from '../services/socket';
 import StatCard from '../components/StatCard';
 import CommodityCard from '../components/CommodityCard';
@@ -48,10 +49,13 @@ function getItemKey(item) {
 }
 
 export default function DashboardPage() {
-  const { user, token, updatePreferences } = useAuth();
+  const { user, token, hideCommodity, restoreCommodity } = useAuth();
   const { toast } = useToast();
 
   const [commodities, setCommodities] = useState([]);
+  const [knownNames, setKnownNames] = useState({});
+  const [showHiddenPanel, setShowHiddenPanel] = useState(false);
+  const [restoringId, setRestoringId] = useState('');
   const [filtersMeta, setFiltersMeta] = useState({ categories: [], markets: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -83,6 +87,16 @@ export default function DashboardPage() {
       });
       const list = Array.isArray(data) ? data : data?.commodities || [];
       setCommodities(list);
+      if (list.length > 0) {
+        setKnownNames((prev) => {
+          const next = { ...prev };
+          for (const item of list) {
+            const cid = String(item._id || item.commodityId || '');
+            if (cid && item.name) next[cid] = item.name;
+          }
+          return next;
+        });
+      }
       if (data?.filters) {
         setFiltersMeta({
           categories: data.filters.categories || [],
@@ -138,12 +152,28 @@ export default function DashboardPage() {
     setMarket(nextMarket);
     if (user && nextMarket !== 'All') {
       try {
-        await updatePreferences({ defaultMarket: nextMarket });
+        await profileService.updatePreferences({ defaultMarket: nextMarket });
       } catch {
         // non-blocking preference save
       }
     }
   };
+
+  const hiddenIds = useMemo(
+    () => (user?.hiddenCommodities || []).map((id) => String(id)),
+    [user?.hiddenCommodities]
+  );
+
+  const hiddenIdSet = useMemo(() => new Set(hiddenIds), [hiddenIds]);
+
+  const visibleCommodities = useMemo(
+    () =>
+      commodities.filter((item) => {
+        const itemId = String(item._id || item.commodityId || '');
+        return !hiddenIdSet.has(itemId);
+      }),
+    [commodities, hiddenIdSet]
+  );
 
   const handleRemoveAlertForCommodity = async (commodityId, marketName) => {
     const key = `${String(commodityId)}::${String(marketName || '').toLowerCase()}`;
@@ -171,29 +201,30 @@ export default function DashboardPage() {
         }
       }
 
-      setCommodities((prev) =>
-        prev.filter((item) => {
-          const itemId = String(item._id || item.commodityId || '');
-          const itemMarket = String(item.activeMarket || item.market || '').toLowerCase();
-          if (itemId !== String(commodityId)) return true;
-          if (marketName && itemMarket && itemMarket !== String(marketName).toLowerCase()) {
-            return true;
-          }
-          return false;
-        })
-      );
+      await hideCommodity(String(commodityId));
 
       toast({
-        message:
-          deletedCount > 0
-            ? `Removed ${deletedCount} matching alert${deletedCount > 1 ? 's' : ''}`
-            : 'Removed commodity from dashboard view',
+        message: `Removed crop · ${deletedCount} matching alert${deletedCount === 1 ? '' : 's'} deleted`,
         tone: 'info',
       });
     } catch {
-      toast({ message: 'Could not remove alert', tone: 'error' });
+      toast({ message: 'Could not remove crop. Please try again.', tone: 'error' });
     } finally {
       setRemovingKey('');
+    }
+  };
+
+  const handleRestoreCommodity = async (commodityId) => {
+    if (restoringId === commodityId) return;
+    setRestoringId(commodityId);
+    try {
+      await restoreCommodity(commodityId);
+      const cropName = knownNames[commodityId] || 'Crop';
+      toast({ message: `Restored ${cropName} to dashboard`, tone: 'success' });
+    } catch {
+      toast({ message: 'Could not restore crop. Please try again.', tone: 'error' });
+    } finally {
+      setRestoringId('');
     }
   };
 
@@ -210,7 +241,7 @@ export default function DashboardPage() {
   };
 
   const summary = useMemo(() => {
-    if (!commodities.length) {
+    if (!visibleCommodities.length) {
       return {
         count: 0,
         avgPrice: 0,
@@ -218,24 +249,24 @@ export default function DashboardPage() {
         biggestDip: null,
       };
     }
-    const validPrices = commodities
+    const validPrices = visibleCommodities
       .map((c) => Number(c.currentPrice))
       .filter((n) => Number.isFinite(n) && n > 0);
     const avgPrice = validPrices.length
       ? validPrices.reduce((acc, v) => acc + v, 0) / validPrices.length
       : 0;
 
-    const sortedByDelta = [...commodities].sort(
+    const sortedByDelta = [...visibleCommodities].sort(
       (a, b) => Number(b.deltaPercent || 0) - Number(a.deltaPercent || 0)
     );
 
     return {
-      count: commodities.length,
+      count: visibleCommodities.length,
       avgPrice,
       topGainer: sortedByDelta[0] || null,
       biggestDip: sortedByDelta[sortedByDelta.length - 1] || null,
     };
-  }, [commodities]);
+  }, [visibleCommodities]);
 
   const topGainerId = summary.topGainer?._id || summary.topGainer?.commodityId;
   const biggestDipId = summary.biggestDip?._id || summary.biggestDip?.commodityId;
@@ -315,7 +346,7 @@ export default function DashboardPage() {
 
       {/* Top KPI Row */}
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <StatCardSkeleton />
           <StatCardSkeleton />
           <StatCardSkeleton />
@@ -323,7 +354,7 @@ export default function DashboardPage() {
         </div>
       ) : (
         <Reveal delay={0.03}>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <StatCard
               icon={Layers}
               label="Tracked Commodities"
@@ -364,8 +395,8 @@ export default function DashboardPage() {
         </Reveal>
       )}
 
-      {/* Filter & Controls Toolbar */}
-      <Card padding="p-4" className="space-y-3.5">
+      {/* Filter & Controls Toolbar (sticky on md+ below Navbar) */}
+      <Card padding="p-3.5 sm:p-4" className="space-y-3 md:sticky md:top-14 md:z-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
           <div className="lg:col-span-5">
             <Input
@@ -436,17 +467,56 @@ export default function DashboardPage() {
             })}
           </div>
 
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="inline-flex items-center gap-1.5 pt-2 text-xs font-medium text-accent hover:underline cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-              Reset filters
-            </button>
-          )}
+          <div className="flex items-center gap-3 pt-2">
+            {hiddenIds.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowHiddenPanel((prev) => !prev)}
+                aria-expanded={showHiddenPanel}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-secondary hover:text-ink border border-line rounded-[4px] px-2.5 py-1 bg-surface-subtle cursor-pointer transition-colors"
+              >
+                Removed crops ({hiddenIds.length})
+              </button>
+            )}
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:underline cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                Reset filters
+              </button>
+            )}
+          </div>
         </div>
+
+        {showHiddenPanel && hiddenIds.length > 0 && (
+          <div className="pt-3 border-t border-line space-y-2">
+            <p className="text-[11px] font-mono uppercase tracking-wider text-ink-muted">
+              Removed crops · Restoring brings back the card (not deleted alerts)
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {hiddenIds.map((id) => (
+                <div
+                  key={id}
+                  className="inline-flex items-center gap-2 rounded-[4px] border border-line bg-surface-subtle px-2.5 py-1 text-xs"
+                >
+                  <span className="text-ink font-medium">{knownNames[id] || 'Hidden crop'}</span>
+                  <button
+                    type="button"
+                    disabled={restoringId === id}
+                    onClick={() => handleRestoreCommodity(id)}
+                    className="text-accent hover:underline font-medium cursor-pointer disabled:opacity-50"
+                  >
+                    {restoringId === id ? 'Restoring...' : 'Restore'}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </Card>
 
       {/* Main Content Area */}
@@ -462,7 +532,7 @@ export default function DashboardPage() {
           message={error}
           onRetry={() => fetchCommodities()}
         />
-      ) : commodities.length === 0 ? (
+      ) : visibleCommodities.length === 0 ? (
         <EmptyState
           title="No matching commodities"
           description="No mandi records match your current search or filter selection."
@@ -487,29 +557,33 @@ export default function DashboardPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
-                {commodities.map((item) => {
+                {visibleCommodities.map((item) => {
                   const delta = Number(item.deltaPercent || 0);
                   const tone = delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat';
                   const id = item._id || item.commodityId;
                   return (
                     <tr key={id} className="hover:bg-surface-subtle/60 transition-colors">
-                      <td className="py-3 px-4 font-medium text-ink">
+                      <td className="py-3 px-4 font-medium text-ink max-w-[200px]">
                         <Link
                           to={`/commodities/${id}`}
-                          className="inline-flex items-center gap-3 hover:text-accent"
+                          title={item.name}
+                          className="inline-flex items-center gap-2.5 hover:text-accent max-w-full"
                         >
-                          {item.imageUrl && (
+                          {item.imageUrl ? (
                             <img
                               src={item.imageUrl}
                               alt={item.name}
-                              className="w-9 h-9 rounded-lg object-cover border border-line shrink-0"
+                              className="w-8 h-8 rounded-[4px] object-cover border border-line shrink-0"
                             />
-                          )}
-                          <span>{item.name}</span>
+                          ) : null}
+                          <span className="truncate">{item.name}</span>
                         </Link>
                       </td>
                       <td className="py-3 px-4 text-ink-secondary">{item.category}</td>
-                      <td className="py-3 px-4 text-ink-secondary">
+                      <td
+                        title={item.activeMarket || item.market || ''}
+                        className="py-3 px-4 text-ink-secondary max-w-[160px] truncate"
+                      >
                         {item.activeMarket || item.market || '—'}
                       </td>
                       <td className="py-3 px-4 font-mono font-semibold text-right tabular-nums text-ink">
@@ -518,7 +592,7 @@ export default function DashboardPage() {
                       <td className="py-3 px-4 font-mono text-xs text-ink-muted text-right tabular-nums">
                         {item.periodLow != null && item.periodHigh != null
                           ? `${formatINR(item.periodLow)} – ${formatINR(item.periodHigh)}`
-                          : '—'}
+                          : 'No range data yet'}
                       </td>
                       <td className="py-3 px-4 text-right">
                         <Badge tone={tone} showIcon>
@@ -534,7 +608,7 @@ export default function DashboardPage() {
         </Card>
       ) : (
         <Stagger className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" stagger={0.04}>
-          {commodities.map((item) => {
+          {visibleCommodities.map((item) => {
             const key = getItemKey(item);
             return (
               <CommodityCard

@@ -16,6 +16,7 @@ const {
   forgotPasswordSchema,
   resetPasswordSchema,
   deleteAccountSchema,
+  watchlistSchema,
   validateBody,
 } = require('../utils/validation');
 
@@ -23,7 +24,7 @@ const signToken = (user) =>
   jwt.sign(
     { id: user._id, tokenVersion: Number(user.tokenVersion || 0) },
     process.env.JWT_SECRET,
-    { expiresIn: '7d' }
+    { algorithm: 'HS256', expiresIn: '7d' }
   );
 
 const sanitizeUser = (user) => ({
@@ -51,6 +52,7 @@ const sanitizeUser = (user) => ({
     },
   },
   watchlist: user.watchlist || [],
+  hiddenCommodities: (user.hiddenCommodities || []).map((id) => String(id)),
   lastLoginAt: user.lastLoginAt || null,
   createdAt: user.createdAt,
   updatedAt: user.updatedAt,
@@ -448,8 +450,12 @@ const getWatchlist = async (req, res) => {
 // POST /api/auth/watchlist
 const toggleWatchlist = async (req, res) => {
   try {
-    const { commodityId, market = '' } = req.body;
-    if (!commodityId || !mongoose.isValidObjectId(commodityId)) {
+    const check = validateBody(watchlistSchema, req.body);
+    if (!check.ok) {
+      return res.status(400).json({ message: check.message });
+    }
+    const { commodityId, market } = check.data;
+    if (!mongoose.isValidObjectId(commodityId)) {
       return res.status(400).json({ message: 'Valid commodityId is required' });
     }
 
@@ -483,6 +489,65 @@ const toggleWatchlist = async (req, res) => {
   }
 };
 
+// POST /api/auth/hidden-commodities
+const hideCommodity = async (req, res) => {
+  try {
+    const { commodityId } = req.body || {};
+    if (!commodityId || !mongoose.isValidObjectId(commodityId)) {
+      return res.status(400).json({ message: 'Valid commodityId is required' });
+    }
+
+    const exists = await Commodity.exists({ _id: commodityId });
+    if (!exists) {
+      return res.status(404).json({ message: 'Commodity not found' });
+    }
+
+    const updated = await User.findByIdAndUpdate(
+      req.user._id,
+      { $addToSet: { hiddenCommodities: commodityId } },
+      { new: true }
+    );
+
+    if (!updated) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    return res.json({
+      hiddenCommodities: (updated.hiddenCommodities || []).map((id) => String(id)),
+    });
+  } catch (err) {
+    console.error('Hide commodity error:', err);
+    return res.status(500).json({ message: 'Failed to hide commodity' });
+  }
+};
+
+// DELETE /api/auth/hidden-commodities/:commodityId
+const restoreCommodity = async (req, res) => {
+  try {
+    const { commodityId } = req.params;
+    if (!commodityId || !mongoose.isValidObjectId(commodityId)) {
+      return res.status(400).json({ message: 'Valid commodityId is required' });
+    }
+
+    const updated = await User.findByIdAndUpdate(
+      req.user._id,
+      { $pull: { hiddenCommodities: commodityId } },
+      { new: true }
+    );
+
+    if (!updated) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    return res.json({
+      hiddenCommodities: (updated.hiddenCommodities || []).map((id) => String(id)),
+    });
+  } catch (err) {
+    console.error('Restore commodity error:', err);
+    return res.status(500).json({ message: 'Failed to restore commodity' });
+  }
+};
+
 module.exports = {
   register,
   login,
@@ -498,4 +563,6 @@ module.exports = {
   getAccountStats,
   getWatchlist,
   toggleWatchlist,
+  hideCommodity,
+  restoreCommodity,
 };

@@ -122,14 +122,14 @@ const getCommodityForecast = async (req, res) => {
       );
       return res.json({
         commodityId: commodity._id,
-        fallbackReason: detail || mlErr.message,
+        fallbackReason: 'ML service unavailable',
         ...fallback,
       });
     }
   } catch (err) {
+    console.error('Forecast generation error:', err);
     return res.status(500).json({
       message: 'Failed to generate forecast',
-      error: err.message,
     });
   }
 };

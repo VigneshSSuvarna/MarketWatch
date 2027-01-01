@@ -31,10 +31,10 @@ export default function StatCard({
   const content = (
     <PressableCard interactive={Boolean(to)} className="h-full">
       <Card
-        padding="p-4 sm:p-5"
-        className={`h-full flex flex-col justify-between gap-2.5 text-left theme-transition ${
+        padding="p-3 sm:p-3.5"
+        className={`h-full flex flex-col justify-between gap-1.5 text-left theme-transition ${
           to
-            ? 'transition-all duration-200 hover:border-accent/45 hover:shadow-elevated'
+            ? 'transition-colors duration-150 hover:border-line-strong'
             : ''
         }`}
       >
@@ -46,14 +46,14 @@ export default function StatCard({
             {labelSuffix}
           </div>
           {Icon && (
-            <div className="w-7 h-7 rounded-lg bg-surface-elevated border border-line flex items-center justify-center text-ink-muted shrink-0">
+            <div className="w-6 h-6 rounded-[4px] bg-surface-elevated border border-line flex items-center justify-center text-ink-muted shrink-0">
               <Icon className="w-3.5 h-3.5" aria-hidden="true" />
             </div>
           )}
         </div>
 
-        <div className="flex items-end justify-between gap-3">
-          <p className="text-xl sm:text-2xl font-semibold text-ink font-mono tabular-nums tracking-tight truncate">
+        <div className="flex items-end justify-between gap-2">
+          <p className="text-lg sm:text-xl font-semibold text-ink font-mono tabular-nums tracking-tight truncate">
             {typeof numericValue === 'number' && formatNumeric ? (
               <AnimatedNumber value={numericValue} format={formatNumeric} />
             ) : (

@@ -67,10 +67,18 @@ const importPriceCsv = async (req, res) => {
     let retrainStatus = null;
     if (String(req.query.retrain || '').toLowerCase() === 'true') {
       try {
-        const mlRes = await axios.post(`${ML_BASE_URL}/train`, {}, { timeout: 30000 });
+        const mlRes = await axios.post(
+          `${ML_BASE_URL}/train`,
+          {},
+          {
+            timeout: 30000,
+            headers: { 'X-ML-Admin-Key': process.env.ML_ADMIN_KEY || '' },
+          }
+        );
         retrainStatus = mlRes.data;
       } catch (mlErr) {
-        retrainStatus = { error: mlErr.message };
+        console.error('ML retrain error:', mlErr.message);
+        retrainStatus = { error: 'ML retrain failed' };
       }
     }
 
@@ -88,7 +96,8 @@ const importPriceCsv = async (req, res) => {
       },
     });
   } catch (err) {
-    return res.status(500).json({ message: 'Failed to import CSV', error: err.message });
+    console.error('Import CSV error:', err);
+    return res.status(500).json({ message: 'Failed to import CSV' });
   }
 };
 

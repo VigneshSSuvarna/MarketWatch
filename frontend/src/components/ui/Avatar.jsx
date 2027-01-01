@@ -6,13 +6,11 @@ function getInitials(name) {
 }
 
 const SIZES = {
-  sm: 'w-7 h-7 text-[11px] rounded-lg',
-  md: 'w-10 h-10 text-sm rounded-xl',
-  lg: 'w-14 h-14 text-lg rounded-2xl',
-  xl: 'w-16 h-16 text-xl rounded-2xl',
+  sm: 'w-7 h-7 text-[11px] rounded-[4px]',
+  md: 'w-10 h-10 text-sm rounded-[4px]',
+  lg: 'w-14 h-14 text-lg rounded-[6px]',
+  xl: 'w-16 h-16 text-xl rounded-[6px]',
 };
-
-const NEUTRAL_DEFAULT = '#52525b';
 
 export default function Avatar({
   name = '',

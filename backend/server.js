@@ -2,12 +2,18 @@ const http = require('http');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
 const cron = require('node-cron');
 const dotenv = require('dotenv');
 const jwt = require('jsonwebtoken');
 const { Server } = require('socket.io');
 
 dotenv.config();
+
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+  console.error('FATAL: JWT_SECRET must be set and at least 32 characters long.');
+  process.exit(1);
+}
 
 const connectDB = require('./config/db');
 const User = require('./models/User');
@@ -44,12 +50,22 @@ const allowedOrigins = new Set([
   ...envOrigins,
 ]);
 
-const vercelPreviewRegex = /^https:\/\/([a-zA-Z0-9-]+\.)*vercel\.app$/;
+let vercelPreviewRegex = null;
+const previewPattern =
+  process.env.VERCEL_PREVIEW_REGEX ||
+  '^https://market-watch-zeta-plum-[a-z0-9-]+\\.vercel\\.app$';
+if (previewPattern) {
+  try {
+    vercelPreviewRegex = new RegExp(previewPattern);
+  } catch (err) {
+    console.warn('Invalid VERCEL_PREVIEW_REGEX ignored:', err.message);
+  }
+}
 
 const isOriginAllowed = (origin) => {
   if (!origin) return true;
   const normalized = normalizeOrigin(origin);
-  return allowedOrigins.has(normalized) || vercelPreviewRegex.test(normalized);
+  return allowedOrigins.has(normalized) || Boolean(vercelPreviewRegex?.test(normalized));
 };
 
 const corsOptions = {
@@ -70,6 +86,16 @@ app.use(cors(corsOptions));
 app.options('/{*path}', cors(corsOptions));
 
 app.use(express.json({ limit: '512kb' }));
+
+const generalApiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 300,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: 'Too many requests. Please try again later.' },
+});
+
+app.use('/api', generalApiLimiter);
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', service: 'marketwatch-backend' });
@@ -116,7 +142,7 @@ io.use(async (socket, next) => {
       return next(new Error('Not authorized, token missing'));
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
     const user = await User.findById(decoded.id).select('_id tokenVersion');
     if (!user) {
       return next(new Error('User no longer exists'));

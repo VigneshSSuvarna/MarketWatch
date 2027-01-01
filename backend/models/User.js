@@ -71,6 +71,12 @@ const userSchema = new mongoose.Schema(
       default: () => ({}),
     },
     watchlist: [watchlistItemSchema],
+    hiddenCommodities: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Commodity',
+      },
+    ],
     tokenVersion: { type: Number, default: 0 },
     passwordResetToken: { type: String, default: null },
     passwordResetExpires: { type: Date, default: null },

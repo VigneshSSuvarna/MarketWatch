@@ -133,6 +133,22 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  const hideCommodity = useCallback(async (commodityId) => {
+    const data = await authService.hideCommodity(commodityId);
+    setUser((prev) =>
+      prev ? { ...prev, hiddenCommodities: data.hiddenCommodities || [] } : prev
+    );
+    return data.hiddenCommodities || [];
+  }, []);
+
+  const restoreCommodity = useCallback(async (commodityId) => {
+    const data = await authService.restoreCommodity(commodityId);
+    setUser((prev) =>
+      prev ? { ...prev, hiddenCommodities: data.hiddenCommodities || [] } : prev
+    );
+    return data.hiddenCommodities || [];
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
@@ -146,6 +162,8 @@ export function AuthProvider({ children }) {
         logout,
         updateUser,
         setSession,
+        hideCommodity,
+        restoreCommodity,
       }}
     >
       {children}

@@ -1,4 +1,5 @@
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 const multer = require('multer');
 const { importPriceCsv } = require('../controllers/adminController');
 const { getAdminOverview, getAdminUsers } = require('../controllers/adminOverviewController');
@@ -30,8 +31,16 @@ const handleCsvUpload = (req, res, next) => {
   });
 };
 
+const csvImportLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: 'Too many CSV import requests. Please try again in 15 minutes.' },
+});
+
 router.get('/overview', authMiddleware, adminMiddleware, getAdminOverview);
 router.get('/users', authMiddleware, adminMiddleware, getAdminUsers);
-router.post('/import-csv', authMiddleware, adminMiddleware, handleCsvUpload, importPriceCsv);
+router.post('/import-csv', authMiddleware, adminMiddleware, csvImportLimiter, handleCsvUpload, importPriceCsv);
 
 module.exports = router;

@@ -24,7 +24,11 @@ function getTransporter() {
 async function sendMail({ to, subject, text, html }) {
   const transporter = getTransporter();
   if (!transporter) {
-    console.log(`[MAILER DEV FALLBACK] To: ${to} | Subject: ${subject}\n${text}`);
+    if (process.env.NODE_ENV === 'production') {
+      console.warn(`[MAILER] SMTP not configured; email "${subject}" suppressed in production`);
+    } else {
+      console.log(`[MAILER DEV FALLBACK] To: ${to} | Subject: ${subject}\n${text}`);
+    }
     return { sent: false, fallback: true };
   }
 

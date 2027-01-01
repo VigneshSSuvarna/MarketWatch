@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const Alert = require('../models/Alert');
 const Commodity = require('../models/Commodity');
 const { evaluateAlertsList, findMarketPrice } = require('../services/alertEvaluator');
+const { createAlertSchema, updateAlertSchema, validateBody } = require('../utils/validation');
 
 // GET /api/alerts
 const getAlerts = async (req, res) => {
@@ -18,24 +19,14 @@ const getAlerts = async (req, res) => {
 // POST /api/alerts
 const createAlert = async (req, res) => {
   try {
-    const { commodityId, marketName, condition, targetPrice } = req.body || {};
+    const check = validateBody(createAlertSchema, req.body);
+    if (!check.ok) {
+      return res.status(400).json({ message: check.message });
+    }
+    const { commodityId, marketName: cleanMarket, condition, targetPrice: numericTarget } = check.data;
 
-    if (!commodityId || !mongoose.isValidObjectId(commodityId)) {
+    if (!mongoose.isValidObjectId(commodityId)) {
       return res.status(400).json({ message: 'Valid commodityId is required' });
-    }
-
-    const cleanMarket = String(marketName || '').trim();
-    if (!cleanMarket) {
-      return res.status(400).json({ message: 'marketName is required' });
-    }
-
-    if (condition !== 'above' && condition !== 'below') {
-      return res.status(400).json({ message: 'condition must be "above" or "below"' });
-    }
-
-    const numericTarget = Number(targetPrice);
-    if (!Number.isFinite(numericTarget) || numericTarget < 0) {
-      return res.status(400).json({ message: 'targetPrice must be a non-negative number' });
     }
 
     const commodity = await Commodity.findById(commodityId);
@@ -79,27 +70,21 @@ const updateAlert = async (req, res) => {
       return res.status(404).json({ message: 'Alert not found' });
     }
 
-    const { condition, targetPrice, isActive } = req.body || {};
+    const check = validateBody(updateAlertSchema, req.body);
+    if (!check.ok) {
+      return res.status(400).json({ message: check.message });
+    }
+    const { condition, targetPrice, isActive } = check.data;
 
     if (condition !== undefined) {
-      if (condition !== 'above' && condition !== 'below') {
-        return res.status(400).json({ message: 'condition must be "above" or "below"' });
-      }
       alert.condition = condition;
     }
 
     if (targetPrice !== undefined) {
-      const numericTarget = Number(targetPrice);
-      if (!Number.isFinite(numericTarget) || numericTarget < 0) {
-        return res.status(400).json({ message: 'targetPrice must be a non-negative number' });
-      }
-      alert.targetPrice = numericTarget;
+      alert.targetPrice = targetPrice;
     }
 
     if (isActive !== undefined) {
-      if (typeof isActive !== 'boolean') {
-        return res.status(400).json({ message: 'isActive must be a boolean' });
-      }
       alert.isActive = isActive;
       if (isActive) {
         alert.triggeredAt = null;

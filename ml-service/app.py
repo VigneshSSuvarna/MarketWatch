@@ -1,11 +1,13 @@
 from contextlib import asynccontextmanager
 import glob
+import hmac
 import json
 import logging
+import os
 import threading
 from typing import List, Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -16,6 +18,22 @@ from pipelines.train_models import MODEL_STORE_DIR, REGISTRY_FILE, train_all
 logger = logging.getLogger("marketwatch-ml")
 EXPECTED_MODELS_COUNT = 72
 _training_lock = threading.Lock()
+
+
+def _parse_cors_origins() -> List[str]:
+    raw = os.environ.get("ML_CORS_ORIGINS", "")
+    origins = [o.strip().rstrip("/") for o in raw.split(",") if o.strip()]
+    if origins:
+        return origins
+    return ["http://localhost:5000", "http://127.0.0.1:5000"]
+
+
+def require_ml_admin_key(x_ml_admin_key: Optional[str] = Header(default=None)) -> None:
+    expected = os.environ.get("ML_ADMIN_KEY", "")
+    if not expected:
+        raise HTTPException(status_code=503, detail="ML admin key is not configured")
+    if not x_ml_admin_key or not hmac.compare_digest(x_ml_admin_key, expected):
+        raise HTTPException(status_code=403, detail="Forbidden")
 
 
 def _ensure_models_ready() -> None:
@@ -58,9 +76,9 @@ app = FastAPI(title="MarketWatch ML Service", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=_parse_cors_origins(),
+    allow_methods=["GET", "POST", "HEAD", "OPTIONS"],
+    allow_headers=["Content-Type", "X-ML-Admin-Key"],
 )
 
 
@@ -70,8 +88,8 @@ class HistoryPoint(BaseModel):
 
 
 class PredictRequest(BaseModel):
-    commodity: str = Field(..., min_length=1)
-    market: Optional[str] = None
+    commodity: str = Field(..., min_length=1, max_length=120)
+    market: Optional[str] = Field(default=None, max_length=100)
     horizon: int = Field(default=7, ge=1, le=30)
     history: Optional[List[HistoryPoint]] = None
 
@@ -80,8 +98,9 @@ def _run_training_job() -> dict:
     try:
         registry = train_all()
         return {"status": "trained", "modelsCount": len(registry.get("models", {}))}
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc))
+    except Exception:
+        logger.exception("[train] Model training failed")
+        raise HTTPException(status_code=500, detail="Model training failed")
 
 
 @app.api_route("/health", methods=["GET", "HEAD"])
@@ -94,12 +113,12 @@ def health():
     }
 
 
-@app.post("/train")
+@app.post("/train", dependencies=[Depends(require_ml_admin_key)])
 def trigger_training():
     return _run_training_job()
 
 
-@app.post("/retrain")
+@app.post("/retrain", dependencies=[Depends(require_ml_admin_key)])
 def retrain_models():
     return _run_training_job()
 
@@ -111,8 +130,9 @@ def get_metrics():
     try:
         with open(REGISTRY_FILE, "r", encoding="utf-8") as f:
             return json.load(f)
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc))
+    except Exception:
+        logger.exception("[metrics] Failed to read model registry")
+        raise HTTPException(status_code=500, detail="Failed to load metrics")
 
 
 @app.post("/predict")
@@ -126,7 +146,8 @@ def predict(payload: PredictRequest):
             history=hist_dicts,
         )
         return result
-    except FileNotFoundError as exc:
-        raise HTTPException(status_code=404, detail=str(exc))
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc))
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Model not found for commodity/market")
+    except Exception:
+        logger.exception("[predict] Forecast generation failed")
+        raise HTTPException(status_code=500, detail="Forecast generation failed")

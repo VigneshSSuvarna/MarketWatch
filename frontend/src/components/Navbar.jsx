@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
@@ -39,19 +39,25 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
   const location = useLocation();
 
   const isDrawerOpen = typeof setSidebarOpen === 'function' ? sidebarOpen : internalSidebarOpen;
-  const updateDrawerOpen = (next) => {
-    if (typeof setSidebarOpen === 'function') {
-      setSidebarOpen(next);
-    } else {
-      setInternalSidebarOpen(next);
-    }
-  };
+  const updateDrawerOpen = useCallback(
+    (next) => {
+      if (typeof setSidebarOpen === 'function') {
+        setSidebarOpen(next);
+      } else {
+        setInternalSidebarOpen(next);
+      }
+    },
+    [setSidebarOpen]
+  );
 
-  useEffect(() => {
+  const navRouteKey = `${location.pathname}${location.hash}`;
+  const [prevNavRouteKey, setPrevNavRouteKey] = useState(navRouteKey);
+  if (navRouteKey !== prevNavRouteKey) {
+    setPrevNavRouteKey(navRouteKey);
     if (typeof setSidebarOpen !== 'function') {
       setInternalSidebarOpen(false);
     }
-  }, [location.pathname, location.hash, setSidebarOpen]);
+  }
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -110,7 +116,7 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleEsc);
     };
-  }, [menuOpen, notifOpen, isDrawerOpen]);
+  }, [menuOpen, notifOpen, isDrawerOpen, updateDrawerOpen]);
 
   const toggleNotifDropdown = async () => {
     const next = !notifOpen;

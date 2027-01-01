@@ -3,6 +3,10 @@ const { z } = require('zod');
 const passwordPolicy = z
   .string()
   .min(8, 'Password must be at least 8 characters')
+  .refine(
+    (val) => Buffer.byteLength(val, 'utf8') <= 72,
+    'Password must be 72 bytes or fewer'
+  )
   .regex(/[A-Za-z]/, 'Password must contain at least one letter')
   .regex(/[0-9]/, 'Password must contain at least one number');
 
@@ -78,6 +82,43 @@ const deleteAccountSchema = z.object({
   password: z.string().min(1, 'Password confirmation is required'),
 });
 
+const watchlistSchema = z.object({
+  commodityId: z.string().trim().min(1, 'Valid commodityId is required'),
+  market: z.string().trim().max(100, 'marketName must be 100 characters or less').optional().default(''),
+});
+
+const createAlertSchema = z.object({
+  commodityId: z.string().trim().min(1, 'Valid commodityId is required'),
+  marketName: z
+    .string()
+    .trim()
+    .min(1, 'marketName is required')
+    .max(100, 'marketName must be 100 characters or less'),
+  condition: z.enum(['above', 'below'], {
+    errorMap: () => ({ message: 'condition must be "above" or "below"' }),
+  }),
+  targetPrice: z.coerce
+    .number({ invalid_type_error: 'targetPrice must be a non-negative number' })
+    .finite('targetPrice must be a finite number')
+    .min(0, 'targetPrice must be a non-negative number')
+    .max(10000000, 'targetPrice is too large'),
+});
+
+const updateAlertSchema = z.object({
+  condition: z
+    .enum(['above', 'below'], {
+      errorMap: () => ({ message: 'condition must be "above" or "below"' }),
+    })
+    .optional(),
+  targetPrice: z.coerce
+    .number({ invalid_type_error: 'targetPrice must be a non-negative number' })
+    .finite('targetPrice must be a finite number')
+    .min(0, 'targetPrice must be a non-negative number')
+    .max(10000000, 'targetPrice is too large')
+    .optional(),
+  isActive: z.boolean({ invalid_type_error: 'isActive must be a boolean' }).optional(),
+});
+
 function validateBody(schema, body) {
   const parsed = schema.safeParse(body || {});
   if (!parsed.success) {
@@ -99,5 +140,8 @@ module.exports = {
   forgotPasswordSchema,
   resetPasswordSchema,
   deleteAccountSchema,
+  watchlistSchema,
+  createAlertSchema,
+  updateAlertSchema,
   validateBody,
 };

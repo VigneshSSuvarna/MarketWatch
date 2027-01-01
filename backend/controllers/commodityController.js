@@ -1,4 +1,4 @@
-﻿const mongoose = require('mongoose');
+const mongoose = require('mongoose');
 const Commodity = require('../models/Commodity');
 const Alert = require('../models/Alert');
 const Notification = require('../models/Notification');
@@ -136,7 +136,8 @@ const getCommodities = async (req, res) => {
       },
     });
   } catch (err) {
-    return res.status(500).json({ message: 'Failed to fetch commodities', error: err.message });
+    console.error('Get commodities error:', err);
+    return res.status(500).json({ message: 'Failed to fetch commodities' });
   }
 };
 
@@ -173,7 +174,8 @@ const getCommodityById = async (req, res) => {
       },
     });
   } catch (err) {
-    return res.status(500).json({ message: 'Failed to fetch commodity details', error: err.message });
+    console.error('Get commodity details error:', err);
+    return res.status(500).json({ message: 'Failed to fetch commodity details' });
   }
 };
 
@@ -202,7 +204,10 @@ const deleteCommodity = async (req, res) => {
         : Promise.resolve(),
       Alert.deleteMany({ commodity: deleted._id }),
       Notification.deleteMany({ commodity: deleted._id }),
-      User.updateMany({}, { $pull: { watchlist: { commodity: deleted._id } } }),
+      User.updateMany(
+        {},
+        { $pull: { watchlist: { commodity: deleted._id }, hiddenCommodities: deleted._id } }
+      ),
     ]);
 
     const io = req.app.get('io');
