@@ -22,6 +22,7 @@ import {
   Card,
   EmptyState,
   ErrorState,
+  PageHeader,
   Skeleton,
   StatCardSkeleton,
   Tabs,
@@ -170,39 +171,32 @@ export default function AdminPage() {
   return (
     <div className="space-y-6 text-left">
       {/* Header Strip */}
-      <Reveal className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-5">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl sm:text-[28px] font-semibold tracking-tight text-ink">
-              Admin Dashboard
-            </h1>
-            <Badge tone="accent">{stats?.commoditiesCount ?? 0} Crops</Badge>
-          </div>
-          <p className="text-xs sm:text-sm text-ink-muted">
-            Monitor commodities, mandis, active alerts, live feed syncs, and bulk CSV imports.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <Button
-            variant="secondary"
-            size="sm"
-            loading={syncingFeed}
-            onClick={handleSyncFeed}
-          >
-            <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-            {syncingFeed ? 'Syncing...' : 'Sync Live Feed'}
-          </Button>
-          <Link to="/dashboard" className="relative z-10">
-            <Button variant="ghost" size="sm">
-              View Dashboard →
+      <PageHeader
+        title="Admin Import & Operations"
+        subtitle="Monitor commodities, mandis, active alerts, live feed syncs, and bulk CSV imports."
+        badge={<Badge tone="accent">{stats?.commoditiesCount ?? 0} Crops</Badge>}
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              size="sm"
+              loading={syncingFeed}
+              onClick={handleSyncFeed}
+            >
+              <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+              {syncingFeed ? 'Syncing...' : 'Sync Live Feed'}
             </Button>
-          </Link>
-        </div>
-      </Reveal>
+            <Link to="/dashboard">
+              <Button variant="ghost" size="sm">
+                View Dashboard →
+              </Button>
+            </Link>
+          </>
+        }
+      />
 
       {loadingOverview ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <StatCardSkeleton />
           <StatCardSkeleton />
           <StatCardSkeleton />
@@ -216,7 +210,7 @@ export default function AdminPage() {
         />
       ) : (
         <Reveal delay={0.04}>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <StatCard
               icon={Sprout}
               label="Commodities"
@@ -257,7 +251,6 @@ export default function AdminPage() {
             <Badge tone={syncingFeed ? 'warn' : 'up'}>
               {syncingFeed ? 'Syncing Now' : 'Cron Active · Every 6h'}
             </Badge>
-            <span className="font-mono text-[11px] text-ink-muted"></span>
             <span className="text-ink-muted">· Next run ~{nextRunLabel}</span>
             {lastSyncAt && (
               <span className="text-ink-secondary">
@@ -317,9 +310,9 @@ export default function AdminPage() {
                 className="!py-8"
               />
             ) : (
-              <div className="overflow-x-auto rounded-xl border border-line">
+              <div className="overflow-x-auto max-h-80 rounded-[6px] border border-line">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-surface-subtle border-b border-line text-[11px] uppercase tracking-wider text-ink-muted">
+                  <thead className="sticky top-0 z-10 bg-surface-subtle border-b border-line text-[11px] uppercase tracking-wider text-ink-muted">
                     <tr>
                       <th className="py-2.5 px-3 font-medium">Commodity</th>
                       <th className="py-2.5 px-3 font-medium">Market</th>
@@ -388,7 +381,7 @@ export default function AdminPage() {
                 className="!py-8"
               />
             ) : (
-              <div className="divide-y divide-line rounded-xl border border-line bg-surface-subtle/40">
+              <div className="divide-y divide-line rounded-[6px] border border-line bg-surface-subtle">
                 {overview.recentUsers.map((u) => (
                   <div
                     key={u._id}
@@ -433,10 +426,10 @@ export default function AdminPage() {
                   }
                 }}
                 aria-label="Upload mandi CSV file"
-                className={`rounded-xl border-2 border-dashed p-6 sm:p-8 text-center transition-colors cursor-pointer ${
+                className={`rounded-[6px] border-2 border-dashed p-6 sm:p-8 text-center transition-colors cursor-pointer ${
                   dragActive
                     ? 'border-accent bg-accent-soft'
-                    : 'border-line-strong bg-surface-subtle/60 hover:border-accent/60'
+                    : 'border-line-strong bg-surface-subtle hover:border-accent/60'
                 }`}
               >
                 <input
@@ -449,7 +442,7 @@ export default function AdminPage() {
                 <motion.div
                   animate={dragActive && !prefersReduced ? { y: -3 } : { y: 0 }}
                   transition={SPRINGS.snappy}
-                  className="mx-auto w-11 h-11 rounded-2xl bg-accent-soft border border-accent/25 text-accent flex items-center justify-center mb-3"
+                  className="mx-auto w-11 h-11 rounded-[6px] bg-accent-soft border border-line text-accent flex items-center justify-center mb-3"
                 >
                   <Upload className="w-5 h-5" aria-hidden="true" />
                 </motion.div>
@@ -468,7 +461,7 @@ export default function AdminPage() {
                     initial="hidden"
                     animate="visible"
                     exit="exit"
-                    className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface-elevated px-3.5 py-2.5"
+                    className="flex items-center justify-between gap-3 rounded-[4px] border border-line bg-surface-elevated px-3.5 py-2.5"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <FileSpreadsheet className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
@@ -547,25 +540,25 @@ export default function AdminPage() {
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div className="rounded-xl border border-line bg-surface-subtle p-3.5">
+                    <div className="rounded-[6px] border border-line bg-surface-subtle p-3.5">
                       <p className="text-[11px] uppercase tracking-wider text-ink-muted">Total Rows</p>
                       <p className="text-xl font-semibold font-mono text-ink mt-1 tabular-nums">
                         {summary.totalRows}
                       </p>
                     </div>
-                    <div className="rounded-xl border border-up/25 bg-up-soft p-3.5">
+                    <div className="rounded-[6px] border border-up/30 bg-up-soft p-3.5">
                       <p className="text-[11px] uppercase tracking-wider text-up">Imported</p>
                       <p className="text-xl font-semibold font-mono text-up mt-1 tabular-nums">
                         {summary.importedRows}
                       </p>
                     </div>
-                    <div className="rounded-xl border border-warn/25 bg-warn-soft p-3.5">
+                    <div className="rounded-[6px] border border-warn/30 bg-warn-soft p-3.5">
                       <p className="text-[11px] uppercase tracking-wider text-warn">Skipped</p>
                       <p className="text-xl font-semibold font-mono text-warn mt-1 tabular-nums">
                         {summary.skippedRows}
                       </p>
                     </div>
-                    <div className="rounded-xl border border-line bg-surface-subtle p-3.5">
+                    <div className="rounded-[6px] border border-line bg-surface-subtle p-3.5">
                       <p className="text-[11px] uppercase tracking-wider text-ink-muted">Markets</p>
                       <p className="text-xl font-semibold font-mono text-ink mt-1 tabular-nums">
                         {summary.affectedMarkets?.length || 0}
@@ -574,7 +567,7 @@ export default function AdminPage() {
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                    <div className="rounded-xl border border-line bg-surface-subtle p-3.5">
+                    <div className="rounded-[6px] border border-line bg-surface-subtle p-3.5">
                       <p className="text-ink-muted font-medium uppercase tracking-wider text-[11px] mb-1.5">
                         Affected Commodities
                       </p>
@@ -584,7 +577,7 @@ export default function AdminPage() {
                           : 'None'}
                       </p>
                     </div>
-                    <div className="rounded-xl border border-line bg-surface-subtle p-3.5">
+                    <div className="rounded-[6px] border border-line bg-surface-subtle p-3.5">
                       <p className="text-ink-muted font-medium uppercase tracking-wider text-[11px] mb-1.5">
                         Affected Markets
                       </p>
@@ -599,9 +592,9 @@ export default function AdminPage() {
                       <p className="text-xs font-semibold text-warn">
                         Row Warnings / Skipped Entries ({summary.errors.length} shown)
                       </p>
-                      <div className="overflow-x-auto rounded-xl border border-warn/30 bg-warn-soft/50 max-h-56 overflow-y-auto">
+                      <div className="overflow-x-auto rounded-[6px] border border-warn/30 bg-warn-soft max-h-56 overflow-y-auto">
                         <table className="w-full text-xs text-left">
-                          <thead className="border-b border-warn/25 text-[11px] uppercase tracking-wider text-warn">
+                          <thead className="sticky top-0 z-10 bg-warn-soft border-b border-warn/25 text-[11px] uppercase tracking-wider text-warn">
                             <tr>
                               <th className="py-2 px-3 font-medium">Row</th>
                               <th className="py-2 px-3 font-medium">Reason</th>

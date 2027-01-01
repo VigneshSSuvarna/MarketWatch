@@ -24,7 +24,11 @@ router.post('/push', authMiddleware, adminMiddleware, feedLimiter, async (req, r
     }
     const io = req.app.get('io');
     const result = await ingestPriceRecords(records, { io });
-    return res.json({ message: 'Real-time records ingested', ...result });
+    return res.json({
+      message: 'Real-time records ingested',
+      skippedRows: result.skippedRows || 0,
+      ...result,
+    });
   } catch (err) {
     console.error('Feed push error:', err);
     return res.status(500).json({ message: 'Failed to ingest feed records' });

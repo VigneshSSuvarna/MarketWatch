@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import {
   AlertTriangle,
@@ -102,7 +102,7 @@ function getAuthenticatedDestination(user, portalMode, fromPath) {
 export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, token, loading: authLoading, login, logout } = useAuth();
+  const { user, token, loading: authLoading, manualLogout, login, logout } = useAuth();
   const { toast } = useToast();
   const prefersReduced = useReducedMotion();
 
@@ -131,67 +131,13 @@ export default function LoginPage() {
   const isAdminPortal = selectedDashboard === 'admin';
   const isLockedOut = secondsLeft > 0;
   const requiresCaptcha = securityState.attempts >= CAPTCHA_THRESHOLD;
-  const isAuthenticated = Boolean(user && (token || user._id || user.id || user.email));
+  const isAuthenticated = Boolean(user && token && localStorage.getItem('token'));
 
-  // Normalize current history entry on /login and guard Back/Forward navigation
-  useEffect(() => {
-    try {
-      window.history.replaceState(null, '', `${location.pathname}${location.search}`);
-    } catch {
-      // ignore history restrictions
-    }
-
-    const onPopState = () => {
-      if (!authLoading && isAuthenticated && !allowLandingView) {
-        const dest = getAuthenticatedDestination(
-          user,
-          selectedDashboard,
-          location.state?.from?.pathname
-        );
-        navigate(dest, { replace: true, state: null });
-      } else {
-        navigate('/login', { replace: true, state: { fromLanding: allowLandingView } });
-      }
-    };
-
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, [
-    authLoading,
-    isAuthenticated,
-    allowLandingView,
+  const redirectDest = getAuthenticatedDestination(
     user,
-    selectedDashboard,
-    location.pathname,
-    location.search,
-    location.state,
-    navigate,
-  ]);
-
-  // Bounce authenticated users away from /login unless explicitly opened via Get Started from landing
-  useEffect(() => {
-    if (authLoading || !isAuthenticated || submitting || allowLandingView) return;
-    const dest = getAuthenticatedDestination(
-      user,
-      selectedDashboard,
-      location.state?.from?.pathname
-    );
-    try {
-      window.history.replaceState(null, '', dest);
-    } catch {
-      // ignore history errors
-    }
-    navigate(dest, { replace: true, state: null });
-  }, [
-    authLoading,
-    isAuthenticated,
-    submitting,
-    allowLandingView,
-    user,
-    selectedDashboard,
-    location.state,
-    navigate,
-  ]);
+    user?.role === 'admin' ? 'admin' : selectedDashboard,
+    manualLogout ? null : location.state?.from?.pathname
+  );
 
   // Countdown timer for temporary brute-force lockout
   useEffect(() => {
@@ -306,14 +252,14 @@ export default function LoginPage() {
       const loggedInUser = res?.user || res;
 
       if (!loggedInUser || (!loggedInUser.email && !loggedInUser._id && !loggedInUser.id)) {
-        logout?.();
+        logout?.({ manual: false });
         recordFailedAttempt('Authentication could not be verified.');
         return;
       }
 
       if (isAdminPortal) {
         if (loggedInUser?.role !== 'admin') {
-          logout?.();
+          logout?.({ manual: false });
           recordFailedAttempt('Access denied for Admin Dashboard.');
           return;
         }
@@ -328,7 +274,7 @@ export default function LoginPage() {
       const dest = getAuthenticatedDestination(
         loggedInUser,
         'user',
-        location.state?.from?.pathname
+        manualLogout ? null : location.state?.from?.pathname
       );
       navigate(dest, { replace: true, state: null });
     } catch (err) {
@@ -344,8 +290,12 @@ export default function LoginPage() {
     }
   };
 
-  if (authLoading || (isAuthenticated && !allowLandingView)) {
+  if (authLoading) {
     return null;
+  }
+
+  if (isAuthenticated && !submitting && !allowLandingView) {
+    return <Navigate to={redirectDest} replace state={null} />;
   }
 
   return (

@@ -41,6 +41,7 @@ import {
   EmptyState,
   ErrorState,
   Input,
+  PageHeader,
   PasswordInput,
   ProgressBar,
   SegmentedControl,
@@ -411,44 +412,41 @@ export default function ProfilePage() {
 
   return (
     <div className="space-y-6 text-left">
-      {/* Top Page Strip (Matches Dashboard Header Rhythm) */}
-      <Reveal className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-5">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl sm:text-[28px] font-semibold tracking-tight text-ink">
-              Account &amp; Profile
-            </h1>
+      {/* Top Page Strip */}
+      <PageHeader
+        title="Account & Profile"
+        subtitle="Manage your profile identity, saved watchlist, price alerts, and mandi preferences."
+        badge={
+          <>
             <Badge tone={user?.role === 'admin' ? 'accent' : 'neutral'}>
               {user?.role || 'user'}
             </Badge>
             <Badge tone="neutral" className="capitalize">
               {user?.userType || 'farmer'}
             </Badge>
-          </div>
-          <p className="text-xs sm:text-sm text-ink-muted">
-            Manage your profile identity, saved watchlist, price alerts, and mandi preferences.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <Button variant="secondary" size="sm" onClick={() => setEditOpen(true)}>
-            <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
-            Edit Profile
-          </Button>
-          {user?.role === 'admin' && (
-            <Link to="/admin">
-              <Button variant="secondary" size="sm">
-                <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                Admin
-              </Button>
-            </Link>
-          )}
-          <Button variant="danger" size="sm" onClick={logout}>
-            <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-            Logout
-          </Button>
-        </div>
-      </Reveal>
+          </>
+        }
+        actions={
+          <>
+            <Button variant="secondary" size="sm" onClick={() => setEditOpen(true)}>
+              <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
+              Edit Profile
+            </Button>
+            {user?.role === 'admin' && (
+              <Link to="/admin">
+                <Button variant="secondary" size="sm">
+                  <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                  Admin
+                </Button>
+              </Link>
+            )}
+            <Button variant="danger" size="sm" onClick={() => logout({ manual: true })}>
+              <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+              Logout
+            </Button>
+          </>
+        }
+      />
 
       {/* Identity & Completeness Card */}
       <Reveal delay={0.03}>
@@ -747,7 +745,7 @@ export default function ProfilePage() {
               </div>
 
               {selectedKeys.length > 0 && (
-                <div className="flex items-center justify-between rounded-xl border border-down/30 bg-down-soft px-3.5 py-2 text-xs">
+                <div className="flex items-center justify-between rounded-[4px] border border-down/30 bg-down-soft px-3.5 py-2 text-xs">
                   <span className="font-medium text-ink">
                     {selectedKeys.length} item(s) selected
                   </span>
@@ -780,7 +778,7 @@ export default function ProfilePage() {
                     : 'Open any commodity detail page and click Watchlist to track its daily modal price here.'
                 }
                 action={
-                  <Link to="/">
+                  <Link to="/dashboard">
                     <Button variant="primary">Explore Mandi Prices</Button>
                   </Link>
                 }
@@ -843,9 +841,9 @@ export default function ProfilePage() {
               </div>
             ) : (
               <Card padding="p-0" className="overflow-hidden">
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto max-h-[65vh]">
                   <table className="w-full text-left text-sm min-w-[580px]">
-                    <thead className="bg-surface-subtle border-b border-line text-[11px] uppercase tracking-wider text-ink-muted">
+                    <thead className="sticky top-0 z-10 bg-surface-subtle border-b border-line text-[11px] uppercase tracking-wider text-ink-muted">
                       <tr>
                         <th className="py-3 px-4 w-10"></th>
                         <th className="py-3 px-4 font-medium">Commodity</th>
@@ -1004,7 +1002,7 @@ export default function ProfilePage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Input
                     label="Default Market Filter"
-                    placeholder="e.g. Bengaluru (leave blank for All)"
+                    placeholder="e.g. Bengaluru, Mysuru, Hyderabad, Chennai"
                     value={prefState.defaultMarket}
                     onChange={(e) =>
                       setPrefState((p) => ({ ...p, defaultMarket: e.target.value }))

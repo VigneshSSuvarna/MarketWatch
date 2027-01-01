@@ -3,9 +3,11 @@ const Commodity = require('../models/Commodity');
 const Notification = require('../models/Notification');
 const User = require('../models/User');
 const { isSmtpConfigured, sendMail } = require('../utils/mailer');
+const { isAllowedMarket } = require('../config/cities');
 
 const findMarketPrice = (commodityDoc, marketName) => {
   if (!commodityDoc || !Array.isArray(commodityDoc.markets)) return null;
+  if (!isAllowedMarket(marketName)) return null;
   const target = String(marketName || '').trim().toLowerCase();
   const match = commodityDoc.markets.find(
     (m) => String(m.marketName || '').trim().toLowerCase() === target

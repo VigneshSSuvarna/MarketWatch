@@ -7,6 +7,7 @@ const Commodity = require('../models/Commodity');
 const Alert = require('../models/Alert');
 const Notification = require('../models/Notification');
 const { sendMail } = require('../utils/mailer');
+const { isAllowedMarket, filterAllowedMarkets } = require('../config/cities');
 const {
   registerSchema,
   loginSchema,
@@ -415,8 +416,10 @@ const getWatchlist = async (req, res) => {
       .filter((entry) => entry.commodity)
       .map((entry) => {
         const doc = entry.commodity;
-        const markets = Array.isArray(doc.markets) ? doc.markets : [];
+        const markets = filterAllowedMarkets(doc.markets);
+        if (markets.length === 0) return null;
         const savedMarket = (entry.market || '').trim();
+        if (savedMarket && !isAllowedMarket(savedMarket)) return null;
         const activeMarket =
           (savedMarket &&
             markets.find((m) => (m.marketName || '').toLowerCase() === savedMarket.toLowerCase())) ||
@@ -438,7 +441,8 @@ const getWatchlist = async (req, res) => {
           currentPrice,
           deltaPercent: calcDeltaPercent(currentPrice, previousPrice),
         };
-      });
+      })
+      .filter(Boolean);
 
     return res.json({ watchlist: items });
   } catch (err) {
@@ -465,6 +469,11 @@ const toggleWatchlist = async (req, res) => {
     }
 
     const normalizedMarket = String(market || '').trim();
+    if (normalizedMarket && !isAllowedMarket(normalizedMarket)) {
+      return res.status(400).json({
+        message: 'Market must be in Bengaluru, Mysuru, Hyderabad, or Chennai',
+      });
+    }
     const user = await User.findById(req.user._id);
     const existingIdx = (user.watchlist || []).findIndex(
       (w) =>

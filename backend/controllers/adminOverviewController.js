@@ -1,6 +1,7 @@
 const Commodity = require('../models/Commodity');
 const User = require('../models/User');
 const Alert = require('../models/Alert');
+const { filterAllowedMarkets, filterAllowedHistory } = require('../config/cities');
 
 // GET /api/admin/overview
 const getAdminOverview = async (_req, res) => {
@@ -21,39 +22,43 @@ const getAdminOverview = async (_req, res) => {
     const marketSet = new Set();
     let totalHistoryPoints = 0;
 
-    const commodityRows = commodities.map((doc) => {
-      const markets = Array.isArray(doc.markets) ? doc.markets : [];
-      totalHistoryPoints += Array.isArray(doc.history) ? doc.history.length : 0;
-      markets.forEach((m) => {
-        if (m.marketName) marketSet.add(m.marketName);
-      });
+    const commodityRows = commodities
+      .map((doc) => {
+        const markets = filterAllowedMarkets(doc.markets);
+        if (markets.length === 0) return null;
+        const history = filterAllowedHistory(doc.history);
+        totalHistoryPoints += history.length;
+        markets.forEach((m) => {
+          if (m.marketName) marketSet.add(m.marketName);
+        });
 
-      const primary = markets[0] || null;
-      const currentPrice = primary ? Number(primary.currentPrice || 0) : 0;
-      const previousPrice = primary ? Number(primary.previousPrice || currentPrice) : currentPrice;
-      const deltaPercent =
-        previousPrice > 0
-          ? Number((((currentPrice - previousPrice) / previousPrice) * 100).toFixed(2))
-          : 0;
+        const primary = markets[0] || null;
+        const currentPrice = primary ? Number(primary.currentPrice || 0) : 0;
+        const previousPrice = primary ? Number(primary.previousPrice || currentPrice) : currentPrice;
+        const deltaPercent =
+          previousPrice > 0
+            ? Number((((currentPrice - previousPrice) / previousPrice) * 100).toFixed(2))
+            : 0;
 
-      return {
-        _id: doc._id,
-        name: doc.name,
-        category: doc.category,
-        unit: doc.unit,
-        activeMarket: primary?.marketName || '—',
-        currentPrice,
-        deltaPercent,
-        marketCount: markets.length,
-        updatedAt: doc.updatedAt,
-      };
-    });
+        return {
+          _id: doc._id,
+          name: doc.name,
+          category: doc.category,
+          unit: doc.unit,
+          activeMarket: primary?.marketName || '—',
+          currentPrice,
+          deltaPercent,
+          marketCount: markets.length,
+          updatedAt: doc.updatedAt,
+        };
+      })
+      .filter(Boolean);
 
     commodityRows.sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
 
     return res.json({
       stats: {
-        commoditiesCount: commodities.length,
+        commoditiesCount: commodityRows.length,
         marketsCount: marketSet.size,
         historyPointsCount: totalHistoryPoints,
         totalUsers,

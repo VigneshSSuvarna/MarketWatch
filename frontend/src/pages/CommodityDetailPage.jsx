@@ -2,12 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
+  Activity,
   ArrowDownUp,
   ChevronRight,
   LineChart,
   MapPin,
   ShieldAlert,
-  Sparkles,
   TrendingDown,
   TrendingUp,
   X,
@@ -25,13 +25,14 @@ import {
   Card,
   EmptyState,
   ErrorState,
+  PageHeader,
   SegmentedControl,
   Select,
   Skeleton,
   StatCardSkeleton,
   Tooltip,
 } from '../components/ui';
-import { AnimatedNumber, Reveal, Stagger } from '../components/motion';
+import { AnimatedNumber, Stagger } from '../components/motion';
 import { DURATIONS, EASINGS, fadeUp, listItem } from '../lib/motion';
 import { formatDate, formatDeltaPercent, formatINR } from '../utils/formatters';
 
@@ -90,9 +91,12 @@ export default function CommodityDetailPage() {
           const matched =
             prefMarket &&
             item.markets.find((m) => (m.marketName || '').toLowerCase() === prefMarket);
-          setSelectedMarket(
-            (prev) => prev || (matched ? matched.marketName : item.markets[0].marketName)
-          );
+          setSelectedMarket((prev) => {
+            const prevExists =
+              prev && item.markets.some((m) => m.marketName === prev);
+            if (prevExists) return prev;
+            return matched ? matched.marketName : item.markets[0].marketName;
+          });
         }
       } catch (err) {
         if (!active) return;
@@ -339,45 +343,44 @@ export default function CommodityDetailPage() {
   return (
     <div className="space-y-6 text-left">
       {/* Breadcrumb + Hero Header */}
-      <Reveal className="space-y-4">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-ink-muted">
-          <Link to="/dashboard" className="hover:text-ink transition-colors">
-            Dashboard
-          </Link>
-          <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
-          <span className="text-ink font-medium truncate">{commodity.name}</span>
-        </nav>
-
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl sm:text-[32px] font-semibold tracking-tight text-ink leading-tight">
-                {commodity.name}
-              </h1>
-              <Badge tone="neutral">{commodity.category}</Badge>
-              <Badge tone="neutral">per {commodity.unit}</Badge>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="text-2xl sm:text-3xl font-semibold font-mono text-ink tabular-nums">
-                <AnimatedNumber
-                  value={currentPrice}
-                  format={(n) => formatINR(Math.round(n))}
-                />
+      <PageHeader
+        breadcrumb={
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-ink-muted">
+            <Link to="/dashboard" className="hover:text-ink transition-colors">
+              Dashboard
+            </Link>
+            <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="text-ink font-medium truncate">{commodity.name}</span>
+          </nav>
+        }
+        title={commodity.name}
+        badge={
+          <>
+            <Badge tone="neutral">{commodity.category}</Badge>
+            <Badge tone="neutral">per {commodity.unit}</Badge>
+          </>
+        }
+        meta={
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <span className="text-2xl sm:text-3xl font-semibold font-mono text-ink tabular-nums">
+              <AnimatedNumber
+                value={currentPrice}
+                format={(n) => formatINR(Math.round(n))}
+              />
+            </span>
+            <Badge tone={deltaTone} showIcon>
+              {formatDeltaPercent(delta)}
+            </Badge>
+            {selectedMarket && (
+              <span className="inline-flex items-center gap-1 text-xs text-ink-muted">
+                <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
+                {selectedMarket}
               </span>
-              <Badge tone={deltaTone} showIcon>
-                {formatDeltaPercent(delta)}
-              </Badge>
-              {selectedMarket && (
-                <span className="inline-flex items-center gap-1 text-xs text-ink-muted">
-                  <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
-                  {selectedMarket}
-                </span>
-              )}
-            </div>
+            )}
           </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
+        }
+        actions={
+          <>
             <WatchlistButton commodityId={commodity._id} market={selectedMarket} />
 
             {commodity.markets?.length > 0 && (
@@ -404,9 +407,9 @@ export default function CommodityDetailPage() {
                 { value: 14, label: '14D Forecast' },
               ]}
             />
-          </div>
-        </div>
-      </Reveal>
+          </>
+        }
+      />
 
       {/* Anomaly Banner */}
       <AnimatePresence>
@@ -452,7 +455,7 @@ export default function CommodityDetailPage() {
       </AnimatePresence>
 
       {/* Key Metrics */}
-      <Stagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" stagger={0.05}>
+      <Stagger className="grid grid-cols-2 lg:grid-cols-4 gap-3" stagger={0.05}>
         <motion.div variants={prefersReduced ? undefined : listItem}>
           <StatCard
             icon={LineChart}
@@ -487,7 +490,7 @@ export default function CommodityDetailPage() {
         </motion.div>
         <motion.div variants={prefersReduced ? undefined : listItem}>
           <StatCard
-            icon={Sparkles}
+            icon={Activity}
             label="Confidence Band (End)"
             value={
               endForecast
@@ -563,7 +566,7 @@ export default function CommodityDetailPage() {
         </div>
 
         {forecastError && (
-          <div className="text-xs text-warn bg-warn-soft border border-warn/30 rounded-xl px-3.5 py-2.5">
+          <div className="text-xs text-warn bg-warn-soft border border-warn/30 rounded-[4px] px-3.5 py-2.5">
             {forecastError}
           </div>
         )}
@@ -593,13 +596,13 @@ export default function CommodityDetailPage() {
                         {d.importance}%
                       </span>
                     </div>
-                    <div className="h-2 w-full rounded-full bg-surface-elevated overflow-hidden">
+                    <div className="h-2 w-full rounded-[4px] bg-surface-elevated overflow-hidden">
                       <motion.div
                         initial={prefersReduced ? false : { scaleX: 0 }}
                         whileInView={{ scaleX: 1 }}
                         viewport={{ once: true, amount: 0.3 }}
                         transition={{ duration: DURATIONS.slow, ease: EASINGS.easeOut }}
-                        className="h-full rounded-full bg-accent"
+                        className="h-full rounded-[4px] bg-accent"
                         style={{ width: `${pct}%`, transformOrigin: 'left center' }}
                       />
                     </div>
@@ -609,10 +612,10 @@ export default function CommodityDetailPage() {
             </ul>
           ) : (
             <EmptyState
-              icon={Sparkles}
+              icon={Activity}
               title="No driver weights yet"
               description="Select a mandi with sufficient history to inspect ML feature importance."
-              className="!py-8 !border-0 !shadow-none !bg-surface-subtle/50"
+              className="!py-8 !border-0 !shadow-none !bg-surface-subtle"
             />
           )}
         </Card>
@@ -625,9 +628,9 @@ export default function CommodityDetailPage() {
             </span>
           </div>
 
-          <div className="overflow-x-auto -mx-4 sm:-mx-5 px-4 sm:px-5">
+          <div className="overflow-x-auto max-h-80 -mx-4 sm:-mx-5 px-4 sm:px-5">
             <table className="w-full text-xs text-left min-w-[460px]">
-              <thead className="text-[11px] uppercase tracking-wider text-ink-muted border-b border-line">
+              <thead className="sticky top-0 z-10 bg-surface text-[11px] uppercase tracking-wider text-ink-muted border-b border-line">
                 <tr>
                   <th className="py-2.5 pr-3 font-medium">
                     <button

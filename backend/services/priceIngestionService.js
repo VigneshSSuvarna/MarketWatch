@@ -3,6 +3,12 @@ const DeletedCommodity = require('../models/DeletedCommodity');
 const Notification = require('../models/Notification');
 const { evaluateAllActiveAlerts } = require('./alertEvaluator');
 const { resolveCommodityImage } = require('./commodityImageResolver');
+const { inferCategory } = require('../utils/commodityCategories');
+const {
+  resolveAllowedCity,
+  filterAllowedMarkets,
+  filterAllowedHistory,
+} = require('../config/cities');
 
 const toDayKey = (dateVal) => new Date(dateVal).toISOString().slice(0, 10);
 
@@ -12,8 +18,8 @@ const calcDeltaPercent = (current, previous) => {
 };
 
 const summarizeCommodity = (doc, selectedMarketFilter = '') => {
-  const markets = Array.isArray(doc.markets) ? doc.markets : [];
-  const history = Array.isArray(doc.history) ? doc.history : [];
+  const markets = filterAllowedMarkets(doc.markets);
+  const history = filterAllowedHistory(doc.history);
 
   const normalizedMarket = String(selectedMarketFilter || '').trim().toLowerCase();
   const activeMarket =
@@ -162,7 +168,7 @@ async function ingestPriceRecords(
   { io = null, retrain = true, allowDeleted = false } = {}
 ) {
   if (!Array.isArray(records) || records.length === 0) {
-    return { updatedCommodities: [], triggeredNotifications: [], mlRetrain: null };
+    return { updatedCommodities: [], triggeredNotifications: [], mlRetrain: null, skippedRows: 0 };
   }
 
   const deletedDocs = allowDeleted
@@ -174,19 +180,28 @@ async function ingestPriceRecords(
 
   const beforeEvalTime = new Date();
   const byCommodity = new Map();
+  let skippedRows = 0;
 
   for (const r of records) {
     const commodityName = String(r.commodity || '').trim();
     const marketName = String(r.market || '').trim();
+    const districtName = String(r.district || '').trim();
     const date = new Date(r.date);
     const modalPrice = Number(r.modalPrice);
 
     if (!commodityName || !marketName || Number.isNaN(date.getTime()) || !Number.isFinite(modalPrice) || modalPrice <= 0) {
+      skippedRows += 1;
+      continue;
+    }
+
+    if (!resolveAllowedCity({ market: marketName, district: districtName })) {
+      skippedRows += 1;
       continue;
     }
 
     const cKey = commodityName.toLowerCase();
     if (!allowDeleted && deletedSet.has(cKey)) {
+      skippedRows += 1;
       continue;
     }
 
@@ -200,7 +215,7 @@ async function ingestPriceRecords(
     if (!byCommodity.has(cKey)) {
       byCommodity.set(cKey, {
         name: commodityName,
-        category: r.category || 'Vegetables',
+        category: inferCategory(commodityName, r.category),
         unit: r.unit || 'Quintal',
         byMarket: new Map(),
       });
@@ -341,7 +356,7 @@ async function ingestPriceRecords(
     }
   }
 
-  return { updatedCommodities, triggeredNotifications, mlRetrain };
+  return { updatedCommodities, triggeredNotifications, mlRetrain, skippedRows };
 }
 
 module.exports = { ingestPriceRecords, summarizeCommodity };

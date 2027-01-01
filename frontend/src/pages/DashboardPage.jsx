@@ -25,6 +25,7 @@ import {
   EmptyState,
   ErrorState,
   Input,
+  PageHeader,
   SegmentedControl,
   Select,
   CommodityCardSkeleton,
@@ -98,10 +99,21 @@ export default function DashboardPage() {
         });
       }
       if (data?.filters) {
+        const nextMarkets = data.filters.markets || [];
         setFiltersMeta({
           categories: data.filters.categories || [],
-          markets: data.filters.markets || [],
+          markets: nextMarkets,
         });
+        if (market && market !== 'All' && nextMarkets.length > 0) {
+          const matched = nextMarkets.find(
+            (m) => m.toLowerCase() === market.toLowerCase()
+          );
+          if (!matched) {
+            setMarket('All');
+          } else if (matched !== market) {
+            setMarket(matched);
+          }
+        }
       }
       setLastUpdated(new Date().toISOString());
       setError('');
@@ -316,33 +328,32 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6 text-left">
       {/* Compact Header Strip */}
-      <Reveal className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-5">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl sm:text-[28px] font-semibold tracking-tight text-ink">
-              Mandi Price Dashboard
-            </h1>
-            <Badge tone="accent">{market === 'All' ? '4 Mandis' : market}</Badge>
-          </div>
-          <p className="text-xs sm:text-sm text-ink-muted">
-            Modal benchmarks, period price ranges, and daily movement across tracked crops.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          {lastUpdated && (
-            <span className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-1.5 text-xs text-ink-secondary">
-              <Clock className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
-              Updated {formatRelativeTime(lastUpdated)}
-            </span>
-          )}
-          <Link to="/alerts">
-            <Button variant="secondary" size="sm">
-              Manage Alerts
-            </Button>
-          </Link>
-        </div>
-      </Reveal>
+      <PageHeader
+        title="Mandi Price Dashboard"
+        subtitle="Modal benchmarks, period price ranges, and daily movement across tracked crops."
+        badge={
+          <Badge tone="accent">
+            {market === 'All'
+              ? `${filtersMeta.markets.length || 4} Mandis`
+              : market}
+          </Badge>
+        }
+        actions={
+          <>
+            {lastUpdated && (
+              <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-line bg-surface px-2.5 py-1 text-xs text-ink-secondary">
+                <Clock className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+                Updated {formatRelativeTime(lastUpdated)}
+              </span>
+            )}
+            <Link to="/alerts">
+              <Button variant="secondary" size="sm">
+                Manage Alerts
+              </Button>
+            </Link>
+          </>
+        }
+      />
 
       {/* Top KPI Row */}
       {loading ? (
@@ -455,9 +466,9 @@ export default function DashboardPage() {
                   key={cat}
                   type="button"
                   onClick={() => setCategory(cat)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-[4px] text-xs font-medium transition-colors cursor-pointer ${
                     active
-                      ? 'bg-accent text-accent-fg shadow-xs'
+                      ? 'bg-accent text-accent-fg'
                       : 'bg-surface-subtle text-ink-secondary hover:text-ink border border-line'
                   }`}
                 >
@@ -544,9 +555,9 @@ export default function DashboardPage() {
         />
       ) : viewMode === 'table' ? (
         <Card padding="p-0" className="overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto max-h-[70vh]">
             <table className="w-full text-xs sm:text-sm text-left">
-              <thead className="bg-surface-subtle border-b border-line text-[11px] uppercase tracking-wider text-ink-muted">
+              <thead className="sticky top-0 z-10 bg-surface-subtle border-b border-line text-[11px] uppercase tracking-wider text-ink-muted">
                 <tr>
                   <th className="py-3 px-4 font-medium">Commodity</th>
                   <th className="py-3 px-4 font-medium">Category</th>

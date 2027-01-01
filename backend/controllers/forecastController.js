@@ -1,6 +1,11 @@
 const mongoose = require('mongoose');
 const Commodity = require('../models/Commodity');
 const { fetchPrediction } = require('../services/mlServiceClient');
+const {
+  isAllowedMarket,
+  filterAllowedMarkets,
+  filterAllowedHistory,
+} = require('../config/cities');
 
 const buildFallbackForecast = (commodityName, market, horizon, history) => {
   const prices = history.map((h) => Number(h.modal_price)).filter(Number.isFinite);
@@ -77,11 +82,21 @@ const getCommodityForecast = async (req, res) => {
       return res.status(404).json({ message: 'Commodity not found' });
     }
 
-    const resolvedMarket =
-      String(market || '').trim() ||
-      (commodity.markets && commodity.markets[0] ? commodity.markets[0].marketName : '');
+    const allowedMarkets = filterAllowedMarkets(commodity.markets);
+    if (allowedMarkets.length === 0) {
+      return res.status(404).json({ message: 'No allowed mandi data for this commodity' });
+    }
 
-    const marketHistory = (commodity.history || [])
+    const requestedMarket = String(market || '').trim();
+    if (requestedMarket && !isAllowedMarket(requestedMarket)) {
+      return res.status(400).json({
+        message: 'Market must be in Bengaluru, Mysuru, Hyderabad, or Chennai',
+      });
+    }
+
+    const resolvedMarket = requestedMarket || allowedMarkets[0].marketName;
+
+    const marketHistory = filterAllowedHistory(commodity.history)
       .filter(
         (h) =>
           !resolvedMarket ||

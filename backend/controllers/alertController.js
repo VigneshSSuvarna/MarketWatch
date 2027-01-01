@@ -3,12 +3,14 @@ const Alert = require('../models/Alert');
 const Commodity = require('../models/Commodity');
 const { evaluateAlertsList, findMarketPrice } = require('../services/alertEvaluator');
 const { createAlertSchema, updateAlertSchema, validateBody } = require('../utils/validation');
+const { isAllowedMarket } = require('../config/cities');
 
 // GET /api/alerts
 const getAlerts = async (req, res) => {
   try {
     const alerts = await Alert.find({ user: req.user._id }).sort({ createdAt: -1 });
-    const enriched = await evaluateAlertsList(alerts);
+    const allowedAlerts = alerts.filter((a) => isAllowedMarket(a.marketName));
+    const enriched = await evaluateAlertsList(allowedAlerts);
     return res.json({ alerts: enriched });
   } catch (err) {
     console.error('Get alerts error:', err);
@@ -27,6 +29,11 @@ const createAlert = async (req, res) => {
 
     if (!mongoose.isValidObjectId(commodityId)) {
       return res.status(400).json({ message: 'Valid commodityId is required' });
+    }
+    if (!isAllowedMarket(cleanMarket)) {
+      return res.status(400).json({
+        message: 'Market must be in Bengaluru, Mysuru, Hyderabad, or Chennai',
+      });
     }
 
     const commodity = await Commodity.findById(commodityId);

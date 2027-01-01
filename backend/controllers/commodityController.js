@@ -4,6 +4,11 @@ const Alert = require('../models/Alert');
 const Notification = require('../models/Notification');
 const User = require('../models/User');
 const DeletedCommodity = require('../models/DeletedCommodity');
+const {
+  isAllowedMarket,
+  filterAllowedMarkets,
+  filterAllowedHistory,
+} = require('../config/cities');
 
 const calcDeltaPercent = (current, previous) => {
   if (!previous || Number(previous) === 0) return 0;
@@ -11,17 +16,28 @@ const calcDeltaPercent = (current, previous) => {
 };
 
 const summarizeCommodity = (doc, selectedMarketFilter = '') => {
-  const markets = Array.isArray(doc.markets) ? doc.markets : [];
-  const history = Array.isArray(doc.history) ? doc.history : [];
+  const markets = filterAllowedMarkets(doc.markets);
+  const history = filterAllowedHistory(doc.history);
 
   const normalizedMarket = String(selectedMarketFilter || '').trim().toLowerCase();
+  const hasSpecificMarket = Boolean(normalizedMarket && normalizedMarket !== 'all');
   const activeMarket =
-    (normalizedMarket &&
+    (hasSpecificMarket &&
       markets.find((m) => String(m.marketName || '').toLowerCase() === normalizedMarket)) ||
     markets[0] ||
     null;
 
-  const sortedHistory = [...history].sort((a, b) => new Date(a.date) - new Date(b.date));
+  const relevantMarkets = hasSpecificMarket && activeMarket ? [activeMarket] : markets;
+  const relevantHistory =
+    hasSpecificMarket && activeMarket
+      ? history.filter(
+          (h) =>
+            String(h.marketName || '').toLowerCase() ===
+            String(activeMarket.marketName || '').toLowerCase()
+        )
+      : history;
+
+  const sortedHistory = [...relevantHistory].sort((a, b) => new Date(a.date) - new Date(b.date));
   const latestHist = sortedHistory.length > 0 ? sortedHistory[sortedHistory.length - 1] : null;
   const prevHist = sortedHistory.length > 1 ? sortedHistory[sortedHistory.length - 2] : null;
 
@@ -39,13 +55,13 @@ const summarizeCommodity = (doc, selectedMarketFilter = '') => {
         : currentPrice;
 
   const periodHighs = [
-    ...markets.map((m) => Number(m.maxPrice || m.currentPrice || 0)),
-    ...history.map((h) => Number(h.maxPrice || h.modalPrice || 0)),
+    ...relevantMarkets.map((m) => Number(m.maxPrice || m.currentPrice || 0)),
+    ...relevantHistory.map((h) => Number(h.maxPrice || h.modalPrice || 0)),
   ].filter((v) => v > 0);
 
   const periodLows = [
-    ...markets.map((m) => Number(m.minPrice || m.currentPrice || 0)),
-    ...history.map((h) => Number(h.minPrice || h.modalPrice || 0)),
+    ...relevantMarkets.map((m) => Number(m.minPrice || m.currentPrice || 0)),
+    ...relevantHistory.map((h) => Number(h.minPrice || h.modalPrice || 0)),
   ].filter((v) => v > 0);
 
   const periodHigh = periodHighs.length > 0 ? Math.max(...periodHighs) : currentPrice;
@@ -89,9 +105,13 @@ const getCommodities = async (req, res) => {
       deletedDocs.map((d) => String(d.normalizedName || '').trim().toLowerCase()).filter(Boolean)
     );
 
-    const activeDocs = allDocs.filter(
-      (doc) => !deletedSet.has(String(doc.name || '').trim().toLowerCase())
-    );
+    const activeDocs = allDocs
+      .filter((doc) => !deletedSet.has(String(doc.name || '').trim().toLowerCase()))
+      .map((doc) => ({
+        ...doc,
+        markets: filterAllowedMarkets(doc.markets),
+      }))
+      .filter((doc) => doc.markets.length > 0);
 
     const categories = [...new Set(activeDocs.map((d) => d.category).filter(Boolean))].sort();
     const marketSet = new Set();
@@ -161,8 +181,19 @@ const getCommodityById = async (req, res) => {
       return res.status(404).json({ message: 'Commodity not found' });
     }
 
-    const summary = summarizeCommodity(doc, req.query.market || '');
-    const sortedHistory = [...(doc.history || [])].sort(
+    const allowedMarkets = filterAllowedMarkets(doc.markets);
+    if (allowedMarkets.length === 0) {
+      return res.status(404).json({ message: 'Commodity not found' });
+    }
+
+    const filteredDoc = {
+      ...doc,
+      markets: allowedMarkets,
+      history: filterAllowedHistory(doc.history),
+    };
+
+    const summary = summarizeCommodity(filteredDoc, req.query.market || '');
+    const sortedHistory = [...filteredDoc.history].sort(
       (a, b) => new Date(a.date) - new Date(b.date)
     );
 

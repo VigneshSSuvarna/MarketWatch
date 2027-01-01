@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import { AlertTriangle, CheckCircle2, Lock, Mail, ShieldAlert, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -9,7 +9,7 @@ import { Stagger } from '../components/motion';
 import { errorShake, listItem } from '../lib/motion';
 
 export default function RegisterPage() {
-  const { user, loading: authLoading, register } = useAuth();
+  const { user, token, loading: authLoading, register } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const prefersReduced = useReducedMotion();
@@ -28,12 +28,8 @@ export default function RegisterPage() {
   const allowLandingView =
     Boolean(location.state?.fromLanding) || searchParams.get('from') === 'landing';
 
-  // Redirect already-authenticated users away from /register unless explicitly opened from landing
-  useEffect(() => {
-    if (authLoading || !user || submitting || succeeded || allowLandingView) return;
-    const defaultDest = user.role === 'admin' ? '/admin/dashboard' : '/dashboard';
-    navigate(defaultDest, { replace: true, state: null });
-  }, [user, authLoading, submitting, succeeded, allowLandingView, navigate]);
+  const isAuthenticated = Boolean(user && token && localStorage.getItem('token'));
+  const defaultDest = user?.role === 'admin' ? '/admin/dashboard' : '/dashboard';
 
   const handlePasswordKeyEvent = (e) => {
     if (typeof e.getModifierState === 'function') {
@@ -100,8 +96,12 @@ export default function RegisterPage() {
     }
   };
 
-  if (authLoading || (user && !succeeded && !allowLandingView)) {
+  if (authLoading) {
     return null;
+  }
+
+  if (isAuthenticated && !submitting && !succeeded && !allowLandingView) {
+    return <Navigate to={defaultDest} replace state={null} />;
   }
 
   return (

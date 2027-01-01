@@ -20,6 +20,7 @@ import {
   EmptyState,
   ErrorState,
   Input,
+  PageHeader,
   Select,
   Skeleton,
   StatCardSkeleton,
@@ -219,34 +220,26 @@ export default function AlertsPage() {
   return (
     <div className="space-y-6 text-left">
       {/* Header Strip */}
-      <Reveal className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-5">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl sm:text-[28px] font-semibold tracking-tight text-ink leading-tight">
-              Price Alerts
-            </h1>
-            <Badge tone="accent">{stats.active} Active</Badge>
-          </div>
-          <p className="text-xs sm:text-sm text-ink-muted">
-            Set target modal price thresholds per mandi and track triggered alerts.
-          </p>
-        </div>
-
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={loadData}
-          disabled={loading}
-          className="self-start md:self-auto"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
-          Refresh Prices
-        </Button>
-      </Reveal>
+      <PageHeader
+        title="Price Alerts"
+        subtitle="Set target modal price thresholds per mandi and track triggered alerts."
+        badge={<Badge tone="accent">{stats.active} Active</Badge>}
+        actions={
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={loadData}
+            disabled={loading}
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+            Refresh Prices
+          </Button>
+        }
+      />
 
       {/* 4-Card KPI Row */}
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <StatCardSkeleton />
           <StatCardSkeleton />
           <StatCardSkeleton />
@@ -254,7 +247,7 @@ export default function AlertsPage() {
         </div>
       ) : (
         <Reveal delay={0.03}>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <StatCard
               icon={Bell}
               label="Total Alerts"
@@ -400,9 +393,9 @@ export default function AlertsPage() {
                   key={tab.id}
                   type="button"
                   onClick={() => setStatusFilter(tab.id)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-[4px] text-xs font-medium transition-colors cursor-pointer ${
                     active
-                      ? 'bg-accent text-accent-fg shadow-xs'
+                      ? 'bg-accent text-accent-fg'
                       : 'bg-surface-subtle text-ink-secondary hover:text-ink border border-line'
                   }`}
                 >
@@ -432,10 +425,82 @@ export default function AlertsPage() {
             }
           />
         ) : (
-          <Card padding="p-0" className="overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm min-w-[680px]">
-                <thead className="bg-surface-subtle border-b border-line text-[11px] uppercase tracking-wider text-ink-muted">
+          <>
+            {/* Mobile Stacked Alert Cards (360px friendly) */}
+            <div className="sm:hidden space-y-2.5">
+              {filteredAlerts.map((alert) => {
+                const status = getAlertStatus(alert);
+                const isBusy = busyId === alert._id;
+                const matchedCommodity =
+                  commodityMap.get(String(alert.commodity)) ||
+                  commodityMap.get(String(alert.commodityName || '').toLowerCase());
+                return (
+                  <Card key={alert._id} padding="p-3.5" className="space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="font-semibold text-sm text-ink block truncate">
+                          {alert.commodityName || matchedCommodity?.name || 'Commodity'}
+                        </span>
+                        <span className="text-xs text-ink-muted">{alert.marketName}</span>
+                      </div>
+                      <Badge tone={status.tone}>{status.label}</Badge>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-xs font-mono tabular-nums pt-1 border-t border-line">
+                      <div>
+                        <span className="text-ink-muted block font-sans">Current</span>
+                        <span className="font-semibold text-ink">
+                          {alert.currentPrice != null ? formatINR(alert.currentPrice) : '—'}
+                        </span>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-ink-muted block font-sans capitalize">
+                          {alert.condition} target
+                        </span>
+                        <span className="font-semibold text-accent">
+                          {formatINR(alert.targetPrice)}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between pt-2 border-t border-line">
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={Boolean(alert.isActive)}
+                        aria-label={
+                          alert.isActive
+                            ? `Pause alert for ${alert.commodityName || 'commodity'}`
+                            : `Activate alert for ${alert.commodityName || 'commodity'}`
+                        }
+                        disabled={isBusy}
+                        onClick={() => handleToggleActive(alert)}
+                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border p-0.5 transition-colors duration-200 disabled:opacity-50 ${
+                          alert.isActive
+                            ? 'bg-accent border-accent justify-end'
+                            : 'bg-surface-elevated border-line-strong justify-start'
+                        }`}
+                      >
+                        <span className="h-4.5 w-4.5 rounded-full bg-surface block" />
+                      </button>
+                      <Button
+                        variant="danger"
+                        size="sm"
+                        disabled={isBusy}
+                        onClick={() => handleDelete(alert._id)}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        Delete
+                      </Button>
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+
+            {/* Desktop Sticky-Header Table */}
+            <Card padding="p-0" className="hidden sm:block overflow-hidden">
+              <div className="overflow-x-auto max-h-[70vh]">
+                <table className="w-full text-left text-sm min-w-[680px]">
+                  <thead className="sticky top-0 z-10 bg-surface-subtle border-b border-line text-[11px] uppercase tracking-wider text-ink-muted">
                   <tr>
                     <th className="py-3 px-4 font-medium">Commodity &amp; Mandi</th>
                     <th className="py-3 px-4 font-medium">Condition</th>
@@ -474,7 +539,7 @@ export default function AlertsPage() {
                                 <img
                                   src={matchedCommodity.imageUrl}
                                   alt={alert.commodityName || matchedCommodity.name}
-                                  className="w-8 h-8 rounded-lg object-cover border border-line shrink-0"
+                                  className="w-8 h-8 rounded-[4px] object-cover border border-line shrink-0"
                                 />
                               )}
                               <div>
@@ -572,6 +637,7 @@ export default function AlertsPage() {
               </table>
             </div>
           </Card>
+          </>
         )}
       </section>
     </div>

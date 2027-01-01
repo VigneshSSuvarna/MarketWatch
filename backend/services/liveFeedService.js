@@ -2,6 +2,7 @@ const axios = require('axios');
 const cron = require('node-cron');
 const Commodity = require('../models/Commodity');
 const { ingestPriceRecords } = require('./priceIngestionService');
+const { resolveAllowedCity, isAllowedMarket } = require('../config/cities');
 
 let isSyncing = false;
 let cronTask = null;
@@ -52,13 +53,16 @@ async function fetchExternalFeedRecords() {
       for (const r of rawRecords) {
         const modalPrice = Number(r.modal_price ?? r.modalPrice);
         const market = normalizeMarket(r.market);
+        const district = String(r.district ?? r.district_name ?? '').trim();
         const commodity = String(r.commodity || '').trim();
         if (!commodity || !market || !Number.isFinite(modalPrice) || modalPrice <= 0) continue;
+        if (!resolveAllowedCity({ market, district })) continue;
 
         mapped.push({
           date: parseGovDate(r.arrival_date || r.date),
           commodity,
           market,
+          district,
           unit: r.unit || 'Quintal',
           modalPrice,
           minPrice: Number(r.min_price ?? r.minPrice) || modalPrice,
@@ -80,37 +84,40 @@ async function fetchExternalFeedRecords() {
     }
   }
 
-  // Ensure tracked commodities receive a live tick for today if not already covered
-  const todayKey = new Date().toISOString().slice(0, 10);
-  const coveredToday = new Set(
-    mapped
-      .filter((r) => new Date(r.date).toISOString().slice(0, 10) === todayKey)
-      .map((r) => `${r.commodity.toLowerCase()}||${r.market.toLowerCase()}`)
-  );
+  // Simulated price ticks run ONLY when explicitly opted in via ENABLE_SIMULATED_PRICES=true
+  if (process.env.ENABLE_SIMULATED_PRICES === 'true') {
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const coveredToday = new Set(
+      mapped
+        .filter((r) => new Date(r.date).toISOString().slice(0, 10) === todayKey)
+        .map((r) => `${r.commodity.toLowerCase()}||${r.market.toLowerCase()}`)
+    );
 
-  const commodities = await Commodity.find({}).limit(25).lean();
-  const now = new Date();
+    const commodities = await Commodity.find({}).lean();
+    const now = new Date();
 
-  for (const doc of commodities) {
-    for (const m of doc.markets || []) {
-      const pairKey = `${String(doc.name).toLowerCase()}||${String(m.marketName).toLowerCase()}`;
-      if (coveredToday.has(pairKey)) continue;
+    for (const doc of commodities) {
+      for (const m of doc.markets || []) {
+        if (!isAllowedMarket(m.marketName)) continue;
+        const pairKey = `${String(doc.name).toLowerCase()}||${String(m.marketName).toLowerCase()}`;
+        if (coveredToday.has(pairKey)) continue;
 
-      const base = Number(m.currentPrice);
-      if (!Number.isFinite(base) || base <= 0) continue;
-      const pctJitter = (Math.random() - 0.48) * 0.015;
-      const nextPrice = Math.max(1, Number((base * (1 + pctJitter)).toFixed(2)));
+        const base = Number(m.currentPrice);
+        if (!Number.isFinite(base) || base <= 0) continue;
+        const pctJitter = (Math.random() - 0.48) * 0.015;
+        const nextPrice = Math.max(1, Number((base * (1 + pctJitter)).toFixed(2)));
 
-      mapped.push({
-        date: now,
-        commodity: doc.name,
-        category: doc.category,
-        unit: doc.unit,
-        market: m.marketName,
-        modalPrice: nextPrice,
-        minPrice: Math.min(Number(m.minPrice || nextPrice), nextPrice),
-        maxPrice: Math.max(Number(m.maxPrice || nextPrice), nextPrice),
-      });
+        mapped.push({
+          date: now,
+          commodity: doc.name,
+          category: doc.category,
+          unit: doc.unit,
+          market: m.marketName,
+          modalPrice: nextPrice,
+          minPrice: Math.min(Number(m.minPrice || nextPrice), nextPrice),
+          maxPrice: Math.max(Number(m.maxPrice || nextPrice), nextPrice),
+        });
+      }
     }
   }
 

@@ -1,4 +1,5 @@
 const { parse } = require('csv-parse/sync');
+const { inferCategory } = require('./commodityCategories');
 
 const DATE_ALIASES = ['date', 'arrival_date', 'price_date', 'reported_date', 'timestamp'];
 const COMMODITY_ALIASES = ['commodity', 'commodity_name', 'crop', 'item'];
@@ -16,27 +17,6 @@ const MIN_ALIASES = ['min_price', 'minprice', 'min_price_rs_quintal', 'min', 'lo
 const MAX_ALIASES = ['max_price', 'maxprice', 'max_price_rs_quintal', 'max', 'high_price'];
 const CATEGORY_ALIASES = ['category', 'group', 'commodity_group'];
 const UNIT_ALIASES = ['unit', 'price_unit'];
-
-const CATEGORY_HINTS = {
-  tomato: 'Vegetables',
-  onion: 'Vegetables',
-  potato: 'Vegetables',
-  brinjal: 'Vegetables',
-  cabbage: 'Vegetables',
-  cauliflower: 'Vegetables',
-  carrot: 'Vegetables',
-  rice: 'Grains',
-  'basmati rice': 'Grains',
-  wheat: 'Grains',
-  maize: 'Grains',
-  jowar: 'Grains',
-  bajra: 'Grains',
-  'toor dal': 'Pulses',
-  'moong dal': 'Pulses',
-  'chana dal': 'Pulses',
-  lentil: 'Pulses',
-  gram: 'Pulses',
-};
 
 const normalizeKey = (key) =>
   String(key || '')
@@ -85,19 +65,6 @@ const parseDate = (raw) => {
   const parsed = new Date(str);
   if (Number.isNaN(parsed.getTime())) return null;
   return parsed;
-};
-
-const inferCategory = (commodityName, explicitCategory) => {
-  if (explicitCategory) return explicitCategory;
-  const lower = commodityName.toLowerCase();
-  if (CATEGORY_HINTS[lower]) return CATEGORY_HINTS[lower];
-  if (lower.includes('dal') || lower.includes('gram') || lower.includes('pulse') || lower.includes('lentil')) {
-    return 'Pulses';
-  }
-  if (lower.includes('rice') || lower.includes('wheat') || lower.includes('maize') || lower.includes('grain')) {
-    return 'Grains';
-  }
-  return 'Vegetables';
 };
 
 function parsePriceCsv(csvInput) {

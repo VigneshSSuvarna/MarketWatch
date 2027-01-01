@@ -9,10 +9,10 @@ import {
   Card,
   EmptyState,
   ErrorState,
+  PageHeader,
   Skeleton,
   useToast,
 } from '../components/ui';
-import { Reveal } from '../components/motion';
 import { DURATIONS, EASINGS } from '../lib/motion';
 import { formatRelativeTime } from '../utils/formatters';
 
@@ -98,34 +98,27 @@ export default function NotificationsPage() {
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
   return (
-    <div className="space-y-6 text-left max-w-4xl">
-      <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl sm:text-[30px] font-semibold tracking-tight text-ink">
-              Notifications
-            </h1>
-            {unreadCount > 0 && <Badge tone="accent">{unreadCount} unread</Badge>}
-          </div>
-          <p className="text-sm text-ink-muted mt-1">
-            Triggered price alerts and account updates.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {unreadCount > 0 && (
-            <Button variant="secondary" size="sm" onClick={handleMarkAllRead}>
-              <CheckCheck className="w-3.5 h-3.5" aria-hidden="true" />
-              Mark all read
-            </Button>
-          )}
-          <Link to="/alerts">
-            <Button variant="ghost" size="sm">
-              Manage Alerts
-            </Button>
-          </Link>
-        </div>
-      </Reveal>
+    <div className="space-y-6 text-left">
+      <PageHeader
+        title="Notifications"
+        subtitle="Triggered price alerts and account updates."
+        badge={unreadCount > 0 ? <Badge tone="accent">{unreadCount} unread</Badge> : null}
+        actions={
+          <>
+            {unreadCount > 0 && (
+              <Button variant="secondary" size="sm" onClick={handleMarkAllRead}>
+                <CheckCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                Mark all read
+              </Button>
+            )}
+            <Link to="/alerts">
+              <Button variant="ghost" size="sm">
+                Manage Alerts
+              </Button>
+            </Link>
+          </>
+        }
+      />
 
       {loading ? (
         <Card className="space-y-3">

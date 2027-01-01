@@ -62,7 +62,8 @@ const importPriceCsv = async (req, res) => {
     }
 
     const io = req.app.get('io');
-    const { updatedCommodities } = await ingestPriceRecords(flatRecords, { io });
+    const { updatedCommodities, skippedRows: ingestionSkipped = 0 } =
+      await ingestPriceRecords(flatRecords, { io });
 
     let retrainStatus = null;
     if (String(req.query.retrain || '').toLowerCase() === 'true') {
@@ -82,12 +83,15 @@ const importPriceCsv = async (req, res) => {
       }
     }
 
+    const totalSkipped = parsed.skippedRows + ingestionSkipped;
+    const importedRows = Math.max(0, parsed.validRows - ingestionSkipped);
+
     return res.status(200).json({
       message: 'CSV import completed',
       summary: {
         totalRows: parsed.totalRows,
-        importedRows: parsed.validRows,
-        skippedRows: parsed.skippedRows,
+        importedRows,
+        skippedRows: totalSkipped,
         commoditiesUpdated: updatedCommodities.length,
         affectedCommodities: updatedCommodities.map((c) => c.name).sort(),
         affectedMarkets: [...affectedMarkets].sort(),

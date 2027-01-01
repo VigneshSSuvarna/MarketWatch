@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   Bell,
@@ -37,6 +37,14 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
   const menuRef = useRef(null);
   const notifRef = useRef(null);
   const location = useLocation();
+  const navigate = useNavigate();
+
+  const handleLogout = useCallback(() => {
+    setMenuOpen(false);
+    setNotifOpen(false);
+    logout({ manual: true });
+    navigate('/login', { replace: true, state: null });
+  }, [logout, navigate]);
 
   const isDrawerOpen = typeof setSidebarOpen === 'function' ? sidebarOpen : internalSidebarOpen;
   const updateDrawerOpen = useCallback(
@@ -448,7 +456,7 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
                           <button
                             type="button"
                             role="menuitem"
-                            onClick={logout}
+                            onClick={handleLogout}
                             className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-down hover:bg-down-soft transition-colors cursor-pointer text-left"
                           >
                             <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
@@ -554,7 +562,7 @@ export default function Navbar({ sidebarOpen = false, setSidebarOpen }) {
                   type="button"
                   onClick={() => {
                     updateDrawerOpen(false);
-                    logout();
+                    handleLogout();
                   }}
                   className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-ink-muted hover:text-down hover:bg-down-soft transition-colors cursor-pointer text-left"
                 >

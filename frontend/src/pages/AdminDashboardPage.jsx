@@ -19,6 +19,7 @@ import {
   EmptyState,
   ErrorState,
   Input,
+  PageHeader,
   Select,
   Skeleton,
   StatCardSkeleton,
@@ -114,32 +115,28 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-6 text-left">
-      <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl sm:text-[30px] font-semibold tracking-tight text-ink">
-            Admin Control Dashboard
-          </h1>
-          <p className="text-sm text-ink-muted mt-1">
-            Dedicated admin view for user checks, mandi snapshots, and live feed operations.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Button variant="secondary" size="sm" loading={syncing} onClick={handleSyncFeed}>
-            <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-            {syncing ? 'Syncing...' : 'Sync Live Feed'}
-          </Button>
-          <Link to="/admin">
-            <Button variant="ghost" size="sm">
-              <FileSpreadsheet className="w-3.5 h-3.5" aria-hidden="true" />
-              CSV Import
+      <PageHeader
+        title="Admin Control Dashboard"
+        subtitle="Dedicated admin view for user checks, mandi snapshots, and live feed operations."
+        badge={<Badge tone="accent">{stats?.totalUsers ?? 0} Users</Badge>}
+        actions={
+          <>
+            <Button variant="secondary" size="sm" loading={syncing} onClick={handleSyncFeed}>
+              <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+              {syncing ? 'Syncing...' : 'Sync Live Feed'}
             </Button>
-          </Link>
-        </div>
-      </Reveal>
+            <Link to="/admin">
+              <Button variant="ghost" size="sm">
+                <FileSpreadsheet className="w-3.5 h-3.5" aria-hidden="true" />
+                CSV Import
+              </Button>
+            </Link>
+          </>
+        }
+      />
 
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <StatCardSkeleton />
           <StatCardSkeleton />
           <StatCardSkeleton />
@@ -153,7 +150,7 @@ export default function AdminDashboardPage() {
         />
       ) : (
         <Reveal delay={0.04}>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <StatCard
               icon={Users}
               label="Total Users"
@@ -233,9 +230,9 @@ export default function AdminDashboardPage() {
             className="!py-8"
           />
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-line">
+          <div className="overflow-x-auto max-h-80 rounded-[6px] border border-line">
             <table className="w-full text-xs text-left">
-              <thead className="bg-surface-subtle border-b border-line text-[11px] uppercase tracking-wider text-ink-muted">
+              <thead className="sticky top-0 z-10 bg-surface-subtle border-b border-line text-[11px] uppercase tracking-wider text-ink-muted">
                 <tr>
                   <th className="py-2.5 px-3 font-medium">User</th>
                   <th className="py-2.5 px-3 font-medium">Role</th>
@@ -287,9 +284,9 @@ export default function AdminDashboardPage() {
           </span>
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-line">
+        <div className="overflow-x-auto max-h-80 rounded-[6px] border border-line">
           <table className="w-full text-xs text-left">
-            <thead className="bg-surface-subtle border-b border-line text-[11px] uppercase tracking-wider text-ink-muted">
+            <thead className="sticky top-0 z-10 bg-surface-subtle border-b border-line text-[11px] uppercase tracking-wider text-ink-muted">
               <tr>
                 <th className="py-2.5 px-3 font-medium">Commodity</th>
                 <th className="py-2.5 px-3 font-medium">Market</th>
