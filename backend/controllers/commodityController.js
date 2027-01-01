@@ -182,13 +182,19 @@ const deleteCommodity = async (req, res) => {
 
     const io = req.app.get('io');
     if (io) {
-      io.emit('commodity:deleted', { id: String(deleted._id) });
+      io.emit('commodity:deleted', {
+        id: String(deleted._id),
+        name: deleted.name,
+      });
     }
 
-    return res.json({ message: 'Commodity deleted permanently', id: deleted._id });
+    return res.json({
+      message: 'Commodity deleted permanently',
+      id: String(deleted._id),
+    });
   } catch (err) {
-    return res.status(500).json({ message: 'Failed to delete commodity', error: err.message });
+    console.error('Delete commodity error:', err);
+    return res.status(500).json({ message: 'Failed to delete commodity' });
   }
 };
 
-module.exports = { getCommodities, getCommodityById, deleteCommodity };
