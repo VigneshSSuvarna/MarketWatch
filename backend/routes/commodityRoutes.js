@@ -1,11 +1,19 @@
 ﻿const express = require('express');
-const {
+const commodityController = require('../controllers/commodityController');
+const authMiddleware = require('../middleware/authMiddleware');
+const adminMiddleware = require('../middleware/adminMiddleware');
+
+const { getCommodities, getCommodityById, deleteCommodity } = commodityController;
+
+for (const [name, fn] of Object.entries({
   getCommodities,
   getCommodityById,
   deleteCommodity,
-} = require('../controllers/commodityController');
-const authMiddleware = require('../middleware/authMiddleware');
-const adminMiddleware = require('../middleware/adminMiddleware');
+})) {
+  if (typeof fn !== 'function') {
+    throw new TypeError(`commodityController.${name} is not a function`);
+  }
+}
 
 const router = express.Router();
 
