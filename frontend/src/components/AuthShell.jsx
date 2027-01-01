@@ -23,16 +23,7 @@ const VALUE_PROPS = [
   },
 ];
 
-const TICKER_ITEMS = [
-  { name: 'Wheat', change: '+1.2%', up: true },
-  { name: 'Tomato', change: '-3.1%', up: false },
-  { name: 'Onion', change: '+2.4%', up: true },
-  { name: 'Soybean', change: '+0.8%', up: true },
-  { name: 'Chana', change: '-1.1%', up: false },
-  { name: 'Mustard', change: '+1.7%', up: true },
-];
-
-export default function AuthShell({ title, subtitle, children }) {
+export default function AuthShell({ title, subtitle, tickerItems = [], children }) {
   const { theme, toggleTheme } = useTheme();
   const prefersReduced = useReducedMotion();
 
@@ -156,21 +147,23 @@ export default function AuthShell({ title, subtitle, children }) {
           </div>
 
           {/* Mandi Price Ticker Marquee */}
-          <div
-            aria-hidden="true"
-            className="mw-marquee-wrapper overflow-hidden rounded-xl border border-line bg-surface/70 py-2"
-          >
-            <div className="mw-marquee-track gap-6 px-4 text-xs font-mono tabular-nums">
-              {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, idx) => (
-                <span key={`${item.name}-${idx}`} className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                  <span className="text-ink-secondary font-sans font-medium">{item.name}</span>
-                  <span className={item.up ? 'text-up' : 'text-down'}>
-                    {item.up ? '▲' : '▼'} {item.change}
+          {tickerItems.length > 0 && (
+            <div
+              aria-hidden="true"
+              className="mw-marquee-wrapper overflow-hidden rounded-xl border border-line bg-surface/70 py-2"
+            >
+              <div className="mw-marquee-track gap-6 px-4 text-xs font-mono tabular-nums">
+                {[...tickerItems, ...tickerItems].map((item, idx) => (
+                  <span key={`${item.name}-${idx}`} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <span className="text-ink-secondary font-sans font-medium">{item.name}</span>
+                    <span className={item.up ? 'text-up' : 'text-down'}>
+                      {item.up ? '▲' : '▼'} {item.change}
+                    </span>
                   </span>
-                </span>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Value Props */}

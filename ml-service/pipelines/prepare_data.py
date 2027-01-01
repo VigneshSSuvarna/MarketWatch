@@ -1,14 +1,13 @@
 ﻿from pathlib import Path
 import glob
+import os
 import numpy as np
 import pandas as pd
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-RAW_DIR = BASE_DIR / "data" / "raw"
-PROCESSED_DIR = BASE_DIR / "data" / "processed"
-OUTPUT_FILE = PROCESSED_DIR / "features.csv"
-
-REFERENCE_MARKETS = {"bengaluru", "mysuru", "chennai", "hyderabad"}
+RAW_DIR = Path(os.getenv("RAW_DATA_DIR", BASE_DIR / "data" / "raw")).resolve()
+PROCESSED_DIR = Path(os.getenv("PROCESSED_DATA_DIR", BASE_DIR / "data" / "processed")).resolve()
+OUTPUT_FILE = PROCESSED_DIR / os.getenv("FEATURES_OUTPUT_FILENAME", "features.csv")
 
 FEATURE_COLS = [
     "lag_1",
@@ -54,6 +53,13 @@ COLUMN_ALIASES = {
 }
 
 
+def _get_reference_markets(override: set[str] | None = None) -> set[str]:
+    if override is not None:
+        return {m.strip().lower() for m in override if str(m).strip()}
+    raw = os.getenv("REFERENCE_MARKETS", "")
+    return {m.strip().lower() for m in raw.split(",") if m.strip()}
+
+
 def _clean_col_name(col: str) -> str:
     return str(col).strip().strip("'\"").strip().lower()
 
@@ -75,10 +81,10 @@ def _resolve_columns(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def load_raw_data() -> pd.DataFrame:
-    csv_files = sorted(glob.glob(str(RAW_DIR / "*.csv")))
+def load_raw_data(raw_dir: Path = RAW_DIR) -> pd.DataFrame:
+    csv_files = sorted(glob.glob(str(raw_dir / "*.csv")))
     if not csv_files:
-        raise FileNotFoundError(f"No CSV files found in {RAW_DIR}")
+        raise FileNotFoundError(f"No CSV files found in {raw_dir}")
 
     frames = []
     for path in csv_files:
@@ -114,7 +120,10 @@ def load_raw_data() -> pd.DataFrame:
     return df
 
 
-def engineer_features(df: pd.DataFrame) -> pd.DataFrame:
+def engineer_features(
+    df: pd.DataFrame,
+    reference_markets: set[str] | None = None,
+) -> pd.DataFrame:
     grouped_frames = []
 
     for (commodity, market), grp in df.groupby(["commodity", "market"], sort=False):
@@ -159,15 +168,8 @@ def engineer_features(df: pd.DataFrame) -> pd.DataFrame:
 
     featured = pd.concat(grouped_frames, ignore_index=True)
 
-    # Cross-market average across Bengaluru, Mysuru, Chennai, and Hyderabad using lag_1 (t-1)
-    ref_mask = featured["market"].str.lower().isin(REFERENCE_MARKETS)
-    ref_means = (
-        featured[ref_mask]
-        .groupby(["commodity", "date"])["lag_1"]
-        .mean()
-        .rename("_ref_cross_mean")
-        .reset_index()
-    )
+    # Cross-market average across configured reference markets (if any), else all markets
+    ref_markets = _get_reference_markets(reference_markets)
     all_means = (
         featured.groupby(["commodity", "date"])["lag_1"]
         .mean()
@@ -175,15 +177,29 @@ def engineer_features(df: pd.DataFrame) -> pd.DataFrame:
         .reset_index()
     )
 
-    featured = featured.merge(ref_means, on=["commodity", "date"], how="left")
+    if ref_markets:
+        ref_mask = featured["market"].str.lower().isin(ref_markets)
+        ref_means = (
+            featured[ref_mask]
+            .groupby(["commodity", "date"])["lag_1"]
+            .mean()
+            .rename("_ref_cross_mean")
+            .reset_index()
+        )
+        featured = featured.merge(ref_means, on=["commodity", "date"], how="left")
+        ref_series = featured["_ref_cross_mean"]
+    else:
+        ref_series = pd.Series(np.nan, index=featured.index)
+
     featured = featured.merge(all_means, on=["commodity", "date"], how="left")
     featured["cross_market_mean"] = (
-        featured["_ref_cross_mean"]
+        ref_series
         .fillna(featured["_all_cross_mean"])
         .fillna(featured["lag_1"])
     )
     featured["cross_market_spread"] = featured["lag_1"] - featured["cross_market_mean"]
-    featured = featured.drop(columns=["_ref_cross_mean", "_all_cross_mean"])
+    drop_cols = [c for c in ("_ref_cross_mean", "_all_cross_mean") if c in featured.columns]
+    featured = featured.drop(columns=drop_cols)
 
     featured = featured.dropna(
         subset=FEATURE_COLS + ["target_delta", "target_log_return"]
@@ -191,12 +207,17 @@ def engineer_features(df: pd.DataFrame) -> pd.DataFrame:
     return featured
 
 
-def run_prepare() -> pd.DataFrame:
-    PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
-    raw_df = load_raw_data()
-    featured_df = engineer_features(raw_df)
-    featured_df.to_csv(OUTPUT_FILE, index=False)
-    print(f"[prepare_data] Saved {len(featured_df)} processed rows -> {OUTPUT_FILE}")
+def run_prepare(
+    raw_dir: Path = RAW_DIR,
+    processed_dir: Path = PROCESSED_DIR,
+    output_file: Path = OUTPUT_FILE,
+    reference_markets: set[str] | None = None,
+) -> pd.DataFrame:
+    processed_dir.mkdir(parents=True, exist_ok=True)
+    raw_df = load_raw_data(raw_dir=raw_dir)
+    featured_df = engineer_features(raw_df, reference_markets=reference_markets)
+    featured_df.to_csv(output_file, index=False)
+    print(f"[prepare_data] Saved {len(featured_df)} processed rows -> {output_file}")
     return featured_df
 
 

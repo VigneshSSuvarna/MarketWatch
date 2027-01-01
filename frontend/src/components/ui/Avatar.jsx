@@ -18,6 +18,7 @@ export default function Avatar({
   name = '',
   src = '',
   color = '',
+  fallbackColor = 'currentColor',
   size = 'md',
   className = '',
 }) {
@@ -33,9 +34,7 @@ export default function Avatar({
     );
   }
 
-  const normalized = String(color || '').trim().toLowerCase();
-  const resolvedColor =
-    !normalized || normalized === '#14b8a6' ? NEUTRAL_DEFAULT : color;
+  const resolvedColor = String(color || '').trim() || fallbackColor;
 
   return (
     <span
@@ -51,3 +50,4 @@ export default function Avatar({
     </span>
   );
 }
+  

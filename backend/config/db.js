@@ -3,14 +3,23 @@ const mongoose = require('mongoose');
 
 const configureSrvDns = (uri = '') => {
   if (!uri.startsWith('mongodb+srv://')) return;
+  const rawServers = process.env.MONGODB_DNS_SERVERS || '';
+  const servers = rawServers
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  if (!servers.length) return;
+
   try {
     if (typeof dns.setServers === 'function') {
-      dns.setServers(['8.8.8.8', '1.1.1.1']);
+      dns.setServers(servers);
     }
   } catch {
     // Fall back to system DNS resolver if overriding servers is restricted
   }
 };
+
 
 const connectDB = async () => {
   try {

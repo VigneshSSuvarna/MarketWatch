@@ -2,35 +2,37 @@
 const fs = require('fs');
 const path = require('path');
 
-const WIKI_TITLES = {
-  tomato: 'Tomato',
-  potato: 'Potato',
-  onion: 'Onion',
-  rice: 'Rice',
-  wheat: 'Wheat',
-  'bengal gram': 'Chickpea',
-  bhindi: 'Okra',
-  okra: 'Okra',
-  'bitter gourd': 'Momordica charantia',
-  'bottle gourd': 'Calabash',
-  brinjal: 'Eggplant',
-  eggplant: 'Eggplant',
-  cabbage: 'Cabbage',
-  carrot: 'Carrot',
-  cauliflower: 'Cauliflower',
-  'green chilli': 'Chili pepper',
-  maize: 'Maize',
-  pumpkin: 'Pumpkin',
-  radish: 'Radish',
-  ragi: 'Eleusine coracana',
-};
+function parseWikiTitlesEnv() {
+  const raw = process.env.WIKI_TITLES_JSON;
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    return Object.fromEntries(
+      Object.entries(parsed)
+        .filter(([k, v]) => typeof k === 'string' && typeof v === 'string')
+        .map(([k, v]) => [k.trim().toLowerCase(), v.trim()])
+    );
+  } catch {
+    return {};
+  }
+}
 
-const REQUEST_HEADERS = {
-  'User-Agent': 'MarketWatchApp/1.0 (https://localhost; contact@marketwatch.local)',
-  Accept: 'application/json',
-};
+function getRequestHeaders() {
+  return {
+    'User-Agent':
+      process.env.WIKI_USER_AGENT ||
+      process.env.APP_USER_AGENT ||
+      'Mozilla/5.0',
+    Accept: 'application/json',
+  };
+}
 
-const LOCAL_CROPS_DIR = path.resolve(__dirname, '../../frontend/public/crops');
+function getLocalCropsDir(overrideDir) {
+  if (overrideDir) return path.resolve(overrideDir);
+  if (process.env.CROPS_DIR) return path.resolve(process.env.CROPS_DIR);
+  return '';
+}
 
 function slugifyCropName(cropName) {
   return String(cropName || '')
@@ -40,17 +42,23 @@ function slugifyCropName(cropName) {
     .replace(/^-+|-+$/g, '');
 }
 
-async function isReachableImage(url) {
-  if (!url) return false;
+async function fetchWithTimeout(url, options = {}, timeoutMs = 4500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3500);
-    const res = await fetch(url, {
-      method: 'HEAD',
-      headers: REQUEST_HEADERS,
+    return await fetch(url, {
+      ...options,
       signal: controller.signal,
     });
+  } finally {
     clearTimeout(timer);
+  }
+}
+
+async function isReachableImage(url, headers = getRequestHeaders()) {
+  if (!url) return false;
+  try {
+    const res = await fetchWithTimeout(url, { method: 'HEAD', headers }, 3500);
     if (!res.ok) return false;
     const contentType = String(res.headers.get('content-type') || '').toLowerCase();
     return contentType.startsWith('image/');
@@ -59,71 +67,73 @@ async function isReachableImage(url) {
   }
 }
 
-async function fetchWikipediaThumbnail(cropName) {
+async function fetchWikipediaThumbnail(cropName, { wikiTitles = parseWikiTitlesEnv() } = {}) {
   const key = String(cropName || '').trim().toLowerCase();
-  const queryTitle = WIKI_TITLES[key] || String(cropName || '').trim();
+  const queryTitle = wikiTitles[key] || String(cropName || '').trim();
   if (!queryTitle) return '';
 
-  const url = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(
+  const baseApiUrl =
+    process.env.WIKI_API_URL || 'https://en.wikipedia.org/w/api.php';
+  const url = `${baseApiUrl}?action=query&titles=${encodeURIComponent(
     queryTitle
   )}&prop=pageimages&format=json&pithumbsize=300&redirects=1`;
 
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 4500);
-    const res = await fetch(url, {
-      headers: REQUEST_HEADERS,
-      signal: controller.signal,
-    });
-    clearTimeout(timer);
-
+    const headers = getRequestHeaders();
+    const res = await fetchWithTimeout(url, { headers }, 4500);
     if (!res.ok) return '';
+
     const data = await res.json();
     const pages = data?.query?.pages || {};
     const firstPage = Object.values(pages)[0];
     const thumbUrl = firstPage?.thumbnail?.source || '';
     if (!thumbUrl) return '';
-    return (await isReachableImage(thumbUrl)) ? thumbUrl : '';
+
+    return (await isReachableImage(thumbUrl, headers)) ? thumbUrl : '';
   } catch {
     return '';
   }
 }
 
-async function cacheImageLocally(cropName, remoteUrl) {
+async function cacheImageLocally(cropName, remoteUrl, { cropsDir } = {}) {
   const slug = slugifyCropName(cropName);
-  if (!slug || !remoteUrl) return '';
+  const resolvedDir = getLocalCropsDir(cropsDir);
+  if (!slug || !remoteUrl || !resolvedDir) return '';
 
   try {
-    fs.mkdirSync(LOCAL_CROPS_DIR, { recursive: true });
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
-    const res = await fetch(remoteUrl, {
-      headers: REQUEST_HEADERS,
-      signal: controller.signal,
-    });
-    clearTimeout(timer);
-
+    const res = await fetchWithTimeout(
+      remoteUrl,
+      { headers: getRequestHeaders() },
+      5000
+    );
     if (!res.ok) return '';
+
     const buf = Buffer.from(await res.arrayBuffer());
     if (!buf.length) return '';
 
+    fs.mkdirSync(resolvedDir, { recursive: true });
     const filename = `${slug}.jpg`;
-    fs.writeFileSync(path.join(LOCAL_CROPS_DIR, filename), buf);
-    return `/crops/${filename}`;
+    fs.writeFileSync(path.join(resolvedDir, filename), buf);
+
+    const publicPrefix = (process.env.CROPS_PUBLIC_PATH || '/crops').replace(/\/+$/, '');
+    return `${publicPrefix}/${filename}`;
   } catch {
     return '';
   }
 }
 
-async function resolveCommodityImage(cropName, { cacheLocally = true } = {}) {
+async function resolveCommodityImage(
+  cropName,
+  { cacheLocally = true, cropsDir, wikiTitles } = {}
+) {
   const key = String(cropName || '').trim().toLowerCase();
   if (!key) return '';
 
-  const thumbUrl = await fetchWikipediaThumbnail(cropName);
+  const thumbUrl = await fetchWikipediaThumbnail(cropName, { wikiTitles });
   if (!thumbUrl) return '';
 
   if (cacheLocally) {
-    const localPath = await cacheImageLocally(cropName, thumbUrl);
+    const localPath = await cacheImageLocally(cropName, thumbUrl, { cropsDir });
     if (localPath) return localPath;
   }
 
@@ -133,5 +143,4 @@ async function resolveCommodityImage(cropName, { cacheLocally = true } = {}) {
 module.exports = {
   resolveCommodityImage,
   fetchWikipediaThumbnail,
-  WIKI_TITLES,
 };
