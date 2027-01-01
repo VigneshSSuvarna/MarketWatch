@@ -1,4 +1,5 @@
 const Commodity = require('../models/Commodity');
+const DeletedCommodity = require('../models/DeletedCommodity');
 const Notification = require('../models/Notification');
 const { evaluateAllActiveAlerts } = require('./alertEvaluator');
 const { resolveCommodityImage } = require('./commodityImageResolver');
@@ -156,10 +157,20 @@ async function triggerMlRetrain(savedDocs = [], affectedPairs = []) {
  *   maxPrice?: number
  * }>
  */
-async function ingestPriceRecords(records = [], { io = null, retrain = true } = {}) {
+async function ingestPriceRecords(
+  records = [],
+  { io = null, retrain = true, allowDeleted = false } = {}
+) {
   if (!Array.isArray(records) || records.length === 0) {
     return { updatedCommodities: [], triggeredNotifications: [], mlRetrain: null };
   }
+
+  const deletedDocs = allowDeleted
+    ? []
+    : await DeletedCommodity.find({}, 'normalizedName').lean();
+  const deletedSet = new Set(
+    deletedDocs.map((d) => String(d.normalizedName || '').trim().toLowerCase()).filter(Boolean)
+  );
 
   const beforeEvalTime = new Date();
   const byCommodity = new Map();
@@ -174,6 +185,11 @@ async function ingestPriceRecords(records = [], { io = null, retrain = true } = 
       continue;
     }
 
+    const cKey = commodityName.toLowerCase();
+    if (!allowDeleted && deletedSet.has(cKey)) {
+      continue;
+    }
+
     const minPrice = Number.isFinite(Number(r.minPrice)) && Number(r.minPrice) > 0
       ? Number(r.minPrice)
       : modalPrice;
@@ -181,7 +197,6 @@ async function ingestPriceRecords(records = [], { io = null, retrain = true } = 
       ? Number(r.maxPrice)
       : modalPrice;
 
-    const cKey = commodityName.toLowerCase();
     if (!byCommodity.has(cKey)) {
       byCommodity.set(cKey, {
         name: commodityName,

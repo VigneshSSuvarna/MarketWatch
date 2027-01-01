@@ -3,6 +3,7 @@ const Commodity = require('../models/Commodity');
 const Alert = require('../models/Alert');
 const Notification = require('../models/Notification');
 const User = require('../models/User');
+const DeletedCommodity = require('../models/DeletedCommodity');
 
 const calcDeltaPercent = (current, previous) => {
   if (!previous || Number(previous) === 0) return 0;
@@ -77,22 +78,30 @@ const getCommodities = async (req, res) => {
     const trimmedCategory = String(category || '').trim().toLowerCase();
     const trimmedMarket = String(market || '').trim().toLowerCase();
 
-    const allDocs = await Commodity.find(
-      {},
-      'name category unit imageUrl markets updatedAt'
-    )
-      .sort({ name: 1 })
-      .lean();
+    const [allDocs, deletedDocs] = await Promise.all([
+      Commodity.find({}, 'name category unit imageUrl markets updatedAt')
+        .sort({ name: 1 })
+        .lean(),
+      DeletedCommodity.find({}, 'normalizedName').lean(),
+    ]);
 
-    const categories = [...new Set(allDocs.map((d) => d.category).filter(Boolean))].sort();
+    const deletedSet = new Set(
+      deletedDocs.map((d) => String(d.normalizedName || '').trim().toLowerCase()).filter(Boolean)
+    );
+
+    const activeDocs = allDocs.filter(
+      (doc) => !deletedSet.has(String(doc.name || '').trim().toLowerCase())
+    );
+
+    const categories = [...new Set(activeDocs.map((d) => d.category).filter(Boolean))].sort();
     const marketSet = new Set();
-    allDocs.forEach((d) =>
+    activeDocs.forEach((d) =>
       (d.markets || []).forEach((m) => {
         if (m.marketName) marketSet.add(m.marketName);
       })
     );
 
-    const filteredDocs = allDocs.filter((doc) => {
+    const filteredDocs = activeDocs.filter((doc) => {
       if (trimmedCategory && trimmedCategory !== 'all') {
         if (String(doc.category || '').toLowerCase() !== trimmedCategory) return false;
       }
@@ -144,6 +153,13 @@ const getCommodityById = async (req, res) => {
       return res.status(404).json({ message: 'Commodity not found' });
     }
 
+    const isDeleted = await DeletedCommodity.exists({
+      normalizedName: String(doc.name || '').trim().toLowerCase(),
+    });
+    if (isDeleted) {
+      return res.status(404).json({ message: 'Commodity not found' });
+    }
+
     const summary = summarizeCommodity(doc, req.query.market || '');
     const sortedHistory = [...(doc.history || [])].sort(
       (a, b) => new Date(a.date) - new Date(b.date)
@@ -174,7 +190,16 @@ const deleteCommodity = async (req, res) => {
       return res.status(404).json({ message: 'Commodity not found' });
     }
 
+    const normalizedName = String(deleted.name || '').trim().toLowerCase();
+
     await Promise.all([
+      normalizedName
+        ? DeletedCommodity.updateOne(
+            { normalizedName },
+            { $set: { deletedAt: new Date() } },
+            { upsert: true }
+          )
+        : Promise.resolve(),
       Alert.deleteMany({ commodity: deleted._id }),
       Notification.deleteMany({ commodity: deleted._id }),
       User.updateMany({}, { $pull: { watchlist: { commodity: deleted._id } } }),
@@ -198,3 +223,4 @@ const deleteCommodity = async (req, res) => {
   }
 };
 
+module.exports = { getCommodities, getCommodityById, deleteCommodity };
